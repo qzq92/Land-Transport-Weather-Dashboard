@@ -2,6 +2,22 @@
 
 A React and FastAPI application for Singapore that presents near real-time weather, health, and land-transport data on interactive maps. Redis shares queried results across API workers so browser refreshes do not multiply requests to Data.gov.sg, LTA DataMall, or OneMap.
 
+## Table of contents
+
+- [How it works](#how-it-works)
+- [Architecture](#architecture)
+- [Tech stack](#tech-stack)
+- [Routes](#routes)
+- [Project structure](#project-structure)
+- [Getting started](#getting-started)
+- [Data sources](#data-sources)
+- [Cache behavior](#cache-behavior)
+- [Quality and security](#quality-and-security)
+- [Known limitations](#known-limitations)
+- [Deployment](#deployment)
+- [Acknowledgement](#acknowledgement)
+- [License](#license)
+
 ## How it works
 
 The TypeScript client in `frontend/` calls versioned JSON endpoints under `/api/v1`. The FastAPI service in `backend/` validates query parameters, normalizes provider responses, and uses Redis for cache-aside reads, distributed refresh locks, TTL jitter, and bounded stale fallback. Provider credentials remain in the API container and are never sent to the browser.
@@ -24,6 +40,14 @@ The production stack has three services:
   It is reachable only inside the Compose network on port `8000`.
 - **Cache (`redis`)**: Redis stores shared, expiring JSON query results and
   short-lived refresh locks. It is reachable only by the API service.
+
+```mermaid
+flowchart LR
+    Browser["Browser<br/>React + TypeScript"] --> Web["Web<br/>Nginx"]
+    Web --> API["API<br/>FastAPI"]
+    API --> Redis["Cache<br/>Redis"]
+    API --> Providers["Data providers<br/>Data.gov.sg · LTA DataMall · OneMap"]
+```
 
 ### Request flow
 
@@ -62,16 +86,16 @@ The production stack has three services:
 
 ## Tech stack
 
-| Layer | Choice |
-| --- | --- |
-| Web | React, TypeScript, Vite, React Router, TanStack Query |
-| Maps / charts | React Leaflet, Plotly React |
-| API | Python **≥ 3.12**, FastAPI, Pydantic, HTTPX |
-| Shared cache | Redis 7 |
-| Package managers | [uv](https://docs.astral.sh/uv/) and npm |
-| Tests | pytest, Vitest, Testing Library |
-| Quality / security | Ruff, mypy, Bandit, pip-audit, ESLint, TypeScript, npm audit, GitHub CodeQL |
-| Deploy | Docker Compose and Nginx (see [DEPLOYMENT.md](DEPLOYMENT.md)) |
+| Layer | Technology | Purpose |
+| --- | --- | --- |
+| Web | React, TypeScript, Vite, React Router, TanStack Query | Typed dashboard UI, routing, and browser-side query state |
+| Maps / charts | React Leaflet, Plotly React | Interactive maps and data visualizations |
+| API | Python **≥ 3.12**, FastAPI, Pydantic, HTTPX | Validation, provider access, normalization, and JSON APIs |
+| Shared cache | Redis 7 | Shared expiring results, refresh locks, and stale fallback |
+| Package managers | [uv](https://docs.astral.sh/uv/) and npm | Dependency installation and lockfiles |
+| Tests | pytest, Vitest, Testing Library | Backend and frontend automated tests |
+| Quality / security | Ruff, mypy, Bandit, pip-audit, ESLint, TypeScript, npm audit, GitHub CodeQL | Static analysis, dependency auditing, and CI checks |
+| Deploy | Docker Compose and Nginx | Local and containerized runtime |
 
 ## Routes
 
@@ -129,15 +153,16 @@ Maps use OneMap tiles through React Leaflet and can be zoomed with the mouse
 wheel. Charts use a lazy route-level
 Plotly basic bundle rather than loading the full chart library on every page.
 
-## Project layout
+## Project structure
 
 ```
 backend/               # FastAPI routes, services, provider clients, Redis cache
+  conf/config.yaml     # Static provider URLs and dataset configuration
+  schemas.py           # FastAPI and assistant request/response schemas
+  contracts.py         # External-provider payload contracts
 frontend/              # Strict TypeScript React application
 docker/                # API/web images and Nginx configuration
 compose.yaml           # Web, API, and Redis development/production stack
-conf/
-  api_urls.py          # Provider bases, endpoints, and dataset IDs
 data/
   lta_camera_id_mapping.csv  # Traffic-camera ID to location name
   MRTLRTStations.csv         # MRT/LRT station code to name
@@ -150,7 +175,8 @@ tests/
 
 ## Data sources
 
-Provider URLs and dataset IDs remain centralized in `conf/api_urls.py`.
+Provider URLs and dataset IDs remain centralized in
+`backend/conf/config.yaml` and are loaded with `yaml.safe_load`.
 
 - **Data.gov.sg**: realtime temperature, rainfall, humidity, wind, lightning,
   flood alerts, PSI, UV, WBGT, 2-hour/24-hour forecasts, taxi availability,
@@ -175,11 +201,57 @@ avoid synchronized expiry. A short distributed lock coalesces concurrent cache
 misses, while a bounded stale copy is returned when a provider fails. Responses
 include cache state, fetch time, age, stale state, and Redis degradation metadata.
 
-## Requirements
+## Getting started
 
 Recommended: Docker Desktop with Compose. For native development, install
 Python 3.12+, [uv](https://docs.astral.sh/uv/getting-started/installation/),
 Node.js 22+, and Redis 7.
+
+### Environment variables
+
+Copy `.env.example` to `.env` and add the provider credentials required by the
+feeds you want to use:
+
+```env
+BACKEND_DATA_GOV_API_KEY=your_data_gov_api_key_here
+BACKEND_LTA_API_KEY=your_lta_api_key_here
+BACKEND_ONEMAP_EMAIL=your_onemap_email_here
+BACKEND_ONEMAP_EMAIL_PASSWORD=your_onemap_password_here
+# Alternatively: BACKEND_ONEMAP_API_KEY=your_onemap_token_here
+BACKEND_REDIS_URL=redis://localhost:6379/0
+BACKEND_REDIS_REQUIRED=false
+BACKEND_ASSISTANT_ENABLED=false
+BACKEND_ASSISTANT_WORKFLOW=dashboard
+BACKEND_LLM_BASE_URL=
+BACKEND_LLM_API_KEY=
+BACKEND_LLM_MODEL=gpt-4o-mini
+BACKEND_ASSISTANT_MAX_TOOL_CALLS=3
+BACKEND_ASSISTANT_RATE_LIMIT_PER_MINUTE=20
+BACKEND_ASSISTANT_MAX_HISTORY_TURNS=4
+```
+
+| Variable | Where to get it | Used for |
+| --- | --- | --- |
+| `BACKEND_DATA_GOV_API_KEY` | [Request a key](https://guide.data.gov.sg/developer-guide/api-overview/how-to-request-an-api-key) | Weather, environment, taxis, cameras, and datasets |
+| `BACKEND_ONEMAP_EMAIL` / `BACKEND_ONEMAP_EMAIL_PASSWORD` | [OneMap register](https://www.onemap.gov.sg/apidocs/register) | Address search |
+| `BACKEND_ONEMAP_API_KEY` | OneMap | Optional pre-issued token instead of email/password |
+| `BACKEND_LTA_API_KEY` | [DataMall request form](https://datamall.lta.gov.sg/content/datamall/en/request-for-api.html) | Road, bus, and rail feeds |
+| `BACKEND_REDIS_URL` | Local or managed Redis | Shared expiring query cache |
+| `BACKEND_ASSISTANT_*` | Local configuration | Reserved assistant settings for future implementation |
+| `BACKEND_LLM_*` | Your OpenAI-compatible provider | Reserved model settings for future implementation |
+### Programming language and frameworks
+
+- **Python 3.12+**: FastAPI, Pydantic, HTTPX, and Redis.
+- **Assistant foundation**: LangGraph and optional OpenAI-compatible LLM
+  configuration retained for future assistant design.
+- **TypeScript**: React, Vite, React Router, TanStack Query, React Leaflet,
+  and Plotly React.
+- **Infrastructure**: Docker Compose, Nginx, and Redis 7.
+
+### Steps to start locally
+
+Clone the repository, create the environment file, and start the complete
+Docker Compose stack:
 
 ```bash
 git clone https://github.com/qzq92/Land-Transport-Weather-Dashboard.git
@@ -193,38 +265,7 @@ data in the named `redis-data` volume and waits for API/Redis health checks.
 FastAPI port 8000 is internal to the Compose network; use
 `http://localhost:8080/api/v1/docs` for API documentation.
 
-`uv.lock` and `frontend/package-lock.json` are committed intentionally.
-Containers isolate the runtime but do not pin transitive dependency versions;
-the API image installs with `uv sync --frozen --no-dev`, and the web image
-uses `npm ci`.
-
-`compose.yaml` is the standard Docker Compose entry point. It builds and
-networks the web and API images, starts Redis, applies health checks, and
-provides the named cache volume.
-
-### Environment variables
-
-```env
-BACKEND_DATA_GOV_API_KEY=your_data_gov_api_key_here
-BACKEND_LTA_API_KEY=your_lta_api_key_here
-BACKEND_ONEMAP_EMAIL=your_onemap_email_here
-BACKEND_ONEMAP_EMAIL_PASSWORD=your_onemap_password_here
-# Alternatively: BACKEND_ONEMAP_API_KEY=your_onemap_token_here
-BACKEND_REDIS_URL=redis://localhost:6379/0
-BACKEND_REDIS_REQUIRED=false
-```
-
-| Variable | Where to get it | Used for |
-| --- | --- | --- |
-| `BACKEND_DATA_GOV_API_KEY` | [Request a key](https://guide.data.gov.sg/developer-guide/api-overview/how-to-request-an-api-key) | Weather, environment, taxis, cameras, and datasets |
-| `BACKEND_ONEMAP_EMAIL` / `BACKEND_ONEMAP_EMAIL_PASSWORD` | [OneMap register](https://www.onemap.gov.sg/apidocs/register) | Address search |
-| `BACKEND_ONEMAP_API_KEY` | OneMap | Optional pre-issued token instead of email/password |
-| `BACKEND_LTA_API_KEY` | [DataMall request form](https://datamall.lta.gov.sg/content/datamall/en/request-for-api.html) | Road, bus, and rail feeds |
-| `BACKEND_REDIS_URL` | Local or managed Redis | Shared expiring query cache |
-
-## Run locally
-
-Use `docker compose up --build` for the complete stack. Native development:
+For native development:
 
 ```bash
 uv sync --all-groups
@@ -237,6 +278,15 @@ npm run dev
 The Vite server runs at `http://localhost:5173` and proxies API requests to
 FastAPI. Start a local Redis instance or set `BACKEND_REDIS_URL`; the API can
 degrade to uncached provider reads when Redis is optional.
+
+`uv.lock` and `frontend/package-lock.json` are committed intentionally.
+Containers isolate the runtime but do not pin transitive dependency versions;
+the API image installs with `uv sync --frozen --no-dev`, and the web image
+uses `npm ci`.
+
+`compose.yaml` is the standard Docker Compose entry point. It builds and
+networks the web and API images, starts Redis, applies health checks, and
+provides the named cache volume.
 
 ### Tests and lint
 
@@ -256,7 +306,7 @@ npm test
 npm run build
 ```
 
-### Quality and security (CI)
+## Quality and security
 
 GitHub Actions with native tooling and
 GitHub’s built-in code scanning:
@@ -265,15 +315,23 @@ GitHub’s built-in code scanning:
 | --- | --- |
 | [`.github/workflows/lint.yml`](.github/workflows/lint.yml) | Ruff, mypy, Bandit, pip-audit, pytest, OpenAPI contract, ESLint, `tsc`, Vitest, production build, `npm audit`, Docker Compose smoke test (Redis required) |
 | [`.github/workflows/codeql.yml`](.github/workflows/codeql.yml) | CodeQL static analysis for Python (`backend/`, `tests/`, `conf/`) and JavaScript/TypeScript (`frontend/`) on push, pull request, and weekly schedule |
+| [`.github/workflows/code-quality-suggestions.yml`](.github/workflows/code-quality-suggestions.yml) | Advisory PR review: Ruff and ESLint inline comments on changed lines, plus a sticky summary (does not block merge) |
 | [`.github/dependabot.yml`](.github/dependabot.yml) | Weekly dependency update PRs for uv, npm, and GitHub Actions |
 
 CI runs on every push and pull request to `main`. CodeQL findings appear under
 the repository **Security** tab when GitHub Advanced Security or the public
 repository CodeQL feature set is enabled for your org.
 
+### In-dashboard assistant
+
+The floating **Ask assistant** panel is retained as a UI placeholder and
+currently displays **“In development”**. The backend exposes
+`POST /api/v1/assistant/chat` as a placeholder and returns HTTP 503 with the
+same development status; it does not invoke an agent or LLM yet.
+
 ## How development is structured
 
-- Keep provider URLs centralized in `conf/api_urls.py`.
+- Keep provider URLs centralized in `backend/conf/config.yaml`.
 - Keep route handlers thin; provider access belongs in backend clients and
   normalization/caching belongs in services.
 - Keep React server state in TanStack Query and local interaction state inside
@@ -310,3 +368,21 @@ repository CodeQL feature set is enabled for your org.
 
 Container deployment, health checks, Redis persistence, and rollback guidance
 are in [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## Acknowledgement
+
+This dashboard uses public services and data provided by:
+
+- [Data.gov.sg](https://data.gov.sg/) for weather, environmental, healthcare,
+  and public-data feeds.
+- [LTA DataMall](https://datamall.lta.gov.sg/content/datamall/en.html) for
+  transport, traffic, bus, and rail data.
+- [OneMap](https://www.onemap.gov.sg/) for address search, authentication, and
+  map tiles.
+
+Provider terms, attribution requirements, availability, and rate limits remain
+applicable to each service.
+
+## License
+
+This project is licensed under the [GNU General Public License v3.0](LICENSE).
