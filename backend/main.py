@@ -2,7 +2,6 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
 from typing import cast
 
 import httpx
@@ -14,28 +13,9 @@ from redis.exceptions import RedisError
 
 from backend.cache import AsyncRedis, JsonCache
 from backend.routes import router
-from backend.services import (
-    EnvironmentService,
-    HealthcareService,
-    LocationService,
-    TransitService,
-    TransportService,
-    WeatherService,
-)
+from backend.services_container import Services
 from backend.settings import Settings, get_settings
 from backend.upstream import UpstreamClient, UpstreamError
-
-
-@dataclass(frozen=True, slots=True)
-class Services:
-    """Lifespan-owned domain service registry."""
-
-    locations: LocationService
-    weather: WeatherService
-    environment: EnvironmentService
-    healthcare: HealthcareService
-    transport: TransportService
-    transit: TransitService
 
 
 def create_app(
@@ -90,6 +70,15 @@ def create_app(
             resolved_settings,
         )
         upstream = UpstreamClient(http_client)
+        from backend.services import (
+            EnvironmentService,
+            HealthcareService,
+            LocationService,
+            TransitService,
+            TransportService,
+            WeatherService,
+        )
+
         application.state.services = Services(
             locations=LocationService(upstream, cache, resolved_settings),
             weather=WeatherService(upstream, cache, resolved_settings),
@@ -118,7 +107,7 @@ def create_app(
         CORSMiddleware,
         allow_origins=resolved_settings.cors_origins,
         allow_credentials=True,
-        allow_methods=["GET", "OPTIONS"],
+        allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["Accept", "Authorization", "Content-Type"],
     )
 
