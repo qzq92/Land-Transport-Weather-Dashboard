@@ -1,5 +1,5 @@
 ---
-description: Project architecture, implementation, security, testing, and assistant conventions
+description: Project architecture, implementation, security, testing, readme content update and assistant conventions
 alwaysApply: true
 ---
 
@@ -37,3 +37,21 @@ alwaysApply: true
 - For fixes, show only relevant changed code and briefly explain the cause.
 - Match existing indentation and naming; do not add imports unless required.
 - Flag security risks, breaking changes, and correctness caveats.
+
+## Documentation
+- Only README.md should be used and updated for describing and illustrating what the project is about.
+- It should contains the following section: 
+  - Title and Description: Project name with 1 to 2 line summary of what this repository does
+  - Table of Contents: List of linked subsections in this README
+  - Tech stack: A table contain columns of `Layer`, `Technology` and `Purpose`
+  - Architecture: A simple diagram on how parts of the system work together
+  - Project Structure: Provides information of key folders purpose.
+  - Getting started: List prerequisites and environment setup, with command to spin up the project. It should include following subsections
+    - Environment variables
+    - Programming Language and frameworks
+    - Steps to start locally
+  - Known Limitations: Limitation of capabilities
+  - Deployment: Deployment steps if any
+  - Acknowledgement: Data sources, map provider used with links to such sources
+  - Quality and Security: Github workflow related implementation and existing code logic
+  - License
