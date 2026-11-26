@@ -12,6 +12,7 @@ A React and FastAPI application for Singapore that presents near real-time weath
 - [Getting started](#getting-started)
 - [Data sources](#data-sources)
 - [Cache behavior](#cache-behavior)
+- [Configuration](#configuration)
 - [Quality and security](#quality-and-security)
 - [Known limitations](#known-limitations)
 - [Deployment](#deployment)
@@ -25,7 +26,7 @@ The TypeScript client in `frontend/` calls versioned JSON endpoints under `/api/
 Nginx serves the built React application and proxies `/api` to FastAPI from
 the same origin. `compose.yaml` starts Nginx, the API, and Redis together.
 The React presentation preserves the original dashboard's compact Open Sans
-styling, gradient banner, glossy six-tab navigation, slate panels, and OneMap
+styling, gradient banner, glossy seven-tab navigation, slate panels, and OneMap
 night map while keeping route-level code splitting and typed data fetching.
 
 ## Architecture
@@ -99,59 +100,107 @@ flowchart LR
 
 ## Routes
 
-React Router lazy-loads each view:
-
-- `/` — operational overview. Checkpoint cameras (Woodlands Causeway and
-  Tuas Second Link) sit beside a map that starts empty; taxi, camera, incident,
-  and variable-message-sign layers are opt-in. The rail banner stays above
-  every tab and reports only whether train services are operational, with an
-  update time and a line list.
-  The right rail shows flood and lightning counts, average PSI, the next
-  24-hour forecast, incident and faulty-light counts, and dengue/Zika cluster
-  counts.
-- `/weather/realtime` — averaged temperature, rainfall, humidity, wind,
-  lightning, flood, and WBGT readings beside a map. Each sensor type has its
-  own location toggle, and markers stay hidden until that toggle is selected.
-- `/environment` — PSI, UV, and WBGT summaries, an air-quality legend, and
-  dengue and Zika cluster lists. Map toggles control PSI and cluster markers;
-  the cluster lists stay visible.
-- `/healthcare` — official emergency-department queue estimates in a
-  hospital-by-row table. Each hospital name links to its official source
-  page, the Updated column is the date and time after "Last updated at"
-  on that page, and data limitations are shown in a status banner.
-- `/transport` — an operations map with the same opt-in taxi, camera,
-  road-incident, and variable-message-sign layers. Network metrics and road
-  advisories sit to the left of the map; rail advisories sit to the right.
-- `/transport/travel-times` — expressway travel times.
-- `/transport/cameras` — a dense gallery of traffic-camera images. Names come
-  from `data/lta_camera_id_mapping.csv`.
-- `/transit/crowding` — MRT/LRT realtime station crowding as a station list
-  with one colour indicator per station. The shared reporting period is
-  centred above the grid. Station names come from `data/MRTLRTStations.csv`.
-  CE1 is Bayfront (CC34) and CE2 is Marina Bay (CC33).
-- `/transit/crowding/forecast` — the same station colour-indicator grid as
-  realtime crowding, extended across LTA's 30-minute forecast intervals
-  from 00:00 to 23:30.
-- `/transit/buses` — bus arrival timings for a five-digit stop code, with
-  soonest or service-number sorting, a service filter, and a service-route
-  search. Bus stop locations stay off the map until "Show Bus Stop Locations"
-  is turned on.
-- `/nearby` — address search and Use my location stay visible. The map pans
-  to a suggested address after it is selected. Getting around, Park and
-  charge, and Food & Amenities lists, plus map markers, appear only after a
-  postal address or location is selected. Bus stops, taxi stands, carparks,
-  bicycle parking, and EV chargers come from LTA DataMall. MRT/LRT points
-  come from `data/MRTLRTStations.csv`. Nearby bus stops also show every
-  reported bus service with its next arrival times and load/accessibility
-  status. Each facility type has a show/hide toggle, and its points appear
-  on the map only while that toggle is on.
-  The map legend lists the same layers as the visible toggles for the
-  selected tab.
-
-Every route has typed loading, error, refreshing, stale-data, and empty states.
-Maps use OneMap tiles through React Leaflet and can be zoomed with the mouse
-wheel. Charts use a lazy route-level
+React Router lazy-loads each view. Every route has typed loading, error,
+refreshing, stale-data, and empty states. Maps use OneMap tiles through React
+Leaflet and can be zoomed with the mouse wheel. Charts use a lazy route-level
 Plotly basic bundle rather than loading the full chart library on every page.
+
+### Main Dashboard (`/`)
+
+![Main Dashboard with Woodlands and Tuas checkpoint cameras, the live conditions map, and weather, forecast, incident, and disease-cluster summaries](assets/img/main_page.jpg)
+
+Operational overview. Checkpoint cameras (Woodlands Causeway and Tuas Second
+Link) sit beside a map that starts empty; taxi, camera, incident, and
+variable-message-sign layers are opt-in. The rail banner stays above every tab
+and reports only whether train services are operational, with an update time
+and a line list. The right rail shows flood and lightning counts, average PSI,
+the next 24-hour forecast, incident and faulty-light counts, and dengue/Zika
+cluster counts.
+
+### Weather Metrics (`/weather/realtime`)
+
+![Weather Metrics with averaged temperature, rainfall, humidity, wind, lightning, flood, and WBGT readings beside the sensor map](assets/img/weather_metrics.jpg)
+
+Averaged temperature, rainfall, humidity, wind, lightning, flood, and WBGT
+readings sit beside a map. Each sensor type has its own location toggle, and
+markers stay hidden until that toggle is selected. A view toggle switches the
+sensor map to the latest georeferenced 70 km weather-radar image.
+
+### Daily Health & Environment (`/environment`)
+
+![Daily Health and Environment with the UV chart, dengue and Zika cluster lists, and the regional PSI map](assets/img/daily_health_env_watch.jpg)
+
+PSI, UV, and WBGT summaries, an air-quality legend, and dengue and Zika
+cluster lists. Map toggles control PSI and cluster markers; the cluster lists
+stay visible.
+
+### Healthcare Wait Times (`/healthcare`)
+
+![Healthcare wait times table for NHG and NUHS emergency departments](assets/img/healthcare_wait_times.jpg)
+
+Official emergency-department queue estimates in a hospital-by-row table. Each
+hospital name links to its official source page, the Updated column is the
+date and time after "Last updated at" on that page, and data limitations are
+shown in a status banner.
+
+### Road & Transport (`/transport`)
+
+![Road and Transport network map with live counts and current road advisories](assets/img/road_transport.jpg)
+
+An operations map with the same opt-in taxi, camera, road-incident, and
+variable-message-sign layers. Network metrics and road advisories sit to the
+left of the map; rail advisories sit to the right.
+
+### Expressway travel times (`/transport/travel-times`)
+
+![Estimated expressway travel times grouped by expressway, direction, and route](assets/img/estimated_travel_times.jpg)
+
+Point-to-point expressway travel-time estimates from LTA DataMall.
+
+### Traffic cameras (`/transport/cameras`)
+
+![Traffic camera gallery showing named checkpoint and expressway feeds](assets/img/traffic_conditions_from_lta_traffic_cameras.jpg)
+
+A dense gallery of traffic-camera images. Names come from
+`data/lta_camera_id_mapping.csv`.
+
+### Station crowding (`/transit/crowding`)
+
+MRT/LRT realtime station crowding as a station list with one colour indicator
+per station. A line selector limits the list to one MRT or LRT line. The
+shared reporting period is centred above the grid. Station names come from
+`data/MRTLRTStations.csv`. CE1 is Bayfront (CC34) and CE2 is Marina Bay (CC33).
+
+### Station crowd forecast (`/transit/crowding/forecast`)
+
+![MRT and LRT station crowd forecast for the Circle Line, with a colour cell for each 30-minute interval](assets/img/crowd_forecast.jpg)
+
+The same station colour-indicator grid as realtime crowding, extended across
+LTA's 30-minute forecast intervals from 00:00 to 23:30. A line selector limits
+the grid to one MRT or LRT line.
+
+### Bus arrivals (`/transit/buses`)
+
+![Bus arrival timings for a stop code, with a service search and the OneMap night map](assets/img/bus_arrival_search.jpg)
+
+Bus arrival timings for a five-digit stop code, with soonest or service-number
+sorting, a service filter, and a service-route search. Bus stop locations stay
+off the map until "Show Bus Stop Locations" is turned on.
+
+### Nearby Facilities (`/nearby`)
+
+![Nearby facilities for a selected address, with bus arrivals and map markers for the active facility toggles](assets/img/nearby_facilities.jpg)
+
+Address search and Use my location stay visible. The map pans to a suggested
+address after it is selected. Getting around, Park and charge, and Food &
+Amenities lists, plus map markers, appear only after a postal address or
+location is selected. Bus stops, taxi stands, carparks, bicycle parking, and
+EV chargers come from LTA DataMall. MRT/LRT points come from
+`data/MRTLRTStations.csv`. Nearby bus stops also show every reported bus
+service with its next arrival times and load/accessibility status. Each
+facility type has a show/hide toggle, and its points appear on the map only
+while that toggle is on. The map legend lists the same layers as the visible
+toggles for the selected tab.
 
 ## Project structure
 
@@ -179,9 +228,9 @@ Provider URLs and dataset IDs remain centralized in
 `backend/conf/config.yaml` and are loaded with `yaml.safe_load`.
 
 - **Data.gov.sg**: realtime temperature, rainfall, humidity, wind, lightning,
-  flood alerts, PSI, UV, WBGT, 2-hour/24-hour forecasts, taxi availability,
-  traffic cameras, dengue/Zika clusters, and public amenities (parks, sports
-  fields, recycling bins, and hawker centres).
+  flood alerts, 70 km weather-radar images, PSI, UV, WBGT, 2-hour/24-hour
+  forecasts, taxi availability, traffic cameras, dengue/Zika clusters, and
+  public amenities (parks, sports fields, recycling bins, and hawker centres).
 - **LTA DataMall**: traffic incidents, faulty traffic lights, variable message
   signs, travel times, carpark availability, taxi stands, bicycle parking,
   EV chargers (EVCBatch), bus stops/services/arrivals, train status,
@@ -239,6 +288,10 @@ BACKEND_ASSISTANT_MAX_HISTORY_TURNS=4
 | `BACKEND_REDIS_URL` | Local or managed Redis | Shared expiring query cache |
 | `BACKEND_ASSISTANT_*` | Local configuration | Reserved assistant settings for future implementation |
 | `BACKEND_LLM_*` | Your OpenAI-compatible provider | Reserved model settings for future implementation |
+
+See [Configuration](#configuration) for every runtime setting and for the
+provider URLs in `backend/conf/config.yaml`.
+
 ### Programming language and frameworks
 
 - **Python 3.12+**: FastAPI, Pydantic, HTTPX, and Redis.
@@ -305,6 +358,101 @@ npx tsc -b --pretty false
 npm test
 npm run build
 ```
+
+## Configuration
+
+Runtime settings come from environment variables (see `.env.example`). Compose
+injects them into the API container. Static provider URLs live in
+`backend/conf/config.yaml` and are loaded with `yaml.safe_load`. Credentials
+are never written into that file.
+
+### Runtime settings
+
+| Parameter | Default | Purpose |
+| --- | --- | --- |
+| `WEB_PORT` | `8080` | Host port published by the Nginx container |
+| `BACKEND_APP_NAME` | Land Transport, Weather and Healthcare Dashboard API | OpenAPI service title |
+| `BACKEND_API_PREFIX` | `/api/v1` | URL prefix for versioned JSON routes |
+| `BACKEND_CORS_ORIGINS` | `["http://localhost:5173"]` | Exact browser origins allowed when Vite calls the API directly. Production traffic is same-origin through Nginx |
+| `BACKEND_HTTP_TIMEOUT_SECONDS` | `15` | Timeout for one upstream provider request |
+| `BACKEND_HTTP_MAX_CONNECTIONS` | `100` | Maximum open HTTP connections to providers |
+| `BACKEND_HTTP_MAX_KEEPALIVE_CONNECTIONS` | `20` | Idle connections kept open for reuse |
+| `BACKEND_REDIS_URL` | `redis://localhost:6379/0` | Redis address. Compose overrides this to `redis://redis:6379/0` |
+| `BACKEND_REDIS_REQUIRED` | `false` | When `true`, the API refuses to start without Redis. When `false`, it serves uncached provider reads if Redis is down |
+| `BACKEND_REDIS_TIMEOUT_SECONDS` | `1` | Timeout for one Redis command |
+| `BACKEND_CACHE_VERSION` | `v1` | Key prefix. Change it to retire cached payloads after a response-shape change |
+| `BACKEND_CACHE_TTL_SECONDS` | `120` | Default fresh lifetime when a route does not set its own TTL |
+| `BACKEND_CACHE_STALE_SECONDS` | `3600` | Extra time a previous payload is kept for stale fallback |
+| `BACKEND_CACHE_TTL_JITTER_RATIO` | `0.1` | Random spread applied to fresh TTLs so keys do not expire together |
+| `BACKEND_CACHE_LOCK_SECONDS` | `15` | How long one worker may hold the refresh lock |
+| `BACKEND_CACHE_LOCK_WAIT_SECONDS` | `1` | How long other workers wait for that refresh before using a stale copy |
+| `BACKEND_DATA_GOV_API_KEY` | empty | Data.gov.sg credential. Required for weather, environment, taxi, camera, and dataset feeds |
+| `BACKEND_LTA_API_KEY` | empty | LTA DataMall credential. Required for road, bus, and rail feeds |
+| `BACKEND_ONEMAP_EMAIL` | empty | OneMap account email used to obtain a search token |
+| `BACKEND_ONEMAP_EMAIL_PASSWORD` | empty | OneMap account password used with the email above |
+| `BACKEND_ONEMAP_API_KEY` | empty | Pre-issued OneMap token. Used instead of email and password when set |
+| `VITE_API_BASE_URL` | empty | Optional absolute API origin for the frontend. Leave empty so the browser calls same-origin `/api` |
+| `BACKEND_ASSISTANT_ENABLED` | `false` | Reserved switch for a future assistant. The chat endpoint stays a placeholder |
+| `BACKEND_ASSISTANT_WORKFLOW` | `dashboard` | Reserved workflow name |
+| `BACKEND_LLM_BASE_URL` | empty | Reserved OpenAI-compatible base URL |
+| `BACKEND_LLM_API_KEY` | empty | Reserved model credential. Not read by the current placeholder |
+| `BACKEND_LLM_MODEL` | `gpt-6-luna` | Reserved model id when unset. `.env.example` sets `gpt-4o-mini` |
+| `BACKEND_ASSISTANT_MAX_TOOL_CALLS` | `3` | Reserved cap on tool calls per turn |
+| `BACKEND_ASSISTANT_RATE_LIMIT_PER_MINUTE` | `20` | Reserved per-client chat limit |
+| `BACKEND_ASSISTANT_MAX_HISTORY_TURNS` | `4` | Reserved number of prior turns kept in a chat |
+
+### Provider URLs
+
+Each key in `backend/conf/config.yaml` is a public endpoint. Change a key here
+when a provider moves a feed; do not hardcode the URL in a route or client.
+
+| Key | Purpose |
+| --- | --- |
+| `DATA_GOV_REALTIME_API_BASE` | Data.gov.sg v2 realtime API root, including weather sensor readings |
+| `DATA_GOV_DATASET_API_BASE` | Data.gov.sg dataset API root used by poll-download feeds |
+| `DATA_GOV_V1_API_BASE` | Legacy Data.gov.sg v1 API root |
+| `TAXI_API_URL` | Available-taxi locations |
+| `TRAFFIC_IMAGES_API_URL` | Traffic-camera image metadata |
+| `WEATHER_2H_FORECAST_URL` | Two-hour area weather forecast |
+| `WEATHER_24H_FORECAST_URL` | Next 24-hour forecast |
+| `WEATHER_RADAR_70KM_URL` | Latest georeferenced 70 km weather-radar image |
+| `FLOOD_ALERTS_URL` | Flood alerts |
+| `LIGHTNING_URL` | Lightning observations |
+| `PSI_URL` | Pollutant Standards Index readings |
+| `UV_URL` | Ultraviolet index |
+| `WBGT_URL` | Wet-bulb globe temperature (heat stress) |
+| `LTA_DATAMALL_BASE` | LTA DataMall API root |
+| `TRAFFIC_INCIDENTS_URL` | Road incidents |
+| `FAULTY_TRAFFIC_LIGHTS_URL` | Faulty traffic lights |
+| `VMS_URL` | Variable message signs |
+| `EV_CHARGING_URL` | EV charging points |
+| `EV_CHARGING_BATCH_URL` | Batched EV charger feed (`EVCBatch`) |
+| `BUS_STOPS_URL` | Bus-stop catalogue |
+| `TAXI_STANDS_URL` | Taxi stands |
+| `BICYCLE_PARKING_URL` | Bicycle parking |
+| `BUS_SERVICES_URL` | Bus-service catalogue |
+| `BUS_ROUTES_URL` | Bus-route stop sequences |
+| `BUS_ARRIVAL_URL` | Live bus arrivals for one stop |
+| `CARPARK_AVAILABILITY_URL` | Carpark availability |
+| `EST_TRAVEL_TIMES_URL` | Expressway travel-time estimates |
+| `PCD_REALTIME_URL` | Realtime MRT/LRT station crowding |
+| `PCD_FORECAST_URL` | Forecast MRT/LRT station crowding |
+| `TRAIN_SERVICE_ALERTS_URL` | Aggregate train-service status |
+| `TTSH_EMERGENCY_WAIT_URL` | Tan Tock Seng Hospital emergency-queue page |
+| `WOODLANDS_EMERGENCY_WAIT_URL` | Woodlands Health emergency-care page |
+| `KTPH_EMERGENCY_WAIT_URL` | Khoo Teck Puat Hospital emergency-queue page |
+| `NUHS_EMERGENCY_WAIT_URL` | NUHS emergency-department wait-time page |
+| `ONEMAP_BASE` | OneMap site origin |
+| `ONEMAP_TOKEN_URL` | OneMap authentication |
+| `ONEMAP_SEARCH_URL` | Address search |
+| `ONEMAP_NEAREST_BUS_STOPS_URL` | Nearest bus stops |
+| `ONEMAP_NEAREST_MRT_STOPS_URL` | Nearest MRT stops |
+| `PARKS_POLL_DOWNLOAD_URL` | Parks dataset |
+| `SPORTS_FIELDS_POLL_DOWNLOAD_URL` | Sports-fields dataset |
+| `RECYCLING_BINS_POLL_DOWNLOAD_URL` | Recycling-bin dataset |
+| `HAWKER_CENTRES_POLL_DOWNLOAD_URL` | Hawker-centre dataset |
+| `DENGUE_POLL_DOWNLOAD_URL` | Dengue-cluster dataset |
+| `ZIKA_POLL_DOWNLOAD_URL` | Zika-cluster dataset |
 
 ## Quality and security
 
@@ -379,6 +527,8 @@ This dashboard uses public services and data provided by:
   transport, traffic, bus, and rail data.
 - [OneMap](https://www.onemap.gov.sg/) for address search, authentication, and
   map tiles.
+
+![OneMap](assets/img/om_logo.jpg)
 
 Provider terms, attribution requirements, availability, and rate limits remain
 applicable to each service.
