@@ -50,6 +50,7 @@ alwaysApply: true
     - Environment variables
     - Programming Language and frameworks
     - Steps to start locally
+  - Configuration: Information on what each configuration parameter does
   - Known Limitations: Limitation of capabilities
   - Deployment: Deployment steps if any
   - Acknowledgement: Data sources, map provider used with links to such sources
