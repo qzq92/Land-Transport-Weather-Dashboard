@@ -66,3 +66,47 @@ class AssistantChatRequest(BaseModel):
 
     message: str = Field(min_length=1, max_length=4000)
     context: dict[str, Any] | None = None
+
+
+class RadarCoordinate(BaseModel):
+    """Longitude and latitude from the weather-radar projection."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    longitude: float
+    latitude: float
+
+
+class RadarBoundary(BaseModel):
+    """Geographic bounds used to position a radar image."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    upper_left: RadarCoordinate
+    lower_right: RadarCoordinate
+    crs: Literal["EPSG:4326"]
+
+
+class WeatherRadarData(BaseModel):
+    """Normalized metadata for the latest 70 km weather-radar image."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    image_url: str
+    timestamp: datetime
+    updated_at: datetime
+    expires_at: datetime
+    range: Literal["70km"]
+    format: Literal["png"]
+    projection: str
+    centre: RadarCoordinate
+    boundary: RadarBoundary
+
+
+class WeatherRadarResponse(BaseModel):
+    """API envelope for a normalized weather-radar image."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    data: WeatherRadarData
+    meta: CacheMetadata

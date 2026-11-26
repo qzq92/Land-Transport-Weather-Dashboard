@@ -10,13 +10,13 @@ import { TimeSeriesChart } from "../components/TimeSeriesChart";
 export default function EnvironmentPage() {
   const query = useEnvironment();
   const data = query.data?.data;
-  const [showPsiLocations, setShowPsiLocations] = useState(true);
+  const [showPsiRegions, setShowPsiRegions] = useState(true);
   const [showZikaClusters, setShowZikaClusters] = useState(false);
   const [showDengueClusters, setShowDengueClusters] = useState(false);
   const [selectedClusterId, setSelectedClusterId] = useState<string | null>(null);
   const mapPoints = useMemo(
     () => [
-      ...(showPsiLocations
+      ...(showPsiRegions
         ? (data?.regions ?? []).map((region) => ({
             ...region,
             category: "psi",
@@ -65,7 +65,7 @@ export default function EnvironmentPage() {
       data?.clusters,
       data?.regions,
       showDengueClusters,
-      showPsiLocations,
+      showPsiRegions,
       showZikaClusters,
     ],
   );
@@ -145,12 +145,12 @@ export default function EnvironmentPage() {
             <DataPanel title="Regional PSI" eyebrow="Air quality">
                 <div className="dashboard-map-controls" aria-label="Environment layers">
                   <button
-                    aria-pressed={showPsiLocations}
-                    className={`layer-psi${showPsiLocations ? " is-active" : ""}`}
-                    onClick={() => setShowPsiLocations((visible) => !visible)}
+                    aria-pressed={showPsiRegions}
+                    className={`layer-psi${showPsiRegions ? " is-active" : ""}`}
+                    onClick={() => setShowPsiRegions((visible) => !visible)}
                     type="button"
                   >
-                    {showPsiLocations ? "Hide PSI locations" : "Show PSI locations"}
+                    {showPsiRegions ? "Hide 24H PSI regions" : "Show 24H PSI regions"}
                   </button>
                   <button
                     aria-pressed={showZikaClusters}
@@ -182,6 +182,7 @@ export default function EnvironmentPage() {
                     }
                   }}
                   points={mapPoints}
+                  permanentLabelCategories={["psi"]}
                   height={586}
                   zoom={selectedCluster ? 15 : 13}
                 />

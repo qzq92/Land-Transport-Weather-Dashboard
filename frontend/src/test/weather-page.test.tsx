@@ -5,6 +5,7 @@ import WeatherPage from "../pages/WeatherPage";
 
 const queryMocks = vi.hoisted(() => ({
   radarEnabled: vi.fn(),
+  mapView: vi.fn(),
 }));
 
 vi.mock("../api/queries", () => ({
@@ -44,9 +45,10 @@ vi.mock("../api/queries", () => ({
 }));
 
 vi.mock("../components/MapView", () => ({
-  MapView: ({ ariaLabel }: { ariaLabel: string }) => (
-    <div role="region" aria-label={ariaLabel} />
-  ),
+  MapView: (props: { ariaLabel: string }) => {
+    queryMocks.mapView(props);
+    return <div role="region" aria-label={props.ariaLabel} />;
+  },
 }));
 
 describe("weather radar view", () => {
@@ -70,5 +72,19 @@ describe("weather radar view", () => {
       }),
     ).toBeInTheDocument();
     expect(screen.getByText(/rainfall echoes/i)).toBeInTheDocument();
+
+    const radarMap = queryMocks.mapView.mock.calls
+      .map(([props]) => props)
+      .find(
+        (props) => props.ariaLabel === "Singapore 70 kilometre weather radar",
+      );
+    expect(radarMap).toMatchObject({
+      centre: [1.35, 103.97],
+      zoom: 13,
+      maxBounds: [
+        [0.72, 103.34],
+        [1.98, 104.6],
+      ],
+    });
   });
 });

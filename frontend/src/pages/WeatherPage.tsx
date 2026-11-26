@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useWeather } from "../api/queries";
+import { useWeather, useWeatherRadar } from "../api/queries";
 import { MapView } from "../components/MapView";
 import { QueryState } from "../components/QueryState";
 import type { Metric } from "../api/schema";
@@ -56,6 +56,13 @@ function metricText(metrics: Metric[], id: string): string {
 export default function WeatherPage() {
   const query = useWeather();
   const data = query.data?.data;
+  const [view, setView] = useState<"sensors" | "radar">("sensors");
+  const radarQuery = useWeatherRadar(view === "radar");
+  const radar = radarQuery.data?.data;
+  const [mapView, setMapView] = useState({
+    centre: [1.35, 103.97] as [number, number],
+    zoom: 13,
+  });
   const [activeLayers, setActiveLayers] = useState<Set<string>>(() => new Set());
 
   const toggleLayer = (metric: string) => {
@@ -94,28 +101,121 @@ export default function WeatherPage() {
                 </li>
               ))}
             </ul>
-            <section className="weather-map-panel" aria-label="Sensor map">
-              <div className="dashboard-map-controls weather-layer-controls">
-                {WEATHER_LAYERS.map((layer) => {
-                  const isActive = activeLayers.has(layer.id);
-                  return (
-                    <button
-                      aria-pressed={isActive}
-                      className={`layer-${layer.id}${isActive ? " is-active" : ""}`}
-                      key={layer.id}
-                      onClick={() => toggleLayer(layer.id)}
-                      type="button"
-                    >
-                      {layer.toggle}
-                    </button>
-                  );
-                })}
+            <section className="weather-map-panel" aria-label="Weather visualization">
+              <div className="weather-view-toggle" aria-label="Weather view">
+                <button
+                  aria-pressed={view === "sensors"}
+                  className={view === "sensors" ? "is-active" : ""}
+                  onClick={() => setView("sensors")}
+                  type="button"
+                >
+                  Sensor map
+                </button>
+                <button
+                  aria-pressed={view === "radar"}
+                  className={view === "radar" ? "is-active" : ""}
+                  onClick={() => setView("radar")}
+                  type="button"
+                >
+                  Weather radar (70 km)
+                </button>
               </div>
-              <MapView
-                points={mapPoints}
-                height={640}
-                ariaLabel="Singapore weather sensor map"
-              />
+
+              {view === "sensors" ? (
+                <>
+                  <div className="dashboard-map-controls weather-layer-controls">
+                    {WEATHER_LAYERS.map((layer) => {
+                      const isActive = activeLayers.has(layer.id);
+                      return (
+                        <button
+                          aria-pressed={isActive}
+                          className={`layer-${layer.id}${isActive ? " is-active" : ""}`}
+                          key={layer.id}
+                          onClick={() => toggleLayer(layer.id)}
+                          type="button"
+                        >
+                          {layer.toggle}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <MapView
+                    points={mapPoints}
+                    centre={mapView.centre}
+                    zoom={mapView.zoom}
+                    height={640}
+                    ariaLabel="Singapore weather sensor map"
+                    onViewportChange={(centre, zoom) =>
+                      setMapView({ centre, zoom })
+                    }
+                  />
+                </>
+              ) : (
+                <QueryState
+                  loading={radarQuery.isPending}
+                  error={radarQuery.error}
+                  fetching={radarQuery.isFetching}
+                  meta={radarQuery.data?.meta}
+                  onRetry={() => void radarQuery.refetch()}
+                >
+                  {radar ? (
+                    <>
+                      {/*
+                       * Keep the radar viewport bounded to the provider's
+                       * georeferenced image while retaining the user's view
+                       * when switching between sensor and radar modes.
+                       */}
+                      <MapView
+                        points={[]}
+                        centre={mapView.centre}
+                        zoom={mapView.zoom}
+                        maxBounds={[
+                          [
+                            radar.boundary.lower_right.latitude,
+                            radar.boundary.upper_left.longitude,
+                          ],
+                          [
+                            radar.boundary.upper_left.latitude,
+                            radar.boundary.lower_right.longitude,
+                          ],
+                        ]}
+                        height={640}
+                        ariaLabel="Singapore 70 kilometre weather radar"
+                        onViewportChange={(centre, zoom) =>
+                          setMapView({ centre, zoom })
+                        }
+                        imageOverlay={{
+                          url: radar.image_url,
+                          bounds: [
+                            [
+                              radar.boundary.upper_left.latitude,
+                              radar.boundary.upper_left.longitude,
+                            ],
+                            [
+                              radar.boundary.lower_right.latitude,
+                              radar.boundary.lower_right.longitude,
+                            ],
+                          ],
+                        }}
+                      />
+                      <p className="weather-radar-caption">
+                        Radar image at{" "}
+                        <time dateTime={radar.timestamp}>
+                          {new Date(radar.timestamp).toLocaleString()}
+                        </time>
+                        . Rainfall echoes may include non-rain reflections.{" "}
+                        <a
+                          href="https://data.gov.sg/datasets/d_418e9ac3414fd927b7405631e0a7bc82/view"
+                          rel="noreferrer"
+                          target="_blank"
+                        >
+                          Source: NEA via data.gov.sg
+                        </a>
+                      </p>
+                    </>
+                  ) : null}
+                </QueryState>
+              )}
             </section>
           </div>
       )}

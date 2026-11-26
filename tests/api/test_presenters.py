@@ -15,6 +15,7 @@ from backend.presenters import (
     search_places,
     transport_view,
     weather_alerts_view,
+    weather_radar_view,
     weather_view,
 )
 from backend.station_locations import (
@@ -22,6 +23,45 @@ from backend.station_locations import (
     station_name_for,
     station_names,
 )
+
+
+def test_weather_radar_view_normalizes_latest_image_and_bounds() -> None:
+    payload = {
+        "data": {
+            "projection": {
+                "type": "Azimuthal Equidistant",
+                "center": {"longitude": 103.972583, "latitude": 1.34911},
+            },
+            "boundaryBox": {
+                "upperLeft": {"longitude": 103.342685, "latitude": 1.97854},
+                "lowerRight": {"longitude": 104.602315, "latitude": 0.719515},
+                "crs": "EPSG:4326",
+            },
+            "records": [
+                {
+                    "timestamp": "2026-11-26T22:15:00+08:00",
+                    "updatedTimestamp": "2026-11-26T22:14:13+08:00",
+                    "image": {
+                        "url": "https://images.example/radar.png",
+                        "urlExpiresAt": "2026-11-26T22:37:50+08:00",
+                        "range": "70km",
+                        "format": "png",
+                    },
+                }
+            ],
+        }
+    }
+
+    result = weather_radar_view(payload)
+
+    assert result is not None
+    assert result["image_url"] == "https://images.example/radar.png"
+    assert result["boundary"]["crs"] == "EPSG:4326"
+    assert result["centre"]["latitude"] == 1.34911
+
+
+def test_weather_radar_view_rejects_missing_records() -> None:
+    assert weather_radar_view({"data": {"records": []}}) is None
 
 
 def test_hospital_wait_pages_are_normalized() -> None:

@@ -1,15 +1,17 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   CircleMarker,
+  ImageOverlay,
   MapContainer,
   Polyline,
   Popup,
   TileLayer,
+  Tooltip,
   useMap,
 } from "react-leaflet";
-import type { LatLngExpression } from "leaflet";
+import type { LatLngBoundsExpression, LatLngExpression } from "leaflet";
 import type { GeoPoint } from "../api/schema";
-import { resolveMapCentre } from "../utils/map";
+import { resolveMapCentre, SINGAPORE_MAP_BOUNDS } from "../utils/map";
 
 /** A polyline path rendered on the Leaflet map. */
 export interface MapPath {
@@ -21,11 +23,19 @@ export interface MapPath {
 interface MapViewProps {
   points: GeoPoint[];
   paths?: MapPath[];
+  maxBounds?: LatLngBoundsExpression;
+  imageOverlay?: {
+    url: string;
+    bounds: LatLngBoundsExpression;
+    opacity?: number;
+  };
   centre?: [number, number];
   zoom?: number;
   height?: number;
   ariaLabel?: string;
   onSelect?: (point: GeoPoint) => void;
+  onViewportChange?: (centre: [number, number], zoom: number) => void;
+  permanentLabelCategories?: string[];
 }
 
 const categoryColours: Record<string, string> = {
@@ -71,9 +81,11 @@ function latLngTuple(centre: LatLngExpression): [number, number] {
 function MapViewport({
   centre,
   zoom,
+  onViewportChange,
 }: {
   centre: LatLngExpression;
   zoom: number;
+  onViewportChange?: (centre: [number, number], zoom: number) => void;
 }) {
   const map = useMap();
   const [latitude, longitude] = latLngTuple(centre);
@@ -91,7 +103,35 @@ function MapViewport({
     }
     map.setView([latitude, longitude], zoom);
   }, [latitude, longitude, map, zoom]);
+  useEffect(() => {
+    if (!onViewportChange) return;
+    const updateViewport = () => {
+      const currentCentre = map.getCenter();
+      onViewportChange(
+        [currentCentre.lat, currentCentre.lng],
+        map.getZoom(),
+      );
+    };
+    map.on("moveend", updateViewport);
+    return () => {
+      map.off("moveend", updateViewport);
+    };
+  }, [map, onViewportChange]);
   return null;
+}
+
+/** Displays the current Leaflet zoom level over the map. */
+function MapZoomLegend() {
+  const map = useMap();
+  const [zoom, setZoom] = useState(() => map.getZoom());
+  useEffect(() => {
+    const updateZoom = () => setZoom(map.getZoom());
+    map.on("zoomend", updateZoom);
+    return () => {
+      map.off("zoomend", updateZoom);
+    };
+  }, [map]);
+  return <div className="map-zoom-legend">Zoom level: {zoom}</div>;
 }
 
 /**
@@ -102,11 +142,15 @@ function MapViewport({
 export function MapView({
   points,
   paths = [],
+  imageOverlay,
   centre,
   zoom = 13,
+  maxBounds = SINGAPORE_MAP_BOUNDS,
   height = 440,
   ariaLabel = "Interactive Singapore map",
   onSelect,
+  onViewportChange,
+  permanentLabelCategories,
 }: MapViewProps) {
   const validPoints = points.filter(
     (point) =>
@@ -124,14 +168,30 @@ export function MapView({
       <MapContainer
         center={mapCentre}
         zoom={zoom}
+        maxBounds={maxBounds}
+        maxBoundsViscosity={1}
+        minZoom={11}
+        maxZoom={18}
         scrollWheelZoom={true}
         className="map"
       >
-        <MapViewport centre={mapCentre} zoom={zoom} />
+        <MapViewport
+          centre={mapCentre}
+          zoom={zoom}
+          onViewportChange={onViewportChange}
+        />
+        <MapZoomLegend />
         <TileLayer
           attribution='Map data © <a href="https://www.onemap.gov.sg/">OneMap</a>, Singapore Land Authority'
           url="https://www.onemap.gov.sg/maps/tiles/Night/{z}/{x}/{y}.png"
         />
+        {imageOverlay ? (
+          <ImageOverlay
+            url={imageOverlay.url}
+            bounds={imageOverlay.bounds}
+            opacity={imageOverlay.opacity ?? 0.8}
+          />
+        ) : null}
         {paths.map((path) => (
           <Polyline
             key={path.id}
@@ -155,6 +215,12 @@ export function MapView({
                 : undefined
             }
           >
+            {permanentLabelCategories?.includes(point.category ?? "") ? (
+              <Tooltip direction="top" offset={[0, -8]} permanent>
+                <strong>{point.name}</strong>
+                {point.value !== undefined && `: ${point.value}`}
+              </Tooltip>
+            ) : null}
             <Popup>
               <strong>{point.name}</strong>
               {point.value !== undefined && <p>{point.value}</p>}

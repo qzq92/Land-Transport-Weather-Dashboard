@@ -57,12 +57,28 @@ describe("environment cluster lists", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Yishun Street 11")).toBeInTheDocument();
     expect(screen.getByText("Bedok North")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Hide 24H PSI regions" }),
+    ).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Show Zika clusters" })).toHaveAttribute(
       "aria-pressed",
       "false",
     );
     expect(
       screen.getByRole("button", { name: "Show Dengue clusters" }),
+    ).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("toggles 24-hour PSI regions by their displayed label", async () => {
+    const user = userEvent.setup();
+    render(<EnvironmentPage />);
+
+    await user.click(
+      screen.getByRole("button", { name: "Hide 24H PSI regions" }),
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Show 24H PSI regions" }),
     ).toHaveAttribute("aria-pressed", "false");
   });
 

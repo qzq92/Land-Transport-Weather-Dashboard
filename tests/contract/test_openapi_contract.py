@@ -16,6 +16,7 @@ def test_openapi_exposes_required_versioned_operations() -> None:
         "/api/v1/locations/search",
         "/api/v1/locations/nearby/{kind}",
         "/api/v1/weather/realtime/{metric}",
+        "/api/v1/weather/radar/70km",
         "/api/v1/weather/forecasts/{period}",
         "/api/v1/environment/indices/{metric}",
         "/api/v1/environment/clusters/{disease}",

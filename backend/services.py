@@ -234,6 +234,17 @@ class WeatherService(ProviderService):
             ttl=120,
         )
 
+    async def radar_70km(self) -> ApiResponse:
+        """Return metadata for the latest cached 70 km weather-radar image."""
+        return await self.cached_get(
+            "weather:radar:70km",
+            CONFIG["WEATHER_RADAR_70KM_URL"],
+            params={"date": "", "paginationToken": ""},
+            headers=self.data_gov_headers(),
+            ttl=240,
+            stale_ttl=600,
+        )
+
     async def forecast(
         self,
         period: Literal["2-hour", "24-hour"],

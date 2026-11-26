@@ -156,6 +156,9 @@ export const api = {
   /** Fetches realtime weather metrics, readings, and alerts. */
   weather: (signal?: AbortSignal) =>
     apiGet("/api/v1/weather/realtime", { signal }),
+  /** Fetches the latest georeferenced 70 km weather-radar image. */
+  weatherRadar: (signal?: AbortSignal) =>
+    apiGet("/api/v1/weather/radar/70km", { signal }),
   /** Fetches PSI, UV, WBGT, and disease-cluster environment data. */
   environment: (signal?: AbortSignal) =>
     apiGet("/api/v1/environment", { signal }),

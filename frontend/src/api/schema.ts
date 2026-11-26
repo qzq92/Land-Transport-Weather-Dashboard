@@ -97,6 +97,29 @@ export interface WeatherData {
   alerts: Alert[];
 }
 
+/** Geographic coordinate used to position a weather-radar image. */
+export interface RadarCoordinate {
+  longitude: number;
+  latitude: number;
+}
+
+/** Latest georeferenced 70 km weather-radar image metadata. */
+export interface WeatherRadarData {
+  image_url: string;
+  timestamp: string;
+  updated_at: string;
+  expires_at: string;
+  range: "70km";
+  format: "png";
+  projection: string;
+  centre: RadarCoordinate;
+  boundary: {
+    upper_left: RadarCoordinate;
+    lower_right: RadarCoordinate;
+    crs: "EPSG:4326";
+  };
+}
+
 /** A regional PSI or pollutant reading. */
 export interface EnvironmentRegion extends GeoPoint {
   psi?: number;
@@ -289,6 +312,7 @@ export interface SearchPlace {
 export interface paths {
   "/api/v1/dashboard": DashboardData;
   "/api/v1/weather/realtime": WeatherData;
+  "/api/v1/weather/radar/70km": WeatherRadarData;
   "/api/v1/environment": EnvironmentData;
   "/api/v1/transport": TransportData;
   "/api/v1/transport/travel-times": TravelTimesData;

@@ -32,6 +32,17 @@ export const useWeather = () =>
     ...LIVE_QUERY_OPTIONS,
   });
 
+/** Loads the latest 70 km weather-radar image only when its view is selected. */
+export const useWeatherRadar = (enabled: boolean) =>
+  useQuery({
+    queryKey: ["weather", "radar", "70km"],
+    queryFn: ({ signal }) => api.weatherRadar(signal),
+    enabled,
+    staleTime: 4 * 60_000,
+    refetchInterval: 4 * 60_000,
+    retry: 2,
+  });
+
 /** Loads PSI, UV, WBGT, and disease-cluster data. */
 export const useEnvironment = () =>
   useQuery({

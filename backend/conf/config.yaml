@@ -5,6 +5,7 @@ TAXI_API_URL: https://api.data.gov.sg/v1/transport/taxi-availability
 TRAFFIC_IMAGES_API_URL: https://api.data.gov.sg/v1/transport/traffic-images
 WEATHER_2H_FORECAST_URL: https://api.data.gov.sg/v1/environment/2-hour-weather-forecast
 WEATHER_24H_FORECAST_URL: https://api-open.data.gov.sg/v2/real-time/api/twenty-four-hr-forecast
+WEATHER_RADAR_70KM_URL: https://api-open.data.gov.sg/v2/real-time/api/weather-radar-images/70km
 FLOOD_ALERTS_URL: https://api-open.data.gov.sg/v2/real-time/api/weather/flood-alerts
 LIGHTNING_URL: https://api-open.data.gov.sg/v2/real-time/api/weather?api=lightning
 PSI_URL: https://api-open.data.gov.sg/v2/real-time/api/psi

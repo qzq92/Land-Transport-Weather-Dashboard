@@ -6,6 +6,7 @@ from math import asin, cos, radians, sin, sqrt
 from typing import Any
 
 from backend.camera_locations import camera_locations
+from backend.contracts import DataGovPayload
 from backend.station_locations import station_location_records, station_name_for
 
 
@@ -279,6 +280,63 @@ def weather_view(payloads: dict[str, Any]) -> dict[str, Any]:
             }
         )
     return {"metrics": metrics, "readings": readings}
+
+
+def weather_radar_view(payload: DataGovPayload) -> dict[str, Any] | None:
+    """Normalize the latest georeferenced 70 km weather-radar image."""
+    if not isinstance(payload, dict):
+        return None
+    data = payload.get("data")
+    if not isinstance(data, dict):
+        return None
+    records = data.get("records")
+    if not isinstance(records, list):
+        return None
+    valid_records = [record for record in records if isinstance(record, dict)]
+    if not valid_records:
+        return None
+    record = max(valid_records, key=lambda item: str(item.get("timestamp", "")))
+    image = record.get("image")
+    projection = data.get("projection")
+    boundary = data.get("boundaryBox")
+    if (
+        not isinstance(image, dict)
+        or not isinstance(projection, dict)
+        or not isinstance(boundary, dict)
+    ):
+        return None
+    centre = projection.get("center")
+    upper_left = boundary.get("upperLeft")
+    lower_right = boundary.get("lowerRight")
+    if (
+        not isinstance(centre, dict)
+        or not isinstance(upper_left, dict)
+        or not isinstance(lower_right, dict)
+    ):
+        return None
+    required = (
+        image.get("url"),
+        image.get("urlExpiresAt"),
+        record.get("timestamp"),
+        record.get("updatedTimestamp"),
+    )
+    if not all(isinstance(value, str) and value for value in required):
+        return None
+    return {
+        "image_url": image["url"],
+        "timestamp": record["timestamp"],
+        "updated_at": record["updatedTimestamp"],
+        "expires_at": image["urlExpiresAt"],
+        "range": image.get("range", "70km"),
+        "format": image.get("format", "png"),
+        "projection": projection.get("type", "Azimuthal Equidistant"),
+        "centre": centre,
+        "boundary": {
+            "upper_left": upper_left,
+            "lower_right": lower_right,
+            "crs": boundary.get("crs", "EPSG:4326"),
+        },
+    }
 
 
 def weather_alerts_view(payloads: dict[str, Any]) -> list[dict[str, Any]]:

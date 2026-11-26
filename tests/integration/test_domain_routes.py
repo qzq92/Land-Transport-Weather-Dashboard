@@ -25,6 +25,41 @@ def test_all_domain_route_families_use_mocked_providers() -> None:
 
     def handler(request: httpx.Request) -> httpx.Response:
         requests.append(request)
+        if request.url.path.endswith("/weather-radar-images/70km"):
+            return httpx.Response(
+                200,
+                json={
+                    "data": {
+                        "projection": {
+                            "type": "Azimuthal Equidistant",
+                            "center": {"longitude": 103.97, "latitude": 1.35},
+                        },
+                        "boundaryBox": {
+                            "upperLeft": {
+                                "longitude": 103.34,
+                                "latitude": 1.98,
+                            },
+                            "lowerRight": {
+                                "longitude": 104.60,
+                                "latitude": 0.72,
+                            },
+                            "crs": "EPSG:4326",
+                        },
+                        "records": [
+                            {
+                                "timestamp": "2026-11-26T22:15:00+08:00",
+                                "updatedTimestamp": "2026-11-26T22:14:13+08:00",
+                                "image": {
+                                    "url": "https://images.example/radar.png",
+                                    "urlExpiresAt": "2026-11-26T22:37:50+08:00",
+                                    "range": "70km",
+                                    "format": "png",
+                                },
+                            }
+                        ],
+                    }
+                },
+            )
         if "/poll-download" in request.url.path:
             return httpx.Response(
                 200,
@@ -51,6 +86,7 @@ def test_all_domain_route_families_use_mocked_providers() -> None:
             {"latitude": 1.29, "longitude": 103.85},
         ),
         ("/api/v1/weather/realtime/rainfall", None),
+        ("/api/v1/weather/radar/70km", None),
         ("/api/v1/weather/forecasts/2-hour", None),
         ("/api/v1/environment/indices/psi", None),
         ("/api/v1/environment/indices/uv", None),
@@ -104,6 +140,13 @@ def test_all_domain_route_families_use_mocked_providers() -> None:
         item for item in requests if item.url.path.endswith("/TrafficIncidents")
     )
     assert lta_request.headers["AccountKey"] == "lta-test"
+    radar_request = next(
+        item
+        for item in requests
+        if item.url.path.endswith("/weather-radar-images/70km")
+    )
+    assert dict(radar_request.url.params) == {"date": "", "paginationToken": ""}
+    assert radar_request.headers["X-Api-Key"] == "data-test"
     nearby_lta_paths = {item.url.path for item in requests}
     assert {
         "/ltaodataservice/BusStops",
@@ -119,6 +162,20 @@ def test_all_domain_route_families_use_mocked_providers() -> None:
     )
     assert float(bicycle_request.url.params["Dist"]) == 2.0
     assert bicycle_request.headers["AccountKey"] == "lta-test"
+
+
+def test_weather_radar_rejects_malformed_provider_payload() -> None:
+    app = make_app(
+        lambda _request: httpx.Response(200, json={"data": {"records": []}})
+    )
+
+    with TestClient(app) as client:
+        response = client.get("/api/v1/weather/radar/70km")
+
+    assert response.status_code == 502
+    assert response.json()["detail"] == (
+        "Weather radar provider returned an invalid payload"
+    )
 
 
 def test_dashboard_keeps_partial_results_when_one_provider_fails() -> None:

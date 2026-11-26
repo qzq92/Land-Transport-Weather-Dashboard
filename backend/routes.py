@@ -20,6 +20,7 @@ from backend.presenters import (
     transport_view,
     travel_times_view,
     weather_alerts_view,
+    weather_radar_view,
     weather_view,
 )
 from backend.schemas import (
@@ -29,6 +30,8 @@ from backend.schemas import (
     DashboardResponse,
     HealthComponent,
     HealthResponse,
+    WeatherRadarData,
+    WeatherRadarResponse,
 )
 from backend.services import (
     EnvironmentService,
@@ -271,6 +274,26 @@ async def realtime_weather(
     """Return one realtime weather measurement feed."""
     service: WeatherService = _service(request, "weather")
     return await service.realtime(metric)
+
+
+@router.get(
+    "/weather/radar/70km",
+    tags=["weather"],
+)
+async def weather_radar_70km(request: Request) -> WeatherRadarResponse:
+    """Return the latest georeferenced 70 km weather-radar image."""
+    service: WeatherService = _service(request, "weather")
+    response = await service.radar_70km()
+    normalized = weather_radar_view(response.data)
+    if normalized is None:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Weather radar provider returned an invalid payload",
+        )
+    return WeatherRadarResponse(
+        data=WeatherRadarData.model_validate(normalized),
+        meta=response.meta,
+    )
 
 
 @router.get(
