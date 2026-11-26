@@ -1,8 +1,6 @@
 import type {
   ApiEnvelope,
   ApiPath,
-  AssistantChatResult,
-  AssistantContext,
   paths,
 } from "./schema";
 
@@ -219,16 +217,4 @@ export const api = {
   /** Searches OneMap for address suggestions. */
   searchPlaces: (query: string, signal?: AbortSignal) =>
     apiGet("/api/v1/nearby/search", { params: { q: query }, signal }),
-  /** Sends a natural-language question to the server-side data assistant. */
-  assistantChat: (
-    params: {
-      message: string;
-      context?: AssistantContext;
-    },
-    signal?: AbortSignal,
-  ) =>
-    apiPost<AssistantChatResult>("/api/v1/assistant/chat", params, {
-      signal,
-      timeoutMs: 45_000,
-    }),
 };
