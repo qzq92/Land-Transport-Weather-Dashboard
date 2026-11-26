@@ -1,4 +1,10 @@
-import type { ApiEnvelope, ApiPath, paths } from "./schema";
+import type {
+  ApiEnvelope,
+  ApiPath,
+  AssistantChatResult,
+  AssistantContext,
+  paths,
+} from "./schema";
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
 const DEFAULT_TIMEOUT_MS = 12_000;
@@ -43,6 +49,59 @@ function buildUrl(path: ApiPath, params?: RequestOptions["params"]): string {
  */
 function isEnvelope<T>(value: unknown): value is ApiEnvelope<T> {
   return Boolean(value && typeof value === "object" && "data" in value);
+}
+
+/**
+ * Posts JSON to a versioned API path with timeout and error normalization.
+ * @param path - Versioned API path (for example assistant chat).
+ * @param body - JSON request body.
+ * @param options - Optional abort signal and timeout.
+ */
+export async function apiPost<T>(
+  path: string,
+  body: unknown,
+  options: RequestOptions = {},
+): Promise<T> {
+  const timeoutController = new AbortController();
+  const timer = window.setTimeout(
+    () => timeoutController.abort(),
+    options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+  );
+  const abortFromParent = () => timeoutController.abort(options.signal?.reason);
+  if (options.signal?.aborted) abortFromParent();
+  else options.signal?.addEventListener("abort", abortFromParent, { once: true });
+
+  try {
+    const response = await fetch(buildUrl(path as ApiPath, options.params), {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+      signal: timeoutController.signal,
+    });
+    const responseBody: unknown = await response.json().catch(() => undefined);
+    if (!response.ok) {
+      const detail =
+        responseBody &&
+        typeof responseBody === "object" &&
+        "detail" in responseBody
+          ? String(responseBody.detail)
+          : `Request failed with status ${response.status}`;
+      throw new ApiError(detail, response.status, responseBody);
+    }
+    return responseBody as T;
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw new ApiError("The request timed out. Please try again.", 408);
+    }
+    throw new ApiError("Unable to reach the dashboard API.", 0, error);
+  } finally {
+    window.clearTimeout(timer);
+    options.signal?.removeEventListener("abort", abortFromParent);
+  }
 }
 
 /**
@@ -160,4 +219,16 @@ export const api = {
   /** Searches OneMap for address suggestions. */
   searchPlaces: (query: string, signal?: AbortSignal) =>
     apiGet("/api/v1/nearby/search", { params: { q: query }, signal }),
+  /** Sends a natural-language question to the server-side data assistant. */
+  assistantChat: (
+    params: {
+      message: string;
+      context?: AssistantContext;
+    },
+    signal?: AbortSignal,
+  ) =>
+    apiPost<AssistantChatResult>("/api/v1/assistant/chat", params, {
+      signal,
+      timeoutMs: 45_000,
+    }),
 };

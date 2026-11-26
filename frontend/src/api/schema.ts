@@ -285,6 +285,26 @@ export interface SearchPlace {
   longitude: number;
 }
 
+/** Optional context from the current dashboard view. */
+export interface AssistantContext {
+  latitude?: number;
+  longitude?: number;
+  bus_stop_code?: string;
+}
+
+/** One assistant tool trace entry and response metadata. */
+export interface AssistantChatResult {
+  reply: string;
+  facts?: Record<string, unknown>;
+  tools_used: string[];
+  meta: {
+    workflow?: string;
+    stale?: boolean;
+    cached?: boolean;
+    llm_used?: boolean;
+  };
+}
+
 /** Maps versioned API paths to their response payload types. */
 export interface paths {
   "/api/v1/dashboard": DashboardData;

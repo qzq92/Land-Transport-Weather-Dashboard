@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useRailStatus } from "../api/queries";
 import type { RailStatus } from "../api/schema";
+import { AssistantPanel } from "./AssistantPanel";
 import { RailStatusBanner } from "./RailStatusBanner";
 
 const navigation = [
@@ -65,6 +66,8 @@ export function Layout() {
         Data updates may be delayed. Confirm critical travel decisions with
         official LTA and NEA channels.
       </footer>
+
+      <AssistantPanel />
     </div>
   );
 }
