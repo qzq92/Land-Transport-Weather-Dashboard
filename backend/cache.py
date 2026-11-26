@@ -12,7 +12,7 @@ from typing import Any, Protocol
 
 from redis.exceptions import RedisError
 
-from backend.models import ApiResponse, CacheMetadata, CacheState
+from backend.schemas import ApiResponse, CacheMetadata, CacheState
 from backend.settings import Settings
 
 

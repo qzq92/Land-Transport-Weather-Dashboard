@@ -6,54 +6,12 @@ from collections.abc import Awaitable, Callable
 from math import asin, cos, radians, sin, sqrt
 from typing import Any, ClassVar, Literal
 
-from conf.api_urls import (
-    BICYCLE_PARKING_URL,
-    BUS_ARRIVAL_URL,
-    BUS_ROUTES_URL,
-    BUS_SERVICES_URL,
-    BUS_STOPS_URL,
-    CARPARK_AVAILABILITY_URL,
-    DATA_GOV_REALTIME_API_BASE,
-    DENGUE_POLL_DOWNLOAD_URL,
-    EST_TRAVEL_TIMES_URL,
-    EV_CHARGING_BATCH_URL,
-    EV_CHARGING_URL,
-    FAULTY_TRAFFIC_LIGHTS_URL,
-    FLOOD_ALERTS_URL,
-    HAWKER_CENTRES_POLL_DOWNLOAD_URL,
-    KTPH_EMERGENCY_WAIT_URL,
-    LIGHTNING_URL,
-    NUHS_EMERGENCY_WAIT_URL,
-    ONEMAP_NEAREST_BUS_STOPS_URL,
-    ONEMAP_NEAREST_MRT_STOPS_URL,
-    ONEMAP_SEARCH_URL,
-    ONEMAP_TOKEN_URL,
-    PARKS_POLL_DOWNLOAD_URL,
-    PCD_FORECAST_URL,
-    PCD_REALTIME_URL,
-    PSI_URL,
-    RECYCLING_BINS_POLL_DOWNLOAD_URL,
-    SPORTS_FIELDS_POLL_DOWNLOAD_URL,
-    TAXI_API_URL,
-    TAXI_STANDS_URL,
-    TRAFFIC_IMAGES_API_URL,
-    TRAFFIC_INCIDENTS_URL,
-    TRAIN_SERVICE_ALERTS_URL,
-    TTSH_EMERGENCY_WAIT_URL,
-    UV_URL,
-    VMS_URL,
-    WBGT_URL,
-    WEATHER_2H_FORECAST_URL,
-    WEATHER_24H_FORECAST_URL,
-    WOODLANDS_EMERGENCY_WAIT_URL,
-    ZIKA_POLL_DOWNLOAD_URL,
-)
-
 from backend.bus_views import buses_view
 from backend.cache import JsonCache
+from backend.conf.loader import CONFIG
 from backend.healthcare import healthcare_view
 from backend.lta_pages import paged_lta_values, secure_batch_link
-from backend.models import ApiResponse
+from backend.schemas import ApiResponse
 from backend.settings import Settings
 from backend.upstream import UpstreamClient, UpstreamError
 
@@ -172,7 +130,7 @@ class LocationService(ProviderService):
         }
         return await self.cached_get(
             "locations:search",
-            ONEMAP_SEARCH_URL,
+            CONFIG['ONEMAP_SEARCH_URL'],
             params=params,
             ttl=86400,
         )
@@ -186,8 +144,8 @@ class LocationService(ProviderService):
     ) -> ApiResponse:
         """Return legacy OneMap nearby bus-stop or MRT/LRT results."""
         urls = {
-            "bus-stops": ONEMAP_NEAREST_BUS_STOPS_URL,
-            "mrt-stations": ONEMAP_NEAREST_MRT_STOPS_URL,
+            "bus-stops": CONFIG['ONEMAP_NEAREST_BUS_STOPS_URL'],
+            "mrt-stations": CONFIG['ONEMAP_NEAREST_MRT_STOPS_URL'],
         }
         token = await self._get_token()
         return await self.cached_get(
@@ -205,10 +163,10 @@ class LocationService(ProviderService):
     async def amenity(self, kind: AmenityKind) -> ApiResponse:
         """Download and cache a public amenity GeoJSON dataset."""
         poll_url = {
-            "parks": PARKS_POLL_DOWNLOAD_URL,
-            "sports-fields": SPORTS_FIELDS_POLL_DOWNLOAD_URL,
-            "recycling-bins": RECYCLING_BINS_POLL_DOWNLOAD_URL,
-            "hawker-centres": HAWKER_CENTRES_POLL_DOWNLOAD_URL,
+            "parks": CONFIG['PARKS_POLL_DOWNLOAD_URL'],
+            "sports-fields": CONFIG['SPORTS_FIELDS_POLL_DOWNLOAD_URL'],
+            "recycling-bins": CONFIG['RECYCLING_BINS_POLL_DOWNLOAD_URL'],
+            "hawker-centres": CONFIG['HAWKER_CENTRES_POLL_DOWNLOAD_URL'],
         }[kind]
 
         async def fetch() -> Any:
@@ -253,7 +211,7 @@ class LocationService(ProviderService):
                 "password": self.settings.onemap_email_password,
             }
             result = await self.upstream.post_json(
-                ONEMAP_TOKEN_URL,
+                CONFIG['ONEMAP_TOKEN_URL'],
                 payload=payload,
             )
             token = result.get("access_token") if isinstance(result, dict) else None
@@ -271,7 +229,7 @@ class WeatherService(ProviderService):
         """Return a cached realtime weather metric."""
         return await self.cached_get(
             f"weather:realtime:{metric}",
-            f"{DATA_GOV_REALTIME_API_BASE}/{metric}",
+            f"{CONFIG['DATA_GOV_REALTIME_API_BASE']}/{metric}",
             headers=self.data_gov_headers(),
             ttl=120,
         )
@@ -282,8 +240,8 @@ class WeatherService(ProviderService):
     ) -> ApiResponse:
         """Return a cached two-hour or twenty-four-hour weather forecast."""
         url = {
-            "2-hour": WEATHER_2H_FORECAST_URL,
-            "24-hour": WEATHER_24H_FORECAST_URL,
+            "2-hour": CONFIG['WEATHER_2H_FORECAST_URL'],
+            "24-hour": CONFIG['WEATHER_24H_FORECAST_URL'],
         }[period]
         return await self.cached_get(
             f"weather:forecast:{period}",
@@ -295,8 +253,8 @@ class WeatherService(ProviderService):
     async def alert(self, resource: WeatherAlertResource) -> ApiResponse:
         """Return a cached lightning observation or flood-alert feed."""
         url = {
-            "lightning": LIGHTNING_URL,
-            "flood": FLOOD_ALERTS_URL,
+            "lightning": CONFIG['LIGHTNING_URL'],
+            "flood": CONFIG['FLOOD_ALERTS_URL'],
         }[resource]
         return await self.cached_get(
             f"weather:alert:{resource}",
@@ -314,7 +272,7 @@ class EnvironmentService(ProviderService):
         metric: Literal["psi", "uv", "wbgt"],
     ) -> ApiResponse:
         """Return a cached PSI, UV, or WBGT environmental index."""
-        url = {"psi": PSI_URL, "uv": UV_URL, "wbgt": WBGT_URL}[metric]
+        url = {"psi": CONFIG['PSI_URL'], "uv": CONFIG['UV_URL'], "wbgt": CONFIG['WBGT_URL']}[metric]
         return await self.cached_get(
             f"environment:{metric}",
             url,
@@ -328,8 +286,8 @@ class EnvironmentService(ProviderService):
     ) -> ApiResponse:
         """Download and cache dengue or Zika cluster data."""
         poll_url = {
-            "dengue": DENGUE_POLL_DOWNLOAD_URL,
-            "zika": ZIKA_POLL_DOWNLOAD_URL,
+            "dengue": CONFIG['DENGUE_POLL_DOWNLOAD_URL'],
+            "zika": CONFIG['ZIKA_POLL_DOWNLOAD_URL'],
         }[disease]
 
         async def fetch() -> Any:
@@ -375,19 +333,19 @@ class HealthcareService(ProviderService):
     SOURCES: ClassVar[dict[str, dict[str, str]]] = {
         "ttsh": {
             "name": "Tan Tock Seng Hospital",
-            "url": TTSH_EMERGENCY_WAIT_URL,
+            "url": CONFIG['TTSH_EMERGENCY_WAIT_URL'],
         },
         "woodlands": {
             "name": "Woodlands Health",
-            "url": WOODLANDS_EMERGENCY_WAIT_URL,
+            "url": CONFIG['WOODLANDS_EMERGENCY_WAIT_URL'],
         },
         "ktph": {
             "name": "Khoo Teck Puat Hospital",
-            "url": KTPH_EMERGENCY_WAIT_URL,
+            "url": CONFIG['KTPH_EMERGENCY_WAIT_URL'],
         },
         "nuhs": {
             "name": "NUHS hospitals",
-            "url": NUHS_EMERGENCY_WAIT_URL,
+            "url": CONFIG['NUHS_EMERGENCY_WAIT_URL'],
         },
     }
 
@@ -451,13 +409,13 @@ class TransportService(ProviderService):
     ) -> ApiResponse:
         """Return a cached road-transport resource from its configured provider."""
         specs = {
-            "cameras": (TRAFFIC_IMAGES_API_URL, False, 120),
-            "incidents": (TRAFFIC_INCIDENTS_URL, True, 120),
-            "travel-times": (EST_TRAVEL_TIMES_URL, True, 120),
-            "taxis": (TAXI_API_URL, False, 120),
-            "carparks": (CARPARK_AVAILABILITY_URL, True, 120),
-            "vms": (VMS_URL, True, 120),
-            "faulty-lights": (FAULTY_TRAFFIC_LIGHTS_URL, True, 120),
+            "cameras": (CONFIG['TRAFFIC_IMAGES_API_URL'], False, 120),
+            "incidents": (CONFIG['TRAFFIC_INCIDENTS_URL'], True, 120),
+            "travel-times": (CONFIG['EST_TRAVEL_TIMES_URL'], True, 120),
+            "taxis": (CONFIG['TAXI_API_URL'], False, 120),
+            "carparks": (CONFIG['CARPARK_AVAILABILITY_URL'], True, 120),
+            "vms": (CONFIG['VMS_URL'], True, 120),
+            "faulty-lights": (CONFIG['FAULTY_TRAFFIC_LIGHTS_URL'], True, 120),
         }
         url, requires_lta, ttl = specs[resource]
         headers = self.lta_headers() if requires_lta else self.data_gov_headers()
@@ -472,7 +430,7 @@ class TransportService(ProviderService):
         """Return EV charging points matching a six-digit postal code."""
         return await self.cached_get(
             "transport:ev",
-            EV_CHARGING_URL,
+            CONFIG['EV_CHARGING_URL'],
             params={"PostalCode": postal_code},
             headers=self.lta_headers(),
             ttl=3600,
@@ -482,7 +440,7 @@ class TransportService(ProviderService):
         """Return the LTA taxi-stand directory."""
         return await self.cached_get(
             "transport:taxi-stands",
-            TAXI_STANDS_URL,
+            CONFIG['TAXI_STANDS_URL'],
             headers=self.lta_headers(),
             ttl=86400,
         )
@@ -493,7 +451,7 @@ class TransportService(ProviderService):
             self.cached_get,
             self.lta_headers(),
             "transport:carparks",
-            CARPARK_AVAILABILITY_URL,
+            CONFIG['CARPARK_AVAILABILITY_URL'],
             ttl=120,
             max_skip=5000,
         )
@@ -507,7 +465,7 @@ class TransportService(ProviderService):
         """Return LTA bicycle parking within Dist km of a point."""
         return await self.cached_get(
             "transport:bicycle-parking",
-            BICYCLE_PARKING_URL,
+            CONFIG['BICYCLE_PARKING_URL'],
             params={
                 "Lat": latitude,
                 "Long": longitude,
@@ -522,7 +480,7 @@ class TransportService(ProviderService):
 
         async def fetch() -> Any:
             listing = await self.upstream.get_json(
-                EV_CHARGING_BATCH_URL,
+                CONFIG['EV_CHARGING_BATCH_URL'],
                 headers=self.lta_headers(),
             )
             link = secure_batch_link(listing)
@@ -532,7 +490,7 @@ class TransportService(ProviderService):
 
         return await self.cache.get_or_fetch(
             "transport:ev-chargers",
-            {"url": EV_CHARGING_BATCH_URL, "representation": "file"},
+            {"url": CONFIG['EV_CHARGING_BATCH_URL'], "representation": "file"},
             fetch,
             ttl_seconds=3600,
             stale_seconds=86400,
@@ -575,7 +533,7 @@ class TransitService(ProviderService):
         """Fetch one paginated page of LTA bus stops."""
         return await self.cached_get(
             "transit:bus-stops",
-            BUS_STOPS_URL,
+            CONFIG['BUS_STOPS_URL'],
             params={"$skip": skip},
             headers=self.lta_headers(),
             ttl=86400,
@@ -587,7 +545,7 @@ class TransitService(ProviderService):
             self.cached_get,
             self.lta_headers(),
             "transit:bus-stops",
-            BUS_STOPS_URL,
+            CONFIG['BUS_STOPS_URL'],
             ttl=86400,
             max_skip=15000,
         )
@@ -665,7 +623,7 @@ class TransitService(ProviderService):
             params["ServiceNo"] = service_no
         return await self.cached_get(
             "transit:bus-arrivals",
-            BUS_ARRIVAL_URL,
+            CONFIG['BUS_ARRIVAL_URL'],
             params=params,
             headers=self.lta_headers(),
             ttl=30,
@@ -675,7 +633,7 @@ class TransitService(ProviderService):
         """Fetch one paginated page of LTA bus service metadata."""
         return await self.cached_get(
             "transit:bus-services",
-            BUS_SERVICES_URL,
+            CONFIG['BUS_SERVICES_URL'],
             params={"$skip": skip},
             headers=self.lta_headers(),
             ttl=86400,
@@ -685,7 +643,7 @@ class TransitService(ProviderService):
         """Fetch one paginated page of LTA bus route metadata."""
         return await self.cached_get(
             "transit:bus-routes",
-            BUS_ROUTES_URL,
+            CONFIG['BUS_ROUTES_URL'],
             params={"$skip": skip},
             headers=self.lta_headers(),
             ttl=86400,
@@ -708,9 +666,9 @@ class TransitService(ProviderService):
     ) -> ApiResponse:
         """Fetch cached rail status, crowding, or forecast data."""
         specs = {
-            "status": (TRAIN_SERVICE_ALERTS_URL, 120),
-            "crowding": (PCD_REALTIME_URL, 120),
-            "forecast": (PCD_FORECAST_URL, 600),
+            "status": (CONFIG['TRAIN_SERVICE_ALERTS_URL'], 120),
+            "crowding": (CONFIG['PCD_REALTIME_URL'], 120),
+            "forecast": (CONFIG['PCD_FORECAST_URL'], 600),
         }
         url, ttl = specs[resource]
         params = {"TrainLine": train_line} if train_line else None

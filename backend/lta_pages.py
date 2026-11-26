@@ -4,7 +4,8 @@ import asyncio
 from collections.abc import Awaitable, Callable
 from typing import Any
 
-from backend.models import ApiResponse
+from backend.contracts import LtaODataPayload
+from backend.schemas import ApiResponse
 
 CachedGet = Callable[..., Awaitable[ApiResponse]]
 
@@ -26,7 +27,7 @@ def secure_batch_link(payload: Any) -> str | None:
     return secure_batch_link(nested) if isinstance(nested, dict) else None
 
 
-def _page_records(payload: Any) -> list[dict[str, Any]]:
+def _page_records(payload: LtaODataPayload | dict[str, Any]) -> list[dict[str, Any]]:
     if not isinstance(payload, dict):
         return []
     page = payload.get("value", [])

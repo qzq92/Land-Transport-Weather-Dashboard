@@ -9,14 +9,6 @@ from pydantic import StringConstraints
 from redis.exceptions import RedisError
 
 from backend.bus_views import bus_service_view, bus_stop_locations, buses_view
-from backend.models import (
-    ApiResponse,
-    AssistantChatRequest,
-    CacheMetadata,
-    DashboardResponse,
-    HealthComponent,
-    HealthResponse,
-)
 from backend.presenters import (
     cameras_view,
     crowding_view,
@@ -29,6 +21,14 @@ from backend.presenters import (
     travel_times_view,
     weather_alerts_view,
     weather_view,
+)
+from backend.schemas import (
+    ApiResponse,
+    AssistantChatRequest,
+    CacheMetadata,
+    DashboardResponse,
+    HealthComponent,
+    HealthResponse,
 )
 from backend.services import (
     EnvironmentService,
