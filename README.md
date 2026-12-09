@@ -187,7 +187,7 @@ the grid to one MRT or LRT line.
 
 Bus arrival timings for a five-digit stop code, with soonest or service-number
 sorting, a service filter, and a service-route search. Bus stop locations stay
-off the map until "Show Bus Stop Locations" is turned on.
+off the map until "Show All Singapore Bus Stops" is turned on.
 
 ### Nearby Facilities (`/nearby`)
 
