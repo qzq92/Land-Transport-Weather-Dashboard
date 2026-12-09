@@ -14,6 +14,7 @@ from backend.presenters import (
     rail_status_view,
     search_places,
     transport_view,
+    vehicular_structures_view,
     weather_alerts_view,
     weather_radar_view,
     weather_view,
@@ -965,3 +966,48 @@ def test_transport_view_includes_toggleable_road_map_layers() -> None:
         "incident",
         "vms",
     }
+
+
+def test_vehicular_structures_view_normalizes_geojson_polygons() -> None:
+    result = vehicular_structures_view(
+        {
+            "type": "FeatureCollection",
+            "features": [
+                {
+                    "type": "Feature",
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [
+                                [103.8, 1.3],
+                                [103.81, 1.3],
+                                [103.81, 1.31],
+                                [103.8, 1.3],
+                            ]
+                        ],
+                    },
+                    "properties": {
+                        "OBJECTID_1": 123,
+                        "STRUCTURE_NAME": "Example Flyover",
+                        "TYP_CD": "Flyover",
+                    },
+                }
+            ],
+        }
+    )
+
+    assert result == [
+        {
+            "id": "123",
+            "name": "Example Flyover",
+            "structure_type": "Flyover",
+            "polygons": [
+                [
+                    [1.3, 103.8],
+                    [1.3, 103.81],
+                    [1.31, 103.81],
+                    [1.3, 103.8],
+                ]
+            ],
+        }
+    ]
