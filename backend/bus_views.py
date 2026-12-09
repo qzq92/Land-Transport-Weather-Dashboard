@@ -122,9 +122,11 @@ def bus_service_view(
     records: list[dict[str, Any]],
     service_no: str,
     stops: dict[str, Any] | None = None,
+    next_arrivals: dict[str, int | None] | None = None,
 ) -> dict[str, Any]:
     """Group one service's route stops by direction."""
     directory = stops or {}
+    arrival_times = next_arrivals or {}
     grouped: dict[str, list[dict[str, Any]]] = {}
     for record in records:
         direction = str(record.get("Direction") or "1")
@@ -146,6 +148,7 @@ def bus_service_view(
                     "sequence": int(_number(row.get("StopSequence")) or 0),
                     "latitude": _number(info.get("Latitude")),
                     "longitude": _number(info.get("Longitude")),
+                    "next_arrival_minutes": arrival_times.get(code),
                 }
             )
         first = ordered[0] if ordered else {}

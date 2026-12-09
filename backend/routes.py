@@ -553,8 +553,42 @@ async def bus_route(
     if isinstance(records, BaseException):
         raise records
     stops = {} if isinstance(stops_result, BaseException) else stops_result
+    route_stop_codes = sorted(
+        {
+        str(record.get("BusStopCode"))
+        for record in records
+        if record.get("BusStopCode")
+        }
+    )
+    arrival_results = await asyncio.gather(
+        *(service.bus_arrivals(code, service_no) for code in route_stop_codes),
+        return_exceptions=True,
+    )
+    next_arrivals: dict[str, int | None] = {}
+    for code, arrival_result in zip(route_stop_codes, arrival_results, strict=True):
+        if isinstance(arrival_result, BaseException):
+            continue
+        normalized = buses_view(arrival_result.data, code, stops)
+        service_arrival = next(
+            (
+                item
+                for item in normalized["arrivals"]
+                if item["service_no"].upper() == service_no.upper()
+            ),
+            None,
+        )
+        if service_arrival:
+            visits = service_arrival["visits"]
+            next_arrivals[code] = visits[0]["minutes"] if visits else None
     return response.model_copy(
-        update={"data": bus_service_view(records, service_no, stops)}
+        update={
+            "data": bus_service_view(
+                records,
+                service_no,
+                stops,
+                next_arrivals,
+            )
+        }
     )
 
 
