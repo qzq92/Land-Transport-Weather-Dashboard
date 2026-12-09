@@ -21,7 +21,6 @@ const EMPTY_READINGS: CrowdReading[] = [];
 const TRAIN_LINES = [
   ["BPL", "Bukit Panjang LRT (BPL)", "#7f8c8d"],
   ["CCL", "Circle Line (CCL)", "#f59e0b"],
-  ["CEL", "Circle Line Extension (CEL)", "#f59e0b"],
   ["CGL", "Changi Airport Branch (CGL)", "#009645"],
   ["DTL", "Downtown Line (DTL)", "#005ec4"],
   ["EWL", "East West Line (EWL)", "#009645"],
