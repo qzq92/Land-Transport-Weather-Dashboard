@@ -513,7 +513,7 @@ async def transport_summary(request: Request) -> ApiResponse:
         {
             resource: lambda value=resource: service.resource(value)
             for resource in resources
-        }
+        } | {"structures": service.vehicular_structures}
     )
     return ApiResponse(data=transport_view(payloads), meta=metadata)
 
