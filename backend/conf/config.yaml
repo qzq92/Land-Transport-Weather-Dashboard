@@ -43,3 +43,4 @@ RECYCLING_BINS_POLL_DOWNLOAD_URL: https://api-open.data.gov.sg/v1/public/api/dat
 HAWKER_CENTRES_POLL_DOWNLOAD_URL: https://api-open.data.gov.sg/v1/public/api/datasets/d_4a086da0a5553be1d89383cd90d07ecd/poll-download
 ZIKA_POLL_DOWNLOAD_URL: https://api-open.data.gov.sg/v1/public/api/datasets/d_a3c783f11d79ff7feb8856f762ccf2c5/poll-download
 DENGUE_POLL_DOWNLOAD_URL: https://api-open.data.gov.sg/v1/public/api/datasets/d_dbfabf16158d1b0e1c420627c0819168/poll-download
+VEHICULAR_STRUCTURES_POLL_DOWNLOAD_URL: https://api-open.data.gov.sg/v1/public/api/datasets/d_97268dd70d5634bbed12c7845852ec4b/poll-download
