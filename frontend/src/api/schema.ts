@@ -148,8 +148,17 @@ export interface EnvironmentData {
 export interface TransportData {
   metrics: Metric[];
   points: GeoPoint[];
+  structures?: VehicularStructure[];
   incidents: Alert[];
   train_status: Alert[];
+}
+
+/** A polygonal LTA bridge, underpass, or flyover. */
+export interface VehicularStructure {
+  id: string;
+  name: string;
+  structure_type: string;
+  polygons: [number, number][][];
 }
 
 /** An estimated journey time for an expressway segment. */

@@ -54,5 +54,10 @@ describe("transport page layout", () => {
     expect(roadHeading.closest(".transport-operations-rail")).toBeTruthy();
     expect(screen.getByText("NEL delay")).toBeInTheDocument();
     expect(screen.getByText("PIE slow traffic")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: "Bridges / Underpasses / Flyovers",
+      }),
+    ).toHaveAttribute("aria-pressed", "false");
   });
 });

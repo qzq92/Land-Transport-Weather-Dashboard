@@ -11,6 +11,7 @@ const MAP_LAYERS = [
   { category: "camera", label: "Cameras" },
   { category: "incident", label: "Road alerts" },
   { category: "vms", label: "VMS" },
+  { category: "structures", label: "Bridges / Underpasses / Flyovers" },
 ] as const;
 
 /** Road transport metrics, incidents, taxis, cameras, and VMS map layers. */
@@ -20,6 +21,7 @@ export default function TransportPage() {
   const [activeLayers, setActiveLayers] = useState<Set<string>>(
     () => new Set(["camera", "incident"]),
   );
+  const showStructures = activeLayers.has("structures");
 
   /** Toggles one transport map layer on or off. */
   const toggleLayer = (category: string) => {
@@ -93,6 +95,16 @@ export default function TransportPage() {
                 points={(data.points ?? []).filter((point) =>
                   activeLayers.has(point.category ?? ""),
                 )}
+                polygons={
+                  showStructures
+                    ? (data.structures ?? []).map((structure) => ({
+                        id: structure.id,
+                        name: structure.name,
+                        structureType: structure.structure_type,
+                        polygons: structure.polygons,
+                      }))
+                    : []
+                }
                 height={610}
               />
             </DataPanel>

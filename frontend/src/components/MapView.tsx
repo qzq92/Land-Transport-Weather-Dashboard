@@ -4,6 +4,7 @@ import {
   ImageOverlay,
   MapContainer,
   Polyline,
+  Polygon,
   Popup,
   TileLayer,
   Tooltip,
@@ -20,9 +21,18 @@ export interface MapPath {
   positions: [number, number][];
 }
 
+/** A polygonal map feature rendered as one or more rings. */
+export interface MapPolygon {
+  id: string;
+  name: string;
+  structureType?: string;
+  polygons: [number, number][][];
+}
+
 interface MapViewProps {
   points: GeoPoint[];
   paths?: MapPath[];
+  polygons?: MapPolygon[];
   maxBounds?: LatLngBoundsExpression;
   imageOverlay?: {
     url: string;
@@ -142,6 +152,7 @@ function MapZoomLegend() {
 export function MapView({
   points,
   paths = [],
+  polygons = [],
   imageOverlay,
   centre,
   zoom = 13,
@@ -199,6 +210,25 @@ export function MapView({
             pathOptions={{ color: path.color, weight: 4, opacity: 0.9 }}
           />
         ))}
+        {polygons.map((polygon) =>
+          polygon.polygons.map((ring, index) => (
+            <Polygon
+              key={`${polygon.id}-${index}`}
+              positions={ring}
+              pathOptions={{
+                color: "#8bb8d8",
+                fillColor: "#8bb8d8",
+                fillOpacity: 0.3,
+                weight: 1,
+              }}
+            >
+              <Tooltip>
+                <strong>{polygon.name}</strong>
+                {polygon.structureType && ` — ${polygon.structureType}`}
+              </Tooltip>
+            </Polygon>
+          )),
+        )}
         {validPoints.map((point) => (
           <CircleMarker
             key={point.id}
