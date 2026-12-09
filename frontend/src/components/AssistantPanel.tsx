@@ -16,7 +16,7 @@ export function AssistantPanel() {
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
       >
-        {open ? "Close assistant" : "Ask assistant"}
+        {open ? "Close assistant" : "Ask assistant (Feature in development)"}
       </button>
 
       {open ? (
@@ -30,7 +30,7 @@ export function AssistantPanel() {
             <span>Feature preview</span>
           </header>
           <p className="assistant-note" role="status">
-            In development
+            Future feature — dashboard assistance is coming soon.
           </p>
         </section>
       ) : null}
