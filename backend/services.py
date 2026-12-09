@@ -507,6 +507,27 @@ class TransportService(ProviderService):
             stale_seconds=86400,
         )
 
+    async def vehicular_structures(self) -> ApiResponse:
+        """Return the quarterly LTA vehicular-structure GeoJSON dataset."""
+
+        async def fetch() -> Any:
+            listing = await self.upstream.get_json(
+                CONFIG["VEHICULAR_STRUCTURES_POLL_DOWNLOAD_URL"],
+                headers=self.data_gov_headers(),
+            )
+            link = secure_batch_link(listing)
+            if link is None:
+                raise UpstreamError("Structure dataset download link unavailable", 502)
+            return await self.upstream.get_json(link, headers=self.data_gov_headers())
+
+        return await self.cache.get_or_fetch(
+            "transport:vehicular-structures",
+            {"url": CONFIG["VEHICULAR_STRUCTURES_POLL_DOWNLOAD_URL"]},
+            fetch,
+            ttl_seconds=86_400,
+            stale_seconds=7 * 86_400,
+        )
+
 
 class TransitService(ProviderService):
     """Bus and rail transit data, including live nearby bus arrivals."""

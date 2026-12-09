@@ -903,12 +903,59 @@ def crowding_view(payload: Any) -> dict[str, Any]:
     return {"readings": readings, "updated_at": datetime.now(UTC).isoformat()}
 
 
+def vehicular_structures_view(payload: Any) -> list[dict[str, Any]]:
+    """Normalize LTA structure GeoJSON into frontend polygon records."""
+    structures: list[dict[str, Any]] = []
+    for index, feature in enumerate(_records(payload)):
+        geometry = feature.get("geometry")
+        properties = feature.get("properties")
+        if not isinstance(geometry, dict) or not isinstance(properties, dict):
+            continue
+        geometry_type = geometry.get("type")
+        coordinates = geometry.get("coordinates")
+        if not isinstance(coordinates, list):
+            continue
+        rings = (
+            coordinates
+            if geometry_type == "Polygon"
+            else [ring for polygon in coordinates if isinstance(polygon, list) for ring in polygon]
+            if geometry_type == "MultiPolygon"
+            else []
+        )
+        polygons: list[list[list[float]]] = []
+        for ring in rings:
+            if not isinstance(ring, list):
+                continue
+            positions = [
+                [float(coordinate[1]), float(coordinate[0])]
+                for coordinate in ring
+                if isinstance(coordinate, (list, tuple))
+                and len(coordinate) >= 2
+                and _number(coordinate[0]) is not None
+                and _number(coordinate[1]) is not None
+            ]
+            if len(positions) >= 3:
+                polygons.append(positions)
+        if not polygons:
+            continue
+        structures.append(
+            {
+                "id": str(properties.get("OBJECTID_1") or f"structure-{index}"),
+                "name": str(properties.get("STRUCTURE_NAME") or "LTA structure"),
+                "structure_type": str(properties.get("TYP_CD") or "Structure"),
+                "polygons": polygons,
+            }
+        )
+    return structures
+
+
 def transport_view(payloads: dict[str, Any]) -> dict[str, Any]:
     """Build summary cards and alert records from transport feeds."""
     incidents = _records(payloads.get("incidents"))
     carparks = _records(payloads.get("carparks"))
     vms = _records(payloads.get("vms"))
     cameras = cameras_view(payloads.get("cameras"))
+    structures = vehicular_structures_view(payloads.get("structures"))
     taxi_count = 0
     taxi_points: list[dict[str, Any]] = []
     taxi_payload = payloads.get("taxis")
@@ -1033,4 +1080,5 @@ def transport_view(payloads: dict[str, Any]) -> dict[str, Any]:
         ],
         "incidents": alerts,
         "train_status": [],
+        "structures": structures,
     }
