@@ -35,6 +35,19 @@ function timeLabel(minutes: number | null): string {
   return `${minutes} min`;
 }
 
+/** Formats the next arrival shown beside a route stop number. */
+function routeArrivalLabel(minutes: number | null | undefined): string {
+  return minutes === undefined ? "—" : timeLabel(minutes);
+}
+
+/** Colors route-stop markers by their immediate next arrival state. */
+function routePointCategory(minutes: number | null | undefined): string {
+  if (minutes !== undefined && minutes !== null && minutes <= 0) {
+    return "bus-arrived";
+  }
+  return "bus-route-stops";
+}
+
 /** Describes load, wheelchair access, and bus type for one predicted visit. */
 function featureText(visit: BusVisit | undefined): string {
   if (!visit) return "Live arrival";
@@ -137,7 +150,8 @@ export default function BusesPage() {
                 name: stop.name,
                 latitude: stop.latitude,
                 longitude: stop.longitude,
-                category: "bus-stops",
+                category: routePointCategory(stop.next_arrival_minutes),
+                value: `${stop.code} · ${routeArrivalLabel(stop.next_arrival_minutes)}`,
                 detail: stop.code,
               },
             ]
@@ -257,14 +271,40 @@ export default function BusesPage() {
                           ? ` · Weekday ${direction.first_bus}–${direction.last_bus}`
                           : ""}
                       </p>
-                      <ol>
-                        {direction.stops.map((stop) => (
-                          <li key={`${direction.direction}-${stop.sequence}-${stop.code}`}>
-                            {stop.name}
-                            <span>{stop.code}</span>
-                          </li>
-                        ))}
-                      </ol>
+                      <table className="bus-route-table">
+                        <thead>
+                          <tr>
+                            <th scope="col">Bus Stop Description (Code)</th>
+                            <th scope="col">Next Bus Arrival</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {direction.stops.map((stop) => (
+                            <tr
+                              key={`${direction.direction}-${stop.sequence}-${stop.code}`}
+                            >
+                              <th scope="row">
+                                {stop.name} ({stop.code})
+                              </th>
+                              <td>
+                                <span className="bus-time-chips">
+                                  <span
+                                    className={
+                                      stop.next_arrival_minutes !== undefined
+                                      && stop.next_arrival_minutes !== null
+                                      && stop.next_arrival_minutes <= 0
+                                        ? "is-next"
+                                        : undefined
+                                    }
+                                  >
+                                    {routeArrivalLabel(stop.next_arrival_minutes)}
+                                  </span>
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                     </article>
                   ))}
                 </div>
@@ -370,8 +410,8 @@ export default function BusesPage() {
             {locationsQuery.isFetching && showStops
               ? "Loading bus stops…"
               : showStops
-                ? "Hide Bus Stop Locations"
-                : "Show Bus Stop Locations"}
+                ? "Hide All Singapore Bus Stops"
+                : "Show All Singapore Bus Stops"}
           </button>
           {showStops && locationsQuery.error && (
             <p className="bus-map-note">Bus stop locations are unavailable.</p>

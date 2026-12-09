@@ -68,6 +68,8 @@ const categoryColours: Record<string, string> = {
   vms: "#d1d5db",
   search: "#f8fafc",
   "bus-stops": "#35c9ff",
+  "bus-route-stops": "#c69cff",
+  "bus-arrived": "#3dd68c",
   "taxi-stands": "#ffd166",
   "mrt-stations": "#ff6b6b",
   carparks: "#f5d76e",
