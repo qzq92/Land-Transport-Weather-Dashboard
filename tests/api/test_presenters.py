@@ -523,6 +523,7 @@ def test_bus_service_view_orders_stops_by_sequence() -> None:
                 "Longitude": 103.94,
             },
         },
+        {"64009": 0, "64611": 7},
     )
 
     direction = result["directions"][0]
@@ -530,6 +531,9 @@ def test_bus_service_view_orders_stops_by_sequence() -> None:
     assert direction["destination"] == "Blk 913"
     assert direction["first_bus"] == "0530"
     assert [stop["code"] for stop in direction["stops"]] == ["64009", "64611"]
+    assert [
+        stop["next_arrival_minutes"] for stop in direction["stops"]
+    ] == [0, 7]
 
 
 def test_camera_view_preserves_provider_camera_ids() -> None:
