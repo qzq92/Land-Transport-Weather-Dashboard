@@ -216,8 +216,8 @@ export function MapView({
               key={`${polygon.id}-${index}`}
               positions={ring}
               pathOptions={{
-                color: "#8bb8d8",
-                fillColor: "#8bb8d8",
+                color: "#d1d5db",
+                fillColor: "#6b7280",
                 fillOpacity: 0.3,
                 weight: 1,
               }}
