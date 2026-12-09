@@ -148,8 +148,10 @@ shown in a status banner.
 ![Road and Transport network map with live counts and current road advisories](assets/img/road_transport.jpg)
 
 An operations map with the same opt-in taxi, camera, road-incident, and
-variable-message-sign layers. Network metrics and road advisories sit to the
-left of the map; rail advisories sit to the right.
+variable-message-sign layers. The optional
+**Bridges / Underpasses / Flyovers** layer displays LTA's polygon structures
+with a consistent style and hover details. Network metrics and road advisories
+sit to the left of the map; rail advisories sit to the right.
 
 ### Expressway travel times (`/transport/travel-times`)
 
@@ -230,7 +232,8 @@ Provider URLs and dataset IDs remain centralized in
 - **Data.gov.sg**: realtime temperature, rainfall, humidity, wind, lightning,
   flood alerts, 70 km weather-radar images, PSI, UV, WBGT, 2-hour/24-hour
   forecasts, taxi availability, traffic cameras, dengue/Zika clusters, and
-  public amenities (parks, sports fields, recycling bins, and hawker centres).
+  public amenities (parks, sports fields, recycling bins, and hawker centres),
+  plus the LTA vehicular bridge, underpass, and flyover GeoJSON dataset.
 - **LTA DataMall**: traffic incidents, faulty traffic lights, variable message
   signs, travel times, carpark availability, taxi stands, bicycle parking,
   EV chargers (EVCBatch), bus stops/services/arrivals, train status,
@@ -453,6 +456,7 @@ when a provider moves a feed; do not hardcode the URL in a route or client.
 | `HAWKER_CENTRES_POLL_DOWNLOAD_URL` | Hawker-centre dataset |
 | `DENGUE_POLL_DOWNLOAD_URL` | Dengue-cluster dataset |
 | `ZIKA_POLL_DOWNLOAD_URL` | Zika-cluster dataset |
+| `VEHICULAR_STRUCTURES_POLL_DOWNLOAD_URL` | LTA vehicular bridge, underpass, and flyover GeoJSON dataset |
 
 ## Quality and security
 
