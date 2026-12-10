@@ -46,7 +46,6 @@ src = ["backend", "conf", "tests"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["ARG001", "ARG002"]
-"backend/assistant/intents.py" = ["SIM102"]
 
 [tool.mypy]
 python_version = "3.12"
