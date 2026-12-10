@@ -14,7 +14,8 @@ alwaysApply: true
 - Break complex work into steps and base plans and reasoning on code or log evidence.
 - Never use placeholder comments or omit required implementation.
 - Keep Python, TypeScript, JavaScript, Kotlin, and Java scripts under 700 lines.
-- Use PEP 8 for Python.
+- Use PEP 8 Style Guide for Python.
+- Use `pnpm test` and `pnpm run build` to run after making edits in frontend.
 
 ## Security and logging
 

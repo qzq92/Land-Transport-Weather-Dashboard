@@ -1,4 +1,4 @@
 {
-    "install": "npm ci",
-    "start": "npm run dev"
-  }
+    "install": "corepack enable && pnpm install --frozen-lockfile",
+    "start": "pnpm dev"
+}
