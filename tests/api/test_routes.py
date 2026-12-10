@@ -8,11 +8,18 @@ from fastapi.testclient import TestClient
 
 def build_client(
     handler,
+    *,
+    onemap_api_key: str | None = None,
+    onemap_email: str | None = None,
+    onemap_email_password: str | None = None,
 ) -> tuple[TestClient, object]:
     settings = Settings(
         _env_file=None,
         cors_origins=["https://dashboard.example"],
         lta_api_key="test-lta-key",
+        onemap_api_key=onemap_api_key,
+        onemap_email=onemap_email,
+        onemap_email_password=onemap_email_password,
         cache_ttl_jitter_ratio=0,
         redis_url=None,
     )
@@ -37,6 +44,60 @@ def test_health_and_lifespan_owned_http_client() -> None:
         assert app.state.http_client.is_closed is False
 
     assert app.state.http_client.is_closed is True
+
+
+def test_nearby_search_uses_onemap_auth_token() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/getToken"):
+            return httpx.Response(
+                200,
+                json={"access_token": "test-onemap-token"},
+            )
+
+        assert request.url.path.endswith("/elastic/search")
+        assert request.headers["Authorization"] == "test-onemap-token"
+        assert request.url.params["searchVal"] == "520877"
+        return httpx.Response(
+            200,
+            json={
+                "results": [
+                    {
+                        "BUILDING": "TEST BLOCK",
+                        "ADDRESS": "1 TEST ROAD SINGAPORE 520877",
+                        "LATITUDE": "1.35",
+                        "LONGITUDE": "103.94",
+                    }
+                ]
+            },
+        )
+
+    client, _app = build_client(
+        handler,
+        onemap_email="test@example.com",
+        onemap_email_password="test-password",
+    )
+    with client:
+        response = client.get("/api/v1/nearby/search", params={"q": "520877"})
+
+    assert response.status_code == 200
+    assert response.json()["data"][0]["latitude"] == 1.35
+
+
+def test_nearby_search_fails_clearly_without_onemap_auth() -> None:
+    calls = 0
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(200, json={})
+
+    client, _app = build_client(handler)
+    with client:
+        response = client.get("/api/v1/nearby/search", params={"q": "520877"})
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "OneMap authentication is not configured"
+    assert calls == 0
 
 
 def test_cors_allows_only_the_configured_origin() -> None:
