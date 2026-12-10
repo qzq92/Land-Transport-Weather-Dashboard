@@ -19,6 +19,9 @@ vi.mock("../api/queries", () => ({
 vi.mock("../pages/HomePage", () => ({
   default: () => <h1>Overview route</h1>,
 }));
+vi.mock("../pages/DataGovVisualisePage", () => ({
+  default: () => <h1>Data visualisation route</h1>,
+}));
 vi.mock("../pages/WeatherPage", () => ({
   default: () => <h1>Weather route</h1>,
 }));
@@ -50,6 +53,7 @@ vi.mock("../pages/NearbyPage", () => ({
 describe("application routing", () => {
   it.each([
     ["/", "Overview route"],
+    ["/datasets/visualise", "Data visualisation route"],
     ["/weather/realtime", "Weather route"],
     ["/environment", "Environment route"],
     ["/healthcare", "Healthcare route"],
@@ -73,6 +77,9 @@ describe("application routing", () => {
     expect(
       screen.getByRole("region", { name: "Rail service status" }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Ask and Visualise Data.Gov datasets" }),
+    ).toHaveAttribute("href", "/datasets/visualise");
   });
 
   it("keeps the all-lines dropdown beside the live-data indicator", async () => {

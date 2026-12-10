@@ -1,11 +1,11 @@
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useRailStatus } from "../api/queries";
 import type { RailStatus } from "../api/schema";
-import { AssistantPanel } from "./AssistantPanel";
 import { RailStatusBanner } from "./RailStatusBanner";
 
 const navigation = [
   { to: "/", label: "Main Dashboard", end: true },
+  { to: "/datasets/visualise", label: "Ask and Visualise Data.Gov datasets" },
   { to: "/weather/realtime", label: "Weather Metrics" },
   { to: "/environment", label: "Daily Health & Environment" },
   { to: "/healthcare", label: "Healthcare Wait Times" },
@@ -68,8 +68,6 @@ export function Layout() {
         Data updates may be delayed. Confirm critical travel decisions with
         official LTA and NEA channels.
       </footer>
-
-      <AssistantPanel />
     </div>
   );
 }

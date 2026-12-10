@@ -3,6 +3,9 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 
 const HomePage = lazy(() => import("./pages/HomePage"));
+const DataGovVisualisePage = lazy(
+  () => import("./pages/DataGovVisualisePage"),
+);
 const WeatherPage = lazy(() => import("./pages/WeatherPage"));
 const EnvironmentPage = lazy(() => import("./pages/EnvironmentPage"));
 const HealthcarePage = lazy(() => import("./pages/HealthcarePage"));
@@ -42,6 +45,10 @@ export function AppRoutes() {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<HomePage />} />
+          <Route
+            path="datasets/visualise"
+            element={<DataGovVisualisePage />}
+          />
           <Route path="weather/realtime" element={<WeatherPage />} />
           <Route path="environment" element={<EnvironmentPage />} />
           <Route path="healthcare" element={<HealthcarePage />} />

@@ -51,7 +51,7 @@ function isEnvelope<T>(value: unknown): value is ApiEnvelope<T> {
 
 /**
  * Posts JSON to a versioned API path with timeout and error normalization.
- * @param path - Versioned API path (for example assistant chat).
+ * @param path - Versioned API path that accepts JSON.
  * @param body - JSON request body.
  * @param options - Optional abort signal and timeout.
  */
