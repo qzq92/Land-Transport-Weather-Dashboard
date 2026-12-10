@@ -1418,6 +1418,33 @@ h1 {
   overflow-x: auto;
 }
 
+.travel-time-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 0.75rem;
+}
+
+.travel-time-group {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #243447;
+}
+
+.travel-time-group h3 {
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 0.65rem 0.75rem;
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.travel-time-group th,
+.travel-time-group td {
+  padding: 0.7rem 0.75rem;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;

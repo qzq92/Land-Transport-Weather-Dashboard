@@ -93,7 +93,7 @@ export default function HealthcarePage() {
                     <th scope="col">Patients in queue</th>
                     <th scope="col">Wait to see doctor</th>
                     <th scope="col">Bed wait</th>
-                    <th scope="col">Updated</th>
+                    <th scope="col">LAST UPDATED (from data source)</th>
                   </tr>
                 </thead>
                 <tbody>
