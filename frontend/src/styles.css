@@ -103,8 +103,10 @@ button:disabled {
 
 .topbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 0.35rem 1rem;
   min-height: 58px;
   border-bottom: 1px solid #4a5568;
   padding: 0.35rem 1rem;
@@ -157,6 +159,14 @@ button:disabled {
   color: var(--muted);
   font-size: 0.86rem;
   font-weight: 600;
+}
+
+.topbar-status-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 0 0 auto;
+  margin-left: auto;
 }
 
 .live-indicator span {
@@ -672,33 +682,37 @@ h1 {
 .rail-status-banner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 0.75rem;
+  gap: 0.65rem;
+  max-width: min(48vw, 600px);
+  margin: 0;
   border: 1px solid var(--line);
-  border-left-width: 4px;
-  border-radius: var(--radius);
-  padding: 0.65rem 0.8rem;
-  background: var(--surface);
-  box-shadow: var(--shadow);
+  border-left-width: 3px;
+  border-radius: 999px;
+  padding: 0.3rem 0.55rem;
+  background: #243447;
 }
 
-.rail-status-banner > div {
-  display: grid;
-  gap: 0.18rem;
+.rail-status-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
 }
 
 .rail-status-banner strong {
   color: var(--muted);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.7rem;
+  white-space: nowrap;
 }
 
-.rail-status-banner span {
+.rail-status-summary span {
+  overflow: hidden;
+  max-width: clamp(7rem, 18vw, 16rem);
   color: var(--text);
-  font-size: 0.9rem;
+  font-size: 0.76rem;
   font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rail-status-banner small,
@@ -719,20 +733,27 @@ h1 {
 }
 
 .rail-status-actions summary {
+  border-radius: 4px;
+  padding: 0.25rem 0.4rem;
+  background: rgb(255 255 255 / 5%);
   cursor: pointer;
   color: var(--cyan);
   font-size: 0.72rem;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .rail-status-actions ul {
   position: absolute;
   z-index: 20;
-  top: 1.4rem;
+  top: calc(100% + 0.45rem);
   right: 0;
   display: grid;
   gap: 0.3rem;
   min-width: 260px;
+  max-width: min(90vw, 360px);
+  max-height: min(70vh, 480px);
+  overflow-y: auto;
   margin: 0;
   border: 1px solid var(--line);
   border-radius: 4px;
@@ -2502,9 +2523,16 @@ footer {
 
 @media (max-width: 680px) {
   .topbar {
+    flex-wrap: wrap;
     align-items: flex-start;
     min-height: 68px;
     padding: 0 1rem;
+  }
+
+  .topbar-status-group {
+    width: 100%;
+    justify-content: flex-end;
+    padding-bottom: 0.4rem;
   }
 
   .brand {
@@ -2540,14 +2568,33 @@ footer {
     grid-template-columns: 1fr;
   }
 
-  .rail-status-banner,
   .healthcare-status-banner {
     align-items: flex-start;
     flex-direction: column;
   }
 
+  .rail-status-banner {
+    width: 100%;
+    max-width: none;
+    justify-content: space-between;
+    border-radius: 6px;
+  }
+
+  .rail-status-summary {
+    flex: 1;
+  }
+
+  .rail-status-summary span {
+    max-width: min(48vw, 16rem);
+  }
+
   .rail-status-actions {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: 0.3rem;
+  }
+
+  .rail-status-actions time {
+    display: none;
   }
 
   .metric-card {

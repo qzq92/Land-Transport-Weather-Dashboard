@@ -28,9 +28,9 @@ export function RailStatusBanner({ status }: RailStatusBannerProps) {
       className={`rail-status-banner rail-status-${status.state}`}
       aria-label="Rail service status"
     >
-      <div>
-        <strong>Rail service</strong>
-        <span>{status.summary}</span>
+      <div className="rail-status-summary">
+        <strong>Rail</strong>
+        <span title={status.summary}>{status.summary}</span>
       </div>
       <div className="rail-status-actions">
         {updatedAt && <time dateTime={status.updated_at}>Updated {updatedAt}</time>}

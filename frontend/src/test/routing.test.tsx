@@ -75,6 +75,22 @@ describe("application routing", () => {
     ).toBeInTheDocument();
   });
 
+  it("keeps the all-lines dropdown beside the live-data indicator", async () => {
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    const railStatus = await screen.findByRole("region", {
+      name: "Rail service status",
+    });
+
+    expect(railStatus.parentElement).toHaveClass("topbar-status-group");
+    expect(screen.getByText("View all lines")).toBeInTheDocument();
+    expect(railStatus.querySelectorAll("details li")).toHaveLength(9);
+  });
+
   it("renders a not-found view for unknown paths", async () => {
     render(
       <MemoryRouter initialEntries={["/not-a-route"]}>

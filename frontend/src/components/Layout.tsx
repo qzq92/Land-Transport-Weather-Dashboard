@@ -40,9 +40,12 @@ export function Layout() {
             <small>Singapore near real-time public services</small>
           </span>
         </NavLink>
-        <span className="live-indicator">
-          <span aria-hidden="true" /> Live data
-        </span>
+        <div className="topbar-status-group">
+          <span className="live-indicator">
+            <span aria-hidden="true" /> Live data
+          </span>
+          <RailStatusBanner status={railStatus} />
+        </div>
       </header>
 
       <nav className="primary-nav" aria-label="Dashboard sections">
@@ -58,7 +61,6 @@ export function Layout() {
       </nav>
 
       <main id="main-content" className="main-content" tabIndex={-1}>
-        <RailStatusBanner status={railStatus} />
         <Outlet key={location.pathname} />
       </main>
 
