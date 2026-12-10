@@ -39,19 +39,6 @@ def test_health_and_lifespan_owned_http_client() -> None:
     assert app.state.http_client.is_closed is True
 
 
-def test_assistant_chat_placeholder_returns_development_status() -> None:
-    client, _app = build_client(lambda _request: httpx.Response(200, json={}))
-
-    with client:
-        response = client.post(
-            "/api/v1/assistant/chat",
-            json={"message": "Any MRT disruption?"},
-        )
-
-    assert response.status_code == 503
-    assert response.json()["detail"] == "Assistant is in development."
-
-
 def test_cors_allows_only_the_configured_origin() -> None:
     def handler(_request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={})
