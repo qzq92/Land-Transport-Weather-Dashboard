@@ -26,7 +26,7 @@ The TypeScript client in `frontend/` calls versioned JSON endpoints under `/api/
 Nginx serves the built React application and proxies `/api` to FastAPI from
 the same origin. `compose.yaml` starts Nginx, the API, and Redis together.
 The React presentation preserves the original dashboard's compact Open Sans
-styling, gradient banner, glossy seven-tab navigation, slate panels, and OneMap
+styling, gradient banner, glossy navigation, slate panels, and OneMap
 night map while keeping route-level code splitting and typed data fetching.
 
 ## Architecture
@@ -116,6 +116,12 @@ and reports only whether train services are operational, with an update time
 and a line list. The right rail shows flood and lightning counts, average PSI,
 the next 24-hour forecast, incident and faulty-light counts, and dengue/Zika
 cluster counts.
+
+### Ask and Visualise Data.Gov datasets (`/datasets/visualise`)
+
+UI shell for an open-data exploration workspace, with a Singapore base map,
+dataset search field, and a blank visualisation panel. Dataset catalog search
+and data-driven visualisations are not connected yet.
 
 ### Weather Metrics (`/weather/realtime`)
 
@@ -209,7 +215,7 @@ toggles for the selected tab.
 ```
 backend/               # FastAPI routes, services, provider clients, Redis cache
   conf/config.yaml     # Static provider URLs and dataset configuration
-  schemas.py           # FastAPI and assistant request/response schemas
+  schemas.py           # FastAPI request and response schemas
   contracts.py         # External-provider payload contracts
 frontend/              # Strict TypeScript React application
 docker/                # API/web images and Nginx configuration
@@ -298,8 +304,6 @@ provider URLs in `backend/conf/config.yaml`.
 ### Programming language and frameworks
 
 - **Python 3.12+**: FastAPI, Pydantic, HTTPX, and Redis.
-- **Assistant foundation**: LangGraph and optional OpenAI-compatible LLM
-  configuration retained for future assistant design.
 - **TypeScript**: React, Vite, React Router, TanStack Query, React Leaflet,
   and Plotly React.
 - **Infrastructure**: Docker Compose, Nginx, and Redis 7.
@@ -400,9 +404,9 @@ are never written into that file.
 | `BACKEND_LLM_BASE_URL` | empty | Reserved OpenAI-compatible base URL |
 | `BACKEND_LLM_API_KEY` | empty | Reserved model credential. Not read by the current placeholder |
 | `BACKEND_LLM_MODEL` | `gpt-6-luna` | Reserved model id when unset. `.env.example` sets `gpt-4o-mini` |
-| `BACKEND_ASSISTANT_MAX_TOOL_CALLS` | `3` | Reserved cap on tool calls per turn |
-| `BACKEND_ASSISTANT_RATE_LIMIT_PER_MINUTE` | `20` | Reserved per-client chat limit |
-| `BACKEND_ASSISTANT_MAX_HISTORY_TURNS` | `4` | Reserved number of prior turns kept in a chat |
+| `BACKEND_MAX_TOOL_CALLS` | `3` | Reserved cap on tool calls per turn |
+| `BACKEND_RATE_LIMIT_PER_MINUTE` | `20` | Reserved per-client chat limit |
+| `BACKEND_MAX_HISTORY_TURNS` | `4` | Reserved number of prior turns kept in a chat |
 
 ### Provider URLs
 
@@ -473,13 +477,6 @@ GitHub’s built-in code scanning:
 CI runs on every push and pull request to `main`. CodeQL findings appear under
 the repository **Security** tab when GitHub Advanced Security or the public
 repository CodeQL feature set is enabled for your org.
-
-### In-dashboard assistant
-
-The floating **Ask assistant** panel is retained as a UI placeholder and
-currently displays **“In development”**. The backend exposes
-`POST /api/v1/assistant/chat` as a placeholder and returns HTTP 503 with the
-same development status; it does not invoke an agent or LLM yet.
 
 ## How development is structured
 
