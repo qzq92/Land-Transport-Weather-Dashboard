@@ -122,6 +122,10 @@ class LocationService(ProviderService):
         include_geometry: bool,
     ) -> ApiResponse:
         """Search OneMap for Singapore addresses and optional geometry."""
+        token = await self._get_token()
+        if not token:
+            raise UpstreamError("OneMap authentication is not configured", 503)
+
         params = {
             "searchVal": query,
             "returnGeom": "Y" if include_geometry else "N",
@@ -132,6 +136,7 @@ class LocationService(ProviderService):
             "locations:search",
             CONFIG['ONEMAP_SEARCH_URL'],
             params=params,
+            headers={"Authorization": token},
             ttl=86400,
         )
 
