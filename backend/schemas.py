@@ -61,13 +61,6 @@ class DashboardResponse(BaseModel):
     generated_at: datetime
 
 
-class AssistantChatRequest(BaseModel):
-    """Request contract reserved for the future assistant implementation."""
-
-    message: str = Field(min_length=1, max_length=4000)
-    context: dict[str, Any] | None = None
-
-
 class RadarCoordinate(BaseModel):
     """Longitude and latitude from the weather-radar projection."""
 

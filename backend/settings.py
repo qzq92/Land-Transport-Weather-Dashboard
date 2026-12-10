@@ -58,20 +58,6 @@ class Settings(BaseSettings):
     onemap_email: str | None = None
     onemap_email_password: str | None = None
 
-    assistant_enabled: bool = False
-    assistant_workflow: str = Field(default="dashboard", pattern=r"^[a-z][a-z0-9_]*$")
-    llm_base_url: str | None = None
-    llm_api_key: str | None = None
-    llm_model: str = "gpt-6-luna"
-    assistant_max_tool_calls: int = Field(default=3, ge=1, le=10)
-    assistant_rate_limit_per_minute: int = Field(default=20, ge=1, le=120)
-    assistant_max_history_turns: int = Field(default=4, ge=0, le=12)
-
-    @property
-    def llm_configured(self) -> bool:
-        """Return whether an OpenAI-compatible LLM can phrase replies."""
-        return bool(self.llm_base_url and self.llm_api_key)
-
     @field_validator("api_prefix")
     @classmethod
     def validate_api_prefix(cls, value: str) -> str:

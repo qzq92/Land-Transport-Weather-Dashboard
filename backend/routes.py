@@ -25,7 +25,6 @@ from backend.presenters import (
 )
 from backend.schemas import (
     ApiResponse,
-    AssistantChatRequest,
     CacheMetadata,
     DashboardResponse,
     HealthComponent,
@@ -864,17 +863,4 @@ async def dashboard(request: Request) -> DashboardResponse:
         data=dashboard_data,
         errors=errors,
         generated_at=generated_at,
-    )
-
-
-@router.post(
-    "/assistant/chat",
-    tags=["assistant"],
-    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-)
-async def assistant_chat(_payload: AssistantChatRequest) -> None:
-    """Expose the future assistant contract without running agent behavior."""
-    raise HTTPException(
-        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        detail="Assistant is in development.",
     )
