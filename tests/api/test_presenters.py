@@ -527,7 +527,20 @@ def test_bus_service_view_orders_stops_by_sequence() -> None:
                 "Longitude": 103.94,
             },
         },
-        {"64009": 0, "64611": 7},
+        {
+            "64009": {
+                "minutes": 0,
+                "load": "limited",
+                "wheelchair": True,
+                "type": "DD",
+            },
+            "64611": {
+                "minutes": 7,
+                "load": "seats",
+                "wheelchair": False,
+                "type": "SD",
+            },
+        },
     )
 
     direction = result["directions"][0]
@@ -539,6 +552,12 @@ def test_bus_service_view_orders_stops_by_sequence() -> None:
     assert [
         stop["next_arrival_minutes"] for stop in direction["stops"]
     ] == [0, 7]
+    assert direction["stops"][0]["next_arrival"] == {
+        "minutes": 0,
+        "load": "limited",
+        "wheelchair": True,
+        "type": "DD",
+    }
 
 
 def test_camera_view_preserves_provider_camera_ids() -> None:
