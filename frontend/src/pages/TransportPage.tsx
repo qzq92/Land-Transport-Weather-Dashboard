@@ -66,7 +66,11 @@ export default function TransportPage() {
                   ))}
                 </div>
               </DataPanel>
-              <DataPanel title="Road advisories" eyebrow="Current incidents">
+              <DataPanel
+                title="Road advisories"
+                eyebrow="Current incidents"
+                className="transport-incidents-panel"
+              >
                 <AlertList alerts={data.incidents ?? []} />
               </DataPanel>
             </aside>

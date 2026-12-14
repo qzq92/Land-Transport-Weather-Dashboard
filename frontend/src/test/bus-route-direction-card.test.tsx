@@ -17,6 +17,12 @@ const directions: BusRouteDirection[] = [
         name: "Sengkang Int",
         sequence: 1,
         next_arrival_minutes: 0,
+        next_arrival: {
+          minutes: 0,
+          load: "limited",
+          wheelchair: true,
+          type: "DD",
+        },
       },
     ],
   },
@@ -30,7 +36,13 @@ const directions: BusRouteDirection[] = [
         code: "52009",
         name: "Toa Payoh Int",
         sequence: 1,
-        next_arrival_minutes: null,
+        next_arrival_minutes: 7,
+        next_arrival: {
+          minutes: 7,
+          load: "seats",
+          wheelchair: false,
+          type: "SD",
+        },
       },
     ],
   },
@@ -62,15 +74,26 @@ describe("bus route direction cards", () => {
         name: "Operator: SBS Transit",
       }),
     ).toBeInTheDocument();
-    expect(within(cards[0]).getByText("Arr")).toBeInTheDocument();
+    expect(within(cards[0]).getByText("Arr").parentElement).toHaveClass(
+      "load-limited",
+    );
+    expect(
+      within(cards[0]).getByRole("img", { name: "Double deck" }),
+    ).toBeInTheDocument();
+    expect(
+      within(cards[0]).getByRole("img", { name: "Wheelchair accessible" }),
+    ).toBeInTheDocument();
 
     expect(
       within(cards[1]).getByRole("group", {
         name: "Operator: SMRT Buses",
       }),
     ).toBeInTheDocument();
+    expect(within(cards[1]).getByText("7 min").parentElement).toHaveClass(
+      "load-seats",
+    );
     expect(
-      within(cards[1]).getByText("No Est. Available"),
+      within(cards[1]).getByRole("img", { name: "Single deck" }),
     ).toBeInTheDocument();
   });
 });

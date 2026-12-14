@@ -1,6 +1,18 @@
-import type { BusRouteDirection } from "../api/schema";
+import type {
+  BusRouteDirection,
+  BusRouteStop,
+  BusVisit,
+} from "../api/schema";
+import { BusArrivalChip } from "./BusArrivalIndicators";
 import { getBusOperatorConfig } from "../config/busOperators";
-import { formatBusArrival } from "../utils/busArrival";
+
+/** Provides a neutral fallback for route data without live visit details. */
+function routeStopArrival(stop: BusRouteStop): BusVisit {
+  return stop.next_arrival ?? {
+    minutes: stop.next_arrival_minutes ?? null,
+    load: "unknown",
+  };
+}
 
 /** One independently scrollable bus-route direction and its operating details. */
 export function BusRouteDirectionCard({
@@ -51,17 +63,7 @@ export function BusRouteDirectionCard({
                 </th>
                 <td>
                   <span className="bus-time-chips">
-                    <span
-                      className={
-                        stop.next_arrival_minutes !== undefined
-                        && stop.next_arrival_minutes !== null
-                        && stop.next_arrival_minutes <= 0
-                          ? "is-next"
-                          : undefined
-                      }
-                    >
-                      {formatBusArrival(stop.next_arrival_minutes)}
-                    </span>
+                    <BusArrivalChip visit={routeStopArrival(stop)} />
                   </span>
                 </td>
               </tr>

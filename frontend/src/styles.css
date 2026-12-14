@@ -618,9 +618,21 @@ h1 {
   min-width: 0;
 }
 
-.transport-operations-rail .panel-body,
+.transport-operations-rail > .data-panel:first-child .panel-body,
 .transport-right-rail .panel-body {
   max-height: 18rem;
+  overflow-y: auto;
+}
+
+.transport-incidents-panel {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.transport-incidents-panel .panel-body {
+  min-height: 0;
+  flex: 1;
   overflow-y: auto;
 }
 
@@ -941,16 +953,14 @@ h1 {
 
 .dashboard-map-controls button[class^="layer-"],
 .transport-layer-chips button[class^="layer-"],
-.nearby-layer-toggles button[class^="layer-"],
-.bus-map-panel > button[class^="layer-"] {
+.nearby-layer-toggles button[class^="layer-"] {
   border-color: var(--layer, var(--line));
   color: var(--layer, var(--muted));
 }
 
 .dashboard-map-controls button[class^="layer-"].is-active,
 .transport-layer-chips button[class^="layer-"].is-active,
-.nearby-layer-toggles button[class^="layer-"].is-active,
-.bus-map-panel > button[class^="layer-"].is-active {
+.nearby-layer-toggles button[class^="layer-"].is-active {
   border-color: var(--layer, var(--cyan));
   color: var(--text);
   background: color-mix(in srgb, var(--layer, #35c9ff) 24%, #182633);
@@ -2301,6 +2311,10 @@ footer {
   min-width: 0;
 }
 
+.bus-route-results {
+  min-height: 0;
+}
+
 .bus-search-header {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2645,31 +2659,55 @@ footer {
 }
 
 .bus-map-panel {
-  position: relative;
   min-width: 0;
 }
 
-.bus-map-panel > button {
-  position: absolute;
-  z-index: 500;
-  top: 0.7rem;
-  left: 0.7rem;
-  background: #243447;
-}
-
-.bus-map-panel > button.is-active {
-  border-color: var(--cyan);
-  background: #1e3a5f;
-}
-
 .bus-map-note {
-  position: absolute;
-  z-index: 500;
-  top: 3.2rem;
-  left: 0.7rem;
   margin: 0;
   color: var(--amber);
   font-size: 0.75rem;
+}
+
+@media (min-width: 1001px) {
+  .transport-operations-layout {
+    align-items: stretch;
+  }
+
+  .transport-operations-rail {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .bus-panel.is-route-view {
+    height: 720px;
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .bus-panel.is-route-view .bus-route-results {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    gap: 0.5rem;
+    overflow: hidden;
+  }
+
+  .bus-panel.is-route-view .bus-route-list {
+    min-height: 0;
+    flex: 1;
+    grid-auto-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .bus-panel.is-route-view .bus-route-card {
+    display: grid;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .bus-panel.is-route-view .bus-route-table-wrap {
+    min-height: 0;
+    max-height: none;
+  }
 }
 
 @media (max-width: 1000px) {

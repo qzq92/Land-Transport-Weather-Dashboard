@@ -177,7 +177,10 @@ export default function BusesPage() {
     <>
       <TransitSubnav />
       <div className="bus-operations-layout">
-        <section className="bus-panel" aria-label="Bus search">
+        <section
+          className={`bus-panel${routeService ? " is-route-view" : ""}`}
+          aria-label="Bus search"
+        >
           <div className="bus-search-header">
             <form onSubmit={searchStop}>
               <p>Bus Arrival Timings</p>
@@ -228,27 +231,29 @@ export default function BusesPage() {
           </div>
 
           {routeService ? (
-            <QueryState
-              loading={routeQuery.isPending}
-              error={routeQuery.error}
-              fetching={routeQuery.isFetching}
-              meta={routeQuery.data?.meta}
-              onRetry={() => void routeQuery.refetch()}
-            >
-              {route?.directions.length ? (
-                <div className="bus-route-list">
-                  {route.directions.map((direction) => (
-                    <BusRouteDirectionCard
-                      direction={direction}
-                      key={direction.direction}
-                      serviceNo={route.service_no}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <EmptyState>No route was found for this service.</EmptyState>
-              )}
-            </QueryState>
+            <div className="bus-route-results">
+              <QueryState
+                loading={routeQuery.isPending}
+                error={routeQuery.error}
+                fetching={routeQuery.isFetching}
+                meta={routeQuery.data?.meta}
+                onRetry={() => void routeQuery.refetch()}
+              >
+                {route?.directions.length ? (
+                  <div className="bus-route-list">
+                    {route.directions.map((direction) => (
+                      <BusRouteDirectionCard
+                        direction={direction}
+                        key={direction.direction}
+                        serviceNo={route.service_no}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <EmptyState>No route was found for this service.</EmptyState>
+                )}
+              </QueryState>
+            </div>
           ) : (
             <>
               <div className="bus-arrival-toolbar">
@@ -345,20 +350,25 @@ export default function BusesPage() {
           )}
         </section>
         <section className="bus-map-panel" aria-label="Bus map">
-          <button
-            type="button"
-            className={`layer-bus-stops${showStops ? " is-active" : ""}`}
-            onClick={() => setShowStops((current) => !current)}
-          >
-            {locationsQuery.isFetching && showStops
-              ? "Loading bus stops…"
-              : showStops
-                ? "Hide All Singapore Bus Stops"
-                : "Show All Singapore Bus Stops"}
-          </button>
-          {showStops && locationsQuery.error && (
-            <p className="bus-map-note">Bus stop locations are unavailable.</p>
-          )}
+          <div className="dashboard-map-controls" aria-label="Bus stop map layers">
+            <button
+              type="button"
+              aria-pressed={showStops}
+              className={`layer-bus-stops${showStops ? " is-active" : ""}`}
+              onClick={() => setShowStops((current) => !current)}
+            >
+              {locationsQuery.isFetching && showStops
+                ? "Loading bus stops…"
+                : showStops
+                  ? "Hide All Singapore Bus Stops"
+                  : "Show All Singapore Bus Stops"}
+            </button>
+            {showStops && locationsQuery.error && (
+              <p className="bus-map-note" role="status">
+                Bus stop locations are unavailable.
+              </p>
+            )}
+          </div>
           <MapView
             points={showStops ? stopPoints : routePoints}
             paths={routePaths}

@@ -250,6 +250,7 @@ export interface BusRouteStop {
   latitude?: number | null;
   longitude?: number | null;
   next_arrival_minutes?: number | null;
+  next_arrival?: BusVisit | null;
 }
 
 /** A directional bus route with ordered stops and operating hours. */
