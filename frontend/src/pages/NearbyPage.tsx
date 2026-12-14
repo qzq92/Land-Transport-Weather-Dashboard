@@ -133,6 +133,15 @@ export default function NearbyPage() {
   const tabLayerIds = new Set<string>(
     selectedTab.layers.map((layer) => layer.id),
   );
+  const activePlaces = places.filter(
+    (place) =>
+      tabLayerIds.has(place.category ?? "")
+      && activeLayers.has(place.category ?? "")
+      && place.distance_m <= NEARBY_RADIUS_M,
+  );
+  const activeTabLayers = selectedTab.layers.filter((layer) =>
+    activeLayers.has(layer.id),
+  );
   const mapPoints = [
     ...(selectedLabel
       ? [{
@@ -144,17 +153,10 @@ export default function NearbyPage() {
           value: "Selected place",
         }]
       : []),
-    ...places
-      .filter(
-        (place) =>
-          tabLayerIds.has(place.category ?? "")
-          && activeLayers.has(place.category ?? "")
-          && place.distance_m <= NEARBY_RADIUS_M,
-      )
-      .map((place) => ({
-        ...place,
-        value: formatDistance(place.distance_m),
-      })),
+    ...activePlaces.map((place) => ({
+      ...place,
+      value: formatDistance(place.distance_m),
+    })),
   ];
 
   /** Starts a OneMap address search when the draft query is long enough. */
@@ -377,9 +379,20 @@ export default function NearbyPage() {
           zoom={selectedLabel ? 16 : 13}
           ariaLabel="Nearby facilities map"
         />
-        {selectedLabel && (
+        {selectedLabel
+          && !nearby.isPending
+          && !nearby.isFetching
+          && !nearby.error
+          && activePlaces.length === 0 && (
+            <p className="nearby-map-note" role="status">
+              {activeTabLayers.length
+                ? "No mapped facilities found within 2 km for the enabled layers."
+                : "Enable a facility type to show its locations on the map."}
+            </p>
+          )}
+        {selectedLabel && activeTabLayers.length > 0 && (
           <ul className="nearby-map-legend" aria-label="Map legend">
-            {selectedTab.layers.map((layer) => (
+            {activeTabLayers.map((layer) => (
               <li className={`layer-${layer.id}`} key={layer.id}>
                 <span aria-hidden="true" />
                 {layerLegendLabel(layer)}

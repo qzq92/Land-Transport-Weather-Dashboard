@@ -38,14 +38,46 @@ vi.mock("../api/queries", () => ({
 }));
 
 vi.mock("../components/MapView", () => ({
-  MapView: () => <div data-testid="environment-map" />,
+  MapView: ({ height }: { height?: number }) => (
+    <div data-height={height} data-testid="environment-map" />
+  ),
 }));
 
 vi.mock("../components/TimeSeriesChart", () => ({
-  TimeSeriesChart: () => <div data-testid="uv-chart" />,
+  TimeSeriesChart: ({ height }: { height?: number }) => (
+    <div data-height={height} data-testid="uv-chart" />
+  ),
 }));
 
 describe("environment cluster lists", () => {
+  it("keeps the map tall and the exposure chart compact", () => {
+    render(<EnvironmentPage />);
+
+    expect(screen.getByTestId("environment-map")).toHaveAttribute(
+      "data-height",
+      "640",
+    );
+    expect(screen.getByTestId("uv-chart")).toHaveAttribute("data-height", "180");
+  });
+
+  it("places exposure above PSI in the rail beside the map", () => {
+    render(<EnvironmentPage />);
+
+    const exposureHeading = screen.getByRole("heading", {
+      name: "UV index through the day",
+    });
+    const psiHeading = screen.getByRole("heading", {
+      name: "Air quality (PSI)",
+    });
+    expect(exposureHeading.closest(".environment-right-rail")).toBe(
+      psiHeading.closest(".environment-right-rail"),
+    );
+    expect(
+      exposureHeading.compareDocumentPosition(psiHeading)
+        & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("shows dengue and zika cluster lists without enabling map layers", () => {
     render(<EnvironmentPage />);
 

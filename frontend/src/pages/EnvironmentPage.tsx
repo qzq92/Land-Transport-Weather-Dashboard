@@ -90,13 +90,6 @@ export default function EnvironmentPage() {
             className="environment-operations-layout"
           >
             <aside className="environment-left-rail">
-              <DataPanel title="UV index through the day" eyebrow="Exposure">
-                <TimeSeriesChart
-                  points={data.uv_index ?? []}
-                  title="UV index"
-                  unit=" index"
-                />
-              </DataPanel>
               {(["zika", "dengue"] as const).map((disease) => {
                 const clusters = (data.clusters ?? []).filter(
                   (cluster) => cluster.disease === disease,
@@ -142,7 +135,11 @@ export default function EnvironmentPage() {
                 );
               })}
             </aside>
-            <DataPanel title="Regional PSI" eyebrow="Air quality">
+            <DataPanel
+              title="Regional PSI"
+              eyebrow="Air quality"
+              className="environment-map-panel"
+            >
                 <div className="dashboard-map-controls" aria-label="Environment layers">
                   <button
                     aria-pressed={showPsiRegions}
@@ -183,11 +180,23 @@ export default function EnvironmentPage() {
                   }}
                   points={mapPoints}
                   permanentLabelCategories={["psi"]}
-                  height={586}
+                  height={640}
                   zoom={selectedCluster ? 15 : 13}
                 />
             </DataPanel>
             <aside className="environment-right-rail">
+              <DataPanel
+                title="UV index through the day"
+                eyebrow="Exposure"
+                className="environment-exposure-panel"
+              >
+                <TimeSeriesChart
+                  points={data.uv_index ?? []}
+                  title="UV index"
+                  unit=" index"
+                  height={180}
+                />
+              </DataPanel>
               <DataPanel title="Air quality (PSI)" eyebrow="Current status">
                 <div className="environment-metric-grid">
                   <MetricGrid metrics={data.metrics ?? []} />

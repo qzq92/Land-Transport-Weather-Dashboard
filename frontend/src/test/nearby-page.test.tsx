@@ -81,12 +81,15 @@ vi.mock("../components/MapView", () => ({
   MapView: ({
     centre,
     zoom,
+    points = [],
   }: {
     centre?: [number, number];
     zoom?: number;
+    points?: Array<{ category?: string }>;
   }) => (
     <div
       data-centre={centre?.join(",")}
+      data-point-categories={points.map((point) => point.category).join(",")}
       data-testid="nearby-map"
       data-zoom={zoom}
     />
@@ -135,18 +138,30 @@ describe("nearby facilities search", () => {
     expect(screen.getByLabelText("Address or landmark")).toHaveValue(
       "123456 BISHAN STREET 12",
     );
-    const legend = screen.getByRole("list", { name: "Map legend" });
-    expect(legend).toHaveTextContent("Hawker Centres");
-    expect(legend).toHaveTextContent("Parks@SG");
-    expect(legend).not.toHaveTextContent("Bus Stops");
+    expect(screen.queryByRole("list", { name: "Map legend" })).not.toBeInTheDocument();
+    expect(screen.getByTestId("nearby-map")).toHaveAttribute(
+      "data-point-categories",
+      "search",
+    );
+    expect(
+      screen.getByText("Enable a facility type to show its locations on the map."),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Show Parks@SG" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Getting around" }));
+    await user.click(screen.getByRole("button", { name: "Show Bus Stops" }));
+    const legend = screen.getByRole("list", { name: "Map legend" });
     expect(legend).toHaveTextContent("Bus Stops");
-    expect(legend).toHaveTextContent("Taxi Stands");
-    expect(legend).toHaveTextContent("MRT/LRT");
     expect(legend).not.toHaveTextContent("Parks@SG");
-    expect(screen.getByRole("button", { name: "Show Bus Stops" })).toBeInTheDocument();
+    expect(legend).not.toHaveTextContent("Taxi Stands");
+    expect(screen.getByRole("button", { name: "Hide Bus Stops" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByTestId("nearby-map")).toHaveAttribute(
+      "data-point-categories",
+      "search,bus-stops",
+    );
     expect(screen.getByText("Bishan Interchange")).toBeInTheDocument();
     expect(screen.getByText(/Towards Bedok/)).toBeInTheDocument();
     expect(

@@ -9,6 +9,7 @@ interface TimeSeriesChartProps {
   points: TimeSeriesPoint[];
   title: string;
   unit?: string;
+  height?: number;
 }
 
 /** Renders numeric observations against their timestamps. */
@@ -16,6 +17,7 @@ export function TimeSeriesChart({
   points,
   title,
   unit = "",
+  height = 320,
 }: TimeSeriesChartProps) {
   const seriesNames = [...new Set(points.map((point) => point.series ?? title))];
   const data = seriesNames.map((series) => {
@@ -35,7 +37,7 @@ export function TimeSeriesChart({
       data={data}
       layout={{
         autosize: true,
-        height: 320,
+        height,
         margin: { l: 48, r: 18, t: 18, b: 46 },
         paper_bgcolor: "transparent",
         plot_bgcolor: "transparent",

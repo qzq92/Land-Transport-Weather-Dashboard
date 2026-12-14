@@ -433,14 +433,24 @@ h1 {
 .environment-right-rail {
   display: grid;
   gap: 0.75rem;
+  min-width: 0;
 }
 
-.environment-left-rail .plot {
-  height: 320px;
+.environment-exposure-panel .plot,
+.environment-exposure-panel .js-plotly-plot .plotly {
+  height: 180px !important;
 }
 
-.environment-left-rail .js-plotly-plot .plotly {
-  height: 320px !important;
+.environment-right-rail .data-panel {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.environment-right-rail .data-panel > .panel-body {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
 }
 
 .environment-metric-grid .metric-grid {
@@ -1062,6 +1072,69 @@ h1 {
   margin: 0.5rem 0 0;
   color: var(--muted);
   font-size: 0.72rem;
+}
+
+@media (min-width: 1001px) {
+  .weather-operations-layout {
+    align-items: stretch;
+  }
+
+  .weather-metric-list {
+    grid-template-rows: repeat(7, minmax(58px, 1fr));
+  }
+
+  .environment-operations-layout {
+    height: clamp(440px, calc(100vh - 210px), 760px);
+    align-items: stretch;
+  }
+
+  .environment-left-rail,
+  .environment-right-rail {
+    min-height: 0;
+  }
+
+  .environment-left-rail {
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+
+  .environment-right-rail {
+    grid-template-rows: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+
+  .environment-left-rail > .data-panel {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .environment-left-rail > .data-panel > .panel-body {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .environment-exposure-panel > .panel-body {
+    overflow: hidden;
+  }
+
+  .environment-map-panel {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .environment-map-panel > .panel-body {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .environment-map-panel > .panel-body > .map-frame {
+    height: auto !important;
+    min-height: 0;
+    flex: 1;
+  }
 }
 
 .weather-layer-controls button {
@@ -2216,6 +2289,21 @@ input::placeholder {
   border-radius: var(--radius);
 }
 
+.nearby-map-note {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  z-index: 500;
+  max-width: min(90%, 28rem);
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 0.4rem 0.55rem;
+  color: var(--text);
+  background: rgb(17 28 39 / 92%);
+  font-size: 0.68rem;
+}
+
 .nearby-map-panel > .empty-state {
   min-height: 280px;
   display: grid;
@@ -2528,23 +2616,23 @@ footer {
 }
 
 .bus-time-chip.load-seats {
-  color: #102b1d;
-  background: #65d391;
+  color: #fff;
+  background: #216e45;
 }
 
 .bus-time-chip.load-standing {
-  color: #2b240a;
-  background: #f5d76e;
+  color: #fff;
+  background: #826200;
 }
 
 .bus-time-chip.load-limited {
   color: #fff;
-  background: #c94b55;
+  background: #a8323c;
 }
 
 .bus-time-chip.load-unknown {
-  color: #17212b;
-  background: #a9b5c2;
+  color: #fff;
+  background: #536170;
 }
 
 .bus-type-icon {
