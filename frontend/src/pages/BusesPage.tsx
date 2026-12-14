@@ -1,16 +1,16 @@
 import { type FormEvent, useMemo, useState } from "react";
 import { useBusLocations, useBusRoute, useBuses } from "../api/queries";
-import type { BusArrival, BusVisit, GeoPoint } from "../api/schema";
+import type { BusArrival, GeoPoint } from "../api/schema";
+import {
+  BusArrivalChip,
+  WheelchairIcon,
+} from "../components/BusArrivalIndicators";
+import { BusRouteDirectionCard } from "../components/BusRouteDirectionCard";
+import { BusServiceNumber } from "../components/BusServiceNumber";
 import { MapView, type MapPath } from "../components/MapView";
 import { EmptyState, QueryState } from "../components/QueryState";
 import { TransitSubnav } from "../components/TransitSubnav";
-
-const LOAD_LABELS: Record<NonNullable<BusVisit["load"]>, string> = {
-  seats: "Seats",
-  standing: "Standing",
-  limited: "Limited",
-  unknown: "",
-};
+import { formatBusArrival } from "../utils/busArrival";
 
 const ROUTE_COLOURS = ["#35c9ff", "#f5d76e", "#52e0a1", "#ff9f43"];
 
@@ -28,35 +28,12 @@ function soonestMinutes(arrival: BusArrival): number {
   return minutes.length ? Math.min(...minutes) : Number.POSITIVE_INFINITY;
 }
 
-/** Formats one arrival countdown for the bus arrival board. */
-function timeLabel(minutes: number | null): string {
-  if (minutes === null) return "—";
-  if (minutes <= 0) return "Arr";
-  return `${minutes} min`;
-}
-
-/** Formats the next arrival shown beside a route stop number. */
-function routeArrivalLabel(minutes: number | null | undefined): string {
-  return minutes === undefined ? "—" : timeLabel(minutes);
-}
-
 /** Colors route-stop markers by their immediate next arrival state. */
 function routePointCategory(minutes: number | null | undefined): string {
   if (minutes !== undefined && minutes !== null && minutes <= 0) {
     return "bus-arrived";
   }
   return "bus-route-stops";
-}
-
-/** Describes load, wheelchair access, and bus type for one predicted visit. */
-function featureText(visit: BusVisit | undefined): string {
-  if (!visit) return "Live arrival";
-  const marks = [
-    LOAD_LABELS[visit.load ?? "unknown"],
-    visit.wheelchair ? "Wheelchair" : "",
-    visit.type === "DD" ? "Double-deck" : visit.type === "BD" ? "Bendy" : "",
-  ].filter(Boolean);
-  return marks.join(" · ") || "Live arrival";
 }
 
 /** Formats the API fetch time shown above the arrival board. */
@@ -151,7 +128,7 @@ export default function BusesPage() {
                 latitude: stop.latitude,
                 longitude: stop.longitude,
                 category: routePointCategory(stop.next_arrival_minutes),
-                value: `${stop.code} · ${routeArrivalLabel(stop.next_arrival_minutes)}`,
+                value: `${stop.code} · ${formatBusArrival(stop.next_arrival_minutes)}`,
                 detail: stop.code,
               },
             ]
@@ -261,51 +238,11 @@ export default function BusesPage() {
               {route?.directions.length ? (
                 <div className="bus-route-list">
                   {route.directions.map((direction) => (
-                    <article key={direction.direction}>
-                      <h2>
-                        Service {route.service_no} · Direction {direction.direction}
-                      </h2>
-                      <p>
-                        {direction.origin} to {direction.destination}
-                        {direction.first_bus && direction.last_bus
-                          ? ` · Weekday ${direction.first_bus}–${direction.last_bus}`
-                          : ""}
-                      </p>
-                      <table className="bus-route-table">
-                        <thead>
-                          <tr>
-                            <th scope="col">Bus Stop Description (Code)</th>
-                            <th scope="col">Next Bus Arrival</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {direction.stops.map((stop) => (
-                            <tr
-                              key={`${direction.direction}-${stop.sequence}-${stop.code}`}
-                            >
-                              <th scope="row">
-                                {stop.name} ({stop.code})
-                              </th>
-                              <td>
-                                <span className="bus-time-chips">
-                                  <span
-                                    className={
-                                      stop.next_arrival_minutes !== undefined
-                                      && stop.next_arrival_minutes !== null
-                                      && stop.next_arrival_minutes <= 0
-                                        ? "is-next"
-                                        : undefined
-                                    }
-                                  >
-                                    {routeArrivalLabel(stop.next_arrival_minutes)}
-                                  </span>
-                                </span>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </article>
+                    <BusRouteDirectionCard
+                      direction={direction}
+                      key={direction.direction}
+                      serviceNo={route.service_no}
+                    />
                   ))}
                 </div>
               ) : (
@@ -356,7 +293,13 @@ export default function BusesPage() {
                   <div className="bus-arrival-board">
                     <header>
                       <div>
-                        <p>Stop arrivals</p>
+                        <div className="bus-arrival-heading">
+                          <p>Stop arrivals</p>
+                          <span className="wheelchair-arrival-legend">
+                            <WheelchairIcon accessible decorative />
+                            Wheelchair accessible
+                          </span>
+                        </div>
                         <h2>{stopTitle}</h2>
                       </div>
                       <span>{updatedLabel(arrivalsQuery.data?.meta?.fetched_at)}</span>
@@ -368,23 +311,23 @@ export default function BusesPage() {
                             className="bus-arrival-row"
                             key={arrival.service_no}
                           >
-                            <strong>{arrival.service_no}</strong>
+                            <BusServiceNumber
+                              operator={arrival.operator}
+                              serviceNo={arrival.service_no}
+                            />
                             <div>
                               <p>
                                 {arrival.destination
                                   ? `Towards ${arrival.destination}`
                                   : "Next buses"}
                               </p>
-                              <small>{featureText(arrival.visits[0])}</small>
                             </div>
                             <div className="bus-time-chips">
                               {arrival.visits.map((visit, index) => (
-                                <span
-                                  className={index === 0 ? "is-next" : undefined}
+                                <BusArrivalChip
                                   key={`${arrival.service_no}-${index}`}
-                                >
-                                  {timeLabel(visit.minutes)}
-                                </span>
+                                  visit={visit}
+                                />
                               ))}
                             </div>
                           </article>

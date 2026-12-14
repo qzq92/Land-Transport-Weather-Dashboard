@@ -217,6 +217,7 @@ export interface BusVisit {
 /** Arrivals grouped by bus service number. */
 export interface BusArrival {
   service_no: string;
+  operator?: string;
   destination?: string;
   visits: BusVisit[];
 }
@@ -256,6 +257,7 @@ export interface BusRouteDirection {
   direction: string;
   origin?: string;
   destination?: string;
+  operator?: string;
   first_bus?: string;
   last_bus?: string;
   stops: BusRouteStop[];

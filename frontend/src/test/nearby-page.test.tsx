@@ -31,6 +31,7 @@ vi.mock("../api/queries", () => ({
                 arrivals: [
                   {
                     service_no: "52",
+                    operator: "SBST",
                     destination: "Bedok",
                     visits: [
                       {
@@ -147,7 +148,18 @@ describe("nearby facilities search", () => {
     expect(legend).not.toHaveTextContent("Parks@SG");
     expect(screen.getByRole("button", { name: "Show Bus Stops" })).toBeInTheDocument();
     expect(screen.getByText("Bishan Interchange")).toBeInTheDocument();
-    expect(screen.getByText("52 · Towards Bedok")).toBeInTheDocument();
-    expect(screen.getByText("4 min · 16 min")).toBeInTheDocument();
+    expect(screen.getByText(/Towards Bedok/)).toBeInTheDocument();
+    expect(
+      screen.getByTitle("Operated by SBS Transit").style.getPropertyValue(
+        "--bus-operator-color",
+      ),
+    ).toBe("#781D7E");
+    expect(screen.getByText("4 min").parentElement).toHaveClass("load-seats");
+    expect(screen.getByText("16 min").parentElement).toHaveClass("load-standing");
+    expect(screen.getByRole("img", { name: "Double deck" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Single deck" })).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("img", { name: "Wheelchair accessible" }),
+    ).toHaveLength(1);
   });
 });

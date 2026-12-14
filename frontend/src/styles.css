@@ -2139,6 +2139,23 @@ input::placeholder {
   line-height: 1.3;
 }
 
+.nearby-bus-service-heading,
+.nearby-bus-estimates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.nearby-bus-service-heading {
+  justify-content: space-between;
+}
+
+.nearby-bus-estimates > span {
+  display: inline-flex;
+  align-items: center;
+}
+
 .nearby-map-legend {
   position: absolute;
   right: 0.6rem;
@@ -2369,24 +2386,46 @@ footer {
   text-transform: uppercase;
 }
 
+.bus-arrival-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.bus-arrival-board header .wheelchair-arrival-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: #b6f3d7;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
 .bus-arrival-board header h2 {
   margin: 0.15rem 0 0;
   font-size: 0.95rem;
 }
 
-.bus-arrival-board header span {
+.bus-arrival-board header > span {
   color: #9fb0c0;
   font-size: 0.7rem;
   white-space: nowrap;
 }
 
-.bus-arrival-list,
-.bus-route-list {
+.bus-arrival-list {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   max-height: 640px;
   overflow: auto;
+}
+
+.bus-route-list {
+  display: grid;
+  gap: 0.75rem;
 }
 
 .bus-arrival-row {
@@ -2399,14 +2438,25 @@ footer {
   background: #1f2d3a;
 }
 
-.bus-arrival-row strong {
+.bus-arrival-row > .bus-service-number {
   min-width: 3.25rem;
   border-radius: 6px;
   padding: 0.35rem 0.4rem;
-  color: #fff;
-  background: #4169e1;
+  color: var(--bus-operator-text, #fff);
+  background: var(--bus-operator-color, #4169e1);
   font-size: 1.05rem;
   text-align: center;
+}
+
+.nearby-bus-service-heading .bus-service-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.8rem;
+  border-radius: 4px;
+  padding: 0.08rem 0.25rem;
+  color: var(--bus-operator-text, #fff);
+  background: var(--bus-operator-color, #4169e1);
 }
 
 .bus-arrival-row > div:nth-child(2) {
@@ -2424,9 +2474,16 @@ footer {
   white-space: nowrap;
 }
 
-.bus-arrival-row small {
-  color: #9fb0c0;
-  font-size: 0.7rem;
+.wheelchair-arrival-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.85rem;
+  height: 0.85rem;
+  flex: none;
+  color: currentColor;
+  font-size: 0.78rem;
+  line-height: 1;
 }
 
 .bus-time-chips {
@@ -2436,7 +2493,12 @@ footer {
   gap: 0.35rem;
 }
 
-.bus-time-chips span {
+.bus-time-chips > span,
+.bus-time-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
   min-width: 3.4rem;
   border-radius: 6px;
   padding: 0.25rem 0.4rem;
@@ -2447,34 +2509,111 @@ footer {
   text-align: center;
 }
 
-.bus-time-chips span.is-next {
+.bus-time-chips > span.is-next {
   background: #ffe08a;
 }
 
-.bus-route-list article {
+.bus-time-chip.load-seats {
+  color: #102b1d;
+  background: #65d391;
+}
+
+.bus-time-chip.load-standing {
+  color: #2b240a;
+  background: #f5d76e;
+}
+
+.bus-time-chip.load-limited {
+  color: #fff;
+  background: #c94b55;
+}
+
+.bus-time-chip.load-unknown {
+  color: #17212b;
+  background: #a9b5c2;
+}
+
+.bus-type-icon {
+  width: 1.35rem;
+  height: 0.8rem;
+  flex: none;
+  overflow: visible;
+  fill: currentColor;
+}
+
+.bus-type-icon .bus-type-window {
+  fill: rgb(255 255 255 / 72%);
+}
+
+.nearby-bus-estimates .bus-type-icon {
+  margin-left: 0.15rem;
+}
+
+.bus-route-card {
   border: 1px solid #4a5a6a;
   border-radius: 8px;
   padding: 0.75rem;
   background: #1f2d3a;
 }
 
-.bus-route-list h2,
-.bus-route-list p {
+.bus-route-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.bus-route-card-header > div:first-child {
+  min-width: 0;
+}
+
+.bus-route-card h2,
+.bus-route-card p {
   margin: 0;
 }
 
-.bus-route-list h2 {
+.bus-route-card h2 {
   font-size: 0.9rem;
 }
 
-.bus-route-list p {
+.bus-route-card p {
   color: #9fb0c0;
   font-size: 0.75rem;
 }
 
+.bus-route-operator {
+  flex: none;
+  margin-left: auto;
+  text-align: right;
+}
+
+.bus-route-operator span {
+  display: block;
+  color: #9fb0c0;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04rem;
+  text-transform: uppercase;
+}
+
+.bus-route-operator strong {
+  display: block;
+  margin-top: 0.1rem;
+  color: #fff;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.bus-route-table-wrap {
+  max-height: 360px;
+  margin-top: 0.6rem;
+  overflow: auto;
+}
+
 .bus-route-table {
   width: 100%;
-  margin: 0.6rem 0 0;
+  margin: 0;
   border-collapse: collapse;
 }
 
@@ -2486,7 +2625,11 @@ footer {
 }
 
 .bus-route-table thead th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
   color: #9fb0c0;
+  background: #1f2d3a;
   font-size: 0.7rem;
   font-weight: 700;
 }

@@ -1,0 +1,76 @@
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import type { BusRouteDirection } from "../api/schema";
+import { BusRouteDirectionCard } from "../components/BusRouteDirectionCard";
+
+const directions: BusRouteDirection[] = [
+  {
+    direction: "1",
+    origin: "Sengkang Int",
+    destination: "Toa Payoh Int",
+    operator: "SBST",
+    first_bus: "0530",
+    last_bus: "2330",
+    stops: [
+      {
+        code: "64009",
+        name: "Sengkang Int",
+        sequence: 1,
+        next_arrival_minutes: 0,
+      },
+    ],
+  },
+  {
+    direction: "2",
+    origin: "Toa Payoh Int",
+    destination: "Sengkang Int",
+    operator: "SMRT",
+    stops: [
+      {
+        code: "52009",
+        name: "Toa Payoh Int",
+        sequence: 1,
+        next_arrival_minutes: null,
+      },
+    ],
+  },
+];
+
+describe("bus route direction cards", () => {
+  it("renders every direction in its own container with its operator", () => {
+    render(
+      <>
+        {directions.map((direction) => (
+          <BusRouteDirectionCard
+            direction={direction}
+            key={direction.direction}
+            serviceNo="159"
+          />
+        ))}
+      </>,
+    );
+
+    const cards = screen.getAllByRole("article");
+    expect(cards).toHaveLength(2);
+    expect(
+      within(cards[0]).getByRole("heading", {
+        name: "Service 159 · Direction 1",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(cards[0]).getByRole("group", {
+        name: "Operator: SBS Transit",
+      }),
+    ).toBeInTheDocument();
+    expect(within(cards[0]).getByText("Arr")).toBeInTheDocument();
+
+    expect(
+      within(cards[1]).getByRole("group", {
+        name: "Operator: SMRT Buses",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(cards[1]).getByText("No Est. Available"),
+    ).toBeInTheDocument();
+  });
+});

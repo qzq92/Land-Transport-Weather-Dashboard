@@ -1,6 +1,8 @@
 import { type FormEvent, useState } from "react";
 import { useNearby, usePlaceSearch } from "../api/queries";
-import type { BusArrival, NearbyPlace } from "../api/schema";
+import type { NearbyPlace } from "../api/schema";
+import { BusArrivalChip } from "../components/BusArrivalIndicators";
+import { BusServiceNumber } from "../components/BusServiceNumber";
 import { MapView } from "../components/MapView";
 import { EmptyState, QueryState } from "../components/QueryState";
 
@@ -99,22 +101,6 @@ function formatDistance(distanceM: number): string {
   return distanceM < 1000
     ? `${Math.round(distanceM)} m`
     : `${(distanceM / 1000).toFixed(1)} km`;
-}
-
-/** Formats one bus arrival countdown as `Arr`, minutes, or an em dash. */
-function arrivalTimeLabel(minutes: number | null): string {
-  if (minutes === null) return "—";
-  if (minutes <= 0) return "Arr";
-  return `${minutes} min`;
-}
-
-/** Returns the soonest arrival label for a bus service row. */
-function busServiceLabel(arrival: BusArrival): string {
-  const first = arrival.visits[0];
-  if (!first) return "No live arrival";
-  return first.minutes === null
-    ? "No live arrival"
-    : arrivalTimeLabel(first.minutes);
 }
 
 /** Returns the five nearest places for one facility category. */
@@ -339,19 +325,24 @@ export default function NearbyPage() {
                                   <ul aria-label={`Bus services at ${place.name}`}>
                                     {place.arrivals.map((arrival) => (
                                       <li key={arrival.service_no}>
-                                        <span>
-                                          <strong>{arrival.service_no}</strong>
-                                          {arrival.destination
-                                            ? ` · Towards ${arrival.destination}`
-                                            : ""}
+                                        <span className="nearby-bus-service-heading">
+                                          <span>
+                                            <BusServiceNumber
+                                              operator={arrival.operator}
+                                              serviceNo={arrival.service_no}
+                                            />
+                                            {arrival.destination
+                                              ? ` · Towards ${arrival.destination}`
+                                              : ""}
+                                          </span>
                                         </span>
-                                        <span>
-                                          {busServiceLabel(arrival)}
-                                          {" · "}
-                                          {arrival.visits
-                                            .slice(1)
-                                            .map((visit) => arrivalTimeLabel(visit.minutes))
-                                            .join(" / ")}
+                                        <span className="nearby-bus-estimates">
+                                          {arrival.visits.map((visit, index) => (
+                                            <BusArrivalChip
+                                              key={index}
+                                              visit={visit}
+                                            />
+                                          ))}
                                         </span>
                                       </li>
                                     ))}
