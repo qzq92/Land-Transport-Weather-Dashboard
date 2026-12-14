@@ -119,6 +119,24 @@ def bus_stop_locations(stops: dict[str, Any]) -> dict[str, Any]:
     return {"stops": locations}
 
 
+def _route_stop(
+    row: dict[str, Any],
+    directory: dict[str, Any],
+    arrival_times: dict[str, int | None],
+) -> dict[str, Any]:
+    """Normalize one ordered stop in a bus-service direction."""
+    code = str(row.get("BusStopCode") or "")
+    info = _bus_stop_record(directory, code)
+    return {
+        "code": code,
+        "name": _text(info.get("Description")) or code,
+        "sequence": int(_number(row.get("StopSequence")) or 0),
+        "latitude": _number(info.get("Latitude")),
+        "longitude": _number(info.get("Longitude")),
+        "next_arrival_minutes": arrival_times.get(code),
+    }
+
+
 def bus_service_view(
     records: list[dict[str, Any]],
     service_no: str,
@@ -140,18 +158,7 @@ def bus_service_view(
         )
         route_stops: list[dict[str, Any]] = []
         for row in ordered:
-            code = str(row.get("BusStopCode") or "")
-            info = _bus_stop_record(directory, code)
-            route_stops.append(
-                {
-                    "code": code,
-                    "name": _text(info.get("Description")) or code,
-                    "sequence": int(_number(row.get("StopSequence")) or 0),
-                    "latitude": _number(info.get("Latitude")),
-                    "longitude": _number(info.get("Longitude")),
-                    "next_arrival_minutes": arrival_times.get(code),
-                }
-            )
+            route_stops.append(_route_stop(row, directory, arrival_times))
         first = ordered[0] if ordered else {}
         directions.append(
             {
