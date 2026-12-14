@@ -122,18 +122,22 @@ def bus_stop_locations(stops: dict[str, Any]) -> dict[str, Any]:
 def _route_stop(
     row: dict[str, Any],
     directory: dict[str, Any],
-    arrival_times: dict[str, int | None],
+    next_arrivals: dict[str, dict[str, Any]],
 ) -> dict[str, Any]:
     """Normalize one ordered stop in a bus-service direction."""
     code = str(row.get("BusStopCode") or "")
     info = _bus_stop_record(directory, code)
+    next_arrival = next_arrivals.get(code)
     return {
         "code": code,
         "name": _text(info.get("Description")) or code,
         "sequence": int(_number(row.get("StopSequence")) or 0),
         "latitude": _number(info.get("Latitude")),
         "longitude": _number(info.get("Longitude")),
-        "next_arrival_minutes": arrival_times.get(code),
+        "next_arrival_minutes": (
+            next_arrival.get("minutes") if next_arrival else None
+        ),
+        "next_arrival": next_arrival,
     }
 
 
@@ -141,11 +145,11 @@ def bus_service_view(
     records: list[dict[str, Any]],
     service_no: str,
     stops: dict[str, Any] | None = None,
-    next_arrivals: dict[str, int | None] | None = None,
+    next_arrivals: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Group one service's route stops by direction."""
     directory = stops or {}
-    arrival_times = next_arrivals or {}
+    arrivals = next_arrivals or {}
     grouped: dict[str, list[dict[str, Any]]] = {}
     for record in records:
         direction = str(record.get("Direction") or "1")
@@ -158,7 +162,7 @@ def bus_service_view(
         )
         route_stops: list[dict[str, Any]] = []
         for row in ordered:
-            route_stops.append(_route_stop(row, directory, arrival_times))
+            route_stops.append(_route_stop(row, directory, arrivals))
         first = ordered[0] if ordered else {}
         directions.append(
             {

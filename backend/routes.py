@@ -2,7 +2,7 @@
 
 import asyncio
 from datetime import UTC, datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from pydantic import StringConstraints
@@ -563,7 +563,7 @@ async def bus_route(
         *(service.bus_arrivals(code, service_no) for code in route_stop_codes),
         return_exceptions=True,
     )
-    next_arrivals: dict[str, int | None] = {}
+    next_arrivals: dict[str, dict[str, Any]] = {}
     for code, arrival_result in zip(route_stop_codes, arrival_results, strict=True):
         if isinstance(arrival_result, BaseException):
             continue
@@ -578,7 +578,8 @@ async def bus_route(
         )
         if service_arrival:
             visits = service_arrival["visits"]
-            next_arrivals[code] = visits[0]["minutes"] if visits else None
+            if visits:
+                next_arrivals[code] = visits[0]
     return response.model_copy(
         update={
             "data": bus_service_view(
