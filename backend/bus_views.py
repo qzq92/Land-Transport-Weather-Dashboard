@@ -78,6 +78,7 @@ def buses_view(
         arrivals.append(
             {
                 "service_no": str(service.get("ServiceNo", "")),
+                "operator": _text(service.get("Operator")),
                 "destination": _text(destination.get("Description"))
                 or _text(destination_code),
                 "visits": visits,
@@ -157,6 +158,7 @@ def bus_service_view(
                 "direction": direction,
                 "origin": route_stops[0]["name"] if route_stops else "",
                 "destination": route_stops[-1]["name"] if route_stops else "",
+                "operator": _text(first.get("Operator")),
                 "first_bus": _text(first.get("WD_FirstBus")),
                 "last_bus": _text(first.get("WD_LastBus")),
                 "stops": route_stops,
