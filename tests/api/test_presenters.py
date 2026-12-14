@@ -428,6 +428,7 @@ def test_bus_arrivals_are_grouped_and_load_is_mapped() -> None:
             "Services": [
                 {
                     "ServiceNo": "36",
+                    "Operator": "GAS",
                     "NextBus": {
                         "EstimatedArrival": "2099-10-30T12:00:00+00:00",
                         "DestinationCode": "CG2",
@@ -460,6 +461,7 @@ def test_bus_arrivals_are_grouped_and_load_is_mapped() -> None:
     assert result["stop"]["name"] == "Opp Blk 123"
     assert result["stop"]["latitude"] == 1.44
     assert result["arrivals"][0]["service_no"] == "36"
+    assert result["arrivals"][0]["operator"] == "GAS"
     assert result["arrivals"][0]["destination"] == "Changi Airport Ter 2"
     assert result["arrivals"][0]["visits"][0]["load"] == "seats"
     assert result["arrivals"][0]["visits"][0]["wheelchair"] is True
@@ -500,12 +502,14 @@ def test_bus_service_view_orders_stops_by_sequence() -> None:
                 "Direction": "1",
                 "StopSequence": "2",
                 "BusStopCode": "64611",
+                "Operator": "SBST",
             },
             {
                 "ServiceNo": "159",
                 "Direction": "1",
                 "StopSequence": "1",
                 "BusStopCode": "64009",
+                "Operator": "SBST",
                 "WD_FirstBus": "0530",
                 "WD_LastBus": "2330",
             },
@@ -529,6 +533,7 @@ def test_bus_service_view_orders_stops_by_sequence() -> None:
     direction = result["directions"][0]
     assert direction["origin"] == "Sengkang Int"
     assert direction["destination"] == "Blk 913"
+    assert direction["operator"] == "SBST"
     assert direction["first_bus"] == "0530"
     assert [stop["code"] for stop in direction["stops"]] == ["64009", "64611"]
     assert [
