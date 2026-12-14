@@ -14,6 +14,7 @@ A React and FastAPI application for Singapore that presents near real-time weath
 - [Cache behavior](#cache-behavior)
 - [Configuration](#configuration)
 - [Quality and security](#quality-and-security)
+- [How development is structured](#how-development-is-structured)
 - [Known limitations](#known-limitations)
 - [Deployment](#deployment)
 - [Acknowledgement](#acknowledgement)
@@ -59,24 +60,24 @@ flowchart LR
    `/api/v1/weather/realtime`. Nginx forwards that request to FastAPI.
 3. FastAPI validates parameters, builds a versioned Redis key from normalized
    request parameters, and checks for a fresh cached result.
-4. On a cache hit, FastAPI returns the normalized response immediately. On a
-   miss, one request acquires a short Redis lock and queries Data.gov.sg, LTA
-   DataMall, or OneMap through the HTTP client. Concurrent requests wait for
-   the cached result rather than duplicating the upstream call.
-5. FastAPI transforms provider payloads into stable view models in
-   `backend/presenters.py`, stores the result with its TTL and stale fallback
-   period, then returns JSON plus cache metadata to React.
-6. React renders the result and shows loading, refresh, stale, empty, or error
-   states based on the typed API response.
+4. On a cache hit, FastAPI reuses the cached provider result. On a miss, one
+   request acquires a short Redis lock and queries the upstream provider.
+   Concurrent requests wait for the cached result rather than duplicating the
+   upstream call.
+5. FastAPI transforms provider results into stable view models, including those
+   in `backend/presenters.py` and `backend/bus_views.py`, and returns JSON plus
+   cache metadata to React.
+6. React renders the result. Live-data panels can show loading, refresh,
+   stale, empty, or error states.
 
 ### Data ownership and resilience
 
 - **React** owns presentation and short-lived browser query state. TanStack
   Query reduces unnecessary refetches but Redis remains the cross-user and
   cross-worker cache.
-- **FastAPI** is the only layer allowed to call external providers or access
-  `BACKEND_*` credentials. It exposes provider-independent API responses, so
-  provider field changes stay isolated from UI components.
+- **FastAPI** handles provider API requests and owns `BACKEND_*` credentials.
+  The browser loads public assets, such as OneMap tiles, directly. Provider
+  field changes stay isolated from UI components.
 - **Redis** is a cache, not the system of record. It contains no credentials,
   no browser sessions, and no traffic-camera image bytes. The `redis-data`
   Docker volume preserves cache contents across normal container restarts.
@@ -111,17 +112,18 @@ Plotly basic bundle rather than loading the full chart library on every page.
 
 Operational overview. Checkpoint cameras (Woodlands Causeway and Tuas Second
 Link) sit beside a map that starts empty; taxi, camera, incident, and
-variable-message-sign layers are opt-in. The rail banner stays above every tab
-and reports only whether train services are operational, with an update time
-and a line list. The right rail shows flood and lightning counts, average PSI,
-the next 24-hour forecast, incident and faulty-light counts, and dengue/Zika
-cluster counts.
+variable-message-sign layers are opt-in. A compact rail-status panel beside
+the live-data indicator shows the network status, update time when available,
+and a **View all lines** dropdown. The right rail shows flood and lightning
+counts, average PSI, the next 24-hour forecast, incident and faulty-light
+counts, and dengue/Zika cluster counts.
 
 ### Ask and Visualise Data.Gov datasets (`/datasets/visualise`)
 
 UI shell for an open-data exploration workspace, with a Singapore base map,
-dataset search field, and a blank visualisation panel. Dataset catalog search
-and data-driven visualisations are not connected yet.
+dataset search field, and a blank visualisation panel. The search displays a
+notice until catalog retrieval is connected. This tab does not include a
+chatbot.
 
 ### Weather Metrics (`/weather/realtime`)
 
@@ -129,41 +131,50 @@ and data-driven visualisations are not connected yet.
 
 Averaged temperature, rainfall, humidity, wind, lightning, flood, and WBGT
 readings sit beside a map. Each sensor type has its own location toggle, and
-markers stay hidden until that toggle is selected. A view toggle switches the
-sensor map to the latest georeferenced 70 km weather-radar image.
+markers stay hidden until that toggle is selected. On desktop, the metric
+cards stretch to the height of the map panel. A view toggle switches the sensor
+map to the latest georeferenced 70 km weather-radar image.
 
 ### Daily Health & Environment (`/environment`)
 
 ![Daily Health and Environment with the UV chart, dengue and Zika cluster lists, and the regional PSI map](assets/img/daily_health_env_watch.jpg)
 
-PSI, UV, and WBGT summaries, an air-quality legend, and dengue and Zika
-cluster lists. Map toggles control PSI and cluster markers; the cluster lists
-stay visible.
+The regional PSI map sits between the dengue and Zika cluster lists and the
+right rail, where the Exposure (UV) chart sits above air quality, the PSI
+legend, and pollutant health bands. On desktop, the layout adapts to viewport
+height and longer lists and details scroll inside their panels. On smaller
+screens, panels stack. Map toggles control PSI and cluster markers; selecting
+a mapped cluster from its list enables its layer and centres the map on it.
 
 ### Healthcare Wait Times (`/healthcare`)
 
 ![Healthcare wait times table for NHG and NUHS emergency departments](assets/img/healthcare_wait_times.jpg)
 
 Official emergency-department queue estimates in a hospital-by-row table. Each
-hospital name links to its official source page, the Updated column is the
-date and time after "Last updated at" on that page, and data limitations are
-shown in a status banner.
+hospital name links to its official source page. **LAST UPDATED (from data
+source)** shows the date and time reported there, not the dashboard's fetch
+time. Data limitations appear in a status banner.
 
 ### Road & Transport (`/transport`)
 
 ![Road and Transport network map with live counts and current road advisories](assets/img/road_transport.jpg)
 
-An operations map with the same opt-in taxi, camera, road-incident, and
-variable-message-sign layers. The optional
+An operations map with taxi, camera, road-incident, and variable-message-sign
+layers. Cameras and road alerts are enabled by default. The optional
 **Bridges / Underpasses / Flyovers** layer displays LTA's polygon structures
 with a consistent style and hover details. Network metrics and road advisories
-sit to the left of the map; rail advisories sit to the right.
+sit to the left of the map; rail advisories sit to the right. On desktop, the
+Current incidents panel fills the space below the network summary alongside
+the map.
 
 ### Expressway travel times (`/transport/travel-times`)
 
 ![Estimated expressway travel times grouped by expressway, direction, and route](assets/img/estimated_travel_times.jpg)
 
-Point-to-point expressway travel-time estimates from LTA DataMall.
+Point-to-point estimates from LTA DataMall are grouped into separate cards
+by expressway and direction. Each card shows only **Direction**, **Route**,
+and **Estimate**, using compass headings such as Eastbound and Southbound
+for supported expressways.
 
 ### Traffic cameras (`/transport/cameras`)
 
@@ -181,7 +192,7 @@ shared reporting period is centred above the grid. Station names come from
 
 ### Station crowd forecast (`/transit/crowding/forecast`)
 
-![MRT and LRT station crowd forecast for the Circle Line, with a colour cell for each 30-minute interval](assets/img/crowd_forecast.jpg)
+![MRT and LRT station crowd forecast with a colour cell for each 30-minute interval](assets/img/station_crowd_forecast.jpg)
 
 The same station colour-indicator grid as realtime crowding, extended across
 LTA's 30-minute forecast intervals from 00:00 to 23:30. A line selector limits
@@ -192,8 +203,20 @@ the grid to one MRT or LRT line.
 ![Bus arrival timings for a stop code, with a service search and the OneMap night map](assets/img/bus_arrival_search.jpg)
 
 Bus arrival timings for a five-digit stop code, with soonest or service-number
-sorting, a service filter, and a service-route search. Bus stop locations stay
-off the map until "Show All Singapore Bus Stops" is turned on.
+sorting and a service filter. Service badges use operator colours: purple for
+SBS Transit, red for SMRT, yellow for Go-Ahead, and green for Tower Transit.
+An unrecognised or missing operator uses the default blue badge.
+
+Arrival times use white text and a load colour: green for seats available
+(`SEA`), yellow for standing available (`SDA`), red for limited standing
+(`LSD`), and grey when load data is unavailable. Each bus can show a
+single-deck, double-deck, or bendy-bus icon and a wheelchair icon when LTA
+reports `WAB`. A missing arrival estimate displays **No Est. Available**.
+
+Service-route search displays one independently scrollable stop table per
+direction, with its operator at the top right and the same arrival chips.
+On desktop, the direction cards share the available height beside the map.
+Use **Show All Singapore Bus Stops** above the map to plot the stop directory.
 
 ### Nearby Facilities (`/nearby`)
 
@@ -206,9 +229,9 @@ location is selected. Bus stops, taxi stands, carparks, bicycle parking, and
 EV chargers come from LTA DataMall. MRT/LRT points come from
 `data/MRTLRTStations.csv`. Nearby bus stops also show every reported bus
 service with its next arrival times and load/accessibility status. Each
-facility type has a show/hide toggle, and its points appear on the map only
-while that toggle is on. The map legend lists the same layers as the visible
-toggles for the selected tab.
+facility type has a show/hide toggle. The map plots returned facilities within
+2 km only for enabled layers in the selected tab, and the legend shows those
+enabled layers. If they have no mapped facilities, the map displays a notice.
 
 ## Project structure
 
@@ -244,11 +267,11 @@ Provider URLs and dataset IDs remain centralized in
   signs, travel times, carpark availability, taxi stands, bicycle parking,
   EV chargers (EVCBatch), bus stops/services/arrivals, train status,
   crowding, and crowd forecasts.
-- **OneMap**: address search, authentication, and night map tiles. Every map
-  opens at zoom 13. Marker layers stay off until a page toggle is selected.
+- **OneMap**: address search, authentication, and night map tiles. Starting
+  zoom and enabled layers vary by page.
 
-Provider payloads are converted to stable frontend view models in
-`backend/presenters.py`; React does not depend on provider-specific field names.
+Provider payloads are converted to stable frontend view models; React does not
+depend on provider-specific field names.
 
 ## Cache behavior
 
@@ -276,29 +299,24 @@ BACKEND_LTA_API_KEY=your_lta_api_key_here
 BACKEND_ONEMAP_EMAIL=your_onemap_email_here
 BACKEND_ONEMAP_EMAIL_PASSWORD=your_onemap_password_here
 # Alternatively: BACKEND_ONEMAP_API_KEY=your_onemap_token_here
-BACKEND_REDIS_URL=redis://localhost:6379/0
-BACKEND_REDIS_REQUIRED=false
-BACKEND_ASSISTANT_ENABLED=false
-BACKEND_ASSISTANT_WORKFLOW=dashboard
-BACKEND_LLM_BASE_URL=
-BACKEND_LLM_API_KEY=
-BACKEND_LLM_MODEL=gpt-4o-mini
-BACKEND_ASSISTANT_MAX_TOOL_CALLS=3
-BACKEND_ASSISTANT_RATE_LIMIT_PER_MINUTE=20
-BACKEND_ASSISTANT_MAX_HISTORY_TURNS=4
 ```
 
 | Variable | Where to get it | Used for |
 | --- | --- | --- |
 | `BACKEND_DATA_GOV_API_KEY` | [Request a key](https://guide.data.gov.sg/developer-guide/api-overview/how-to-request-an-api-key) | Weather, environment, taxis, cameras, and datasets |
 | `BACKEND_ONEMAP_EMAIL` / `BACKEND_ONEMAP_EMAIL_PASSWORD` | [OneMap register](https://www.onemap.gov.sg/apidocs/register) | Address search |
-| `BACKEND_ONEMAP_API_KEY` | OneMap | Optional pre-issued token instead of email/password |
+| `BACKEND_ONEMAP_API_KEY` | [OneMap authentication](https://www.onemap.gov.sg/apidocs/authentication) | Optional pre-issued token instead of email/password |
 | `BACKEND_LTA_API_KEY` | [DataMall request form](https://datamall.lta.gov.sg/content/datamall/en/request-for-api.html) | Road, bus, and rail feeds |
 | `BACKEND_REDIS_URL` | Local or managed Redis | Shared expiring query cache |
-| `BACKEND_ASSISTANT_*` | Local configuration | Reserved assistant settings for future implementation |
-| `BACKEND_LLM_*` | Your OpenAI-compatible provider | Reserved model settings for future implementation |
 
-See [Configuration](#configuration) for every runtime setting and for the
+Compose passes OneMap credentials to the API container at runtime; they are
+not Docker build arguments. A non-empty `BACKEND_ONEMAP_API_KEY` takes
+precedence over email/password, so clear it if you want the backend to obtain
+tokens with your OneMap account. After changing `.env`, recreate the API
+container with `docker compose up -d api`. Without OneMap credentials, address
+search returns `503`; public map tiles do not require these credentials.
+
+See [Configuration](#configuration) for runtime settings and for the
 provider URLs in `backend/conf/config.yaml`.
 
 ### Programming language and frameworks
@@ -310,13 +328,18 @@ provider URLs in `backend/conf/config.yaml`.
 
 ### Steps to start locally
 
-Clone the repository, create the environment file, and start the complete
-Docker Compose stack:
+Clone the repository and create the environment file:
 
 ```bash
 git clone https://github.com/qzq92/Land-Transport-Weather-Dashboard.git
 cd Land-Transport-Weather-Dashboard
-copy .env.example .env
+cp .env.example .env
+```
+
+In PowerShell, use `Copy-Item .env.example .env` for the last step. Add your
+provider credentials to `.env`, then start the stack:
+
+```bash
 docker compose up --build
 ```
 
@@ -325,11 +348,16 @@ data in the named `redis-data` volume and waits for API/Redis health checks.
 FastAPI port 8000 is internal to the Compose network; use
 `http://localhost:8080/api/v1/docs` for API documentation.
 
-For native development:
+For native development, start FastAPI from the repository root:
 
 ```bash
 uv sync --all-groups
 uv run uvicorn backend.main:app --reload --port 8000
+```
+
+In a second terminal at the repository root, start the frontend:
+
+```bash
 cd frontend
 npm ci
 npm run dev
@@ -339,10 +367,9 @@ The Vite server runs at `http://localhost:5173` and proxies API requests to
 FastAPI. Start a local Redis instance or set `BACKEND_REDIS_URL`; the API can
 degrade to uncached provider reads when Redis is optional.
 
-`uv.lock` and `frontend/package-lock.json` are committed intentionally.
-Containers isolate the runtime but do not pin transitive dependency versions;
-the API image installs with `uv sync --frozen --no-dev`, and the web image
-uses `npm ci`.
+`uv.lock` and `frontend/package-lock.json` record resolved dependencies.
+The API image installs from the frozen uv lockfile, and the web image uses
+`npm ci` with the npm lockfile.
 
 `compose.yaml` is the standard Docker Compose entry point. It builds and
 networks the web and API images, starts Redis, applies health checks, and
@@ -373,7 +400,7 @@ injects them into the API container. Static provider URLs live in
 `backend/conf/config.yaml` and are loaded with `yaml.safe_load`. Credentials
 are never written into that file.
 
-### Runtime settings
+The defaults below describe the Compose setup and `.env.example` unless noted.
 
 | Parameter | Default | Purpose |
 | --- | --- | --- |
@@ -393,20 +420,18 @@ are never written into that file.
 | `BACKEND_CACHE_TTL_JITTER_RATIO` | `0.1` | Random spread applied to fresh TTLs so keys do not expire together |
 | `BACKEND_CACHE_LOCK_SECONDS` | `15` | How long one worker may hold the refresh lock |
 | `BACKEND_CACHE_LOCK_WAIT_SECONDS` | `1` | How long other workers wait for that refresh before using a stale copy |
-| `BACKEND_DATA_GOV_API_KEY` | empty | Data.gov.sg credential. Required for weather, environment, taxi, camera, and dataset feeds |
+| `BACKEND_DATA_GOV_API_KEY` | empty | Sent to Data.gov.sg feeds when configured |
 | `BACKEND_LTA_API_KEY` | empty | LTA DataMall credential. Required for road, bus, and rail feeds |
 | `BACKEND_ONEMAP_EMAIL` | empty | OneMap account email used to obtain a search token |
 | `BACKEND_ONEMAP_EMAIL_PASSWORD` | empty | OneMap account password used with the email above |
 | `BACKEND_ONEMAP_API_KEY` | empty | Pre-issued OneMap token. Used instead of email and password when set |
 | `VITE_API_BASE_URL` | empty | Optional absolute API origin for the frontend. Leave empty so the browser calls same-origin `/api` |
-| `BACKEND_ASSISTANT_ENABLED` | `false` | Reserved switch for a future assistant. The chat endpoint stays a placeholder |
-| `BACKEND_ASSISTANT_WORKFLOW` | `dashboard` | Reserved workflow name |
-| `BACKEND_LLM_BASE_URL` | empty | Reserved OpenAI-compatible base URL |
-| `BACKEND_LLM_API_KEY` | empty | Reserved model credential. Not read by the current placeholder |
-| `BACKEND_LLM_MODEL` | `gpt-6-luna` | Reserved model id when unset. `.env.example` sets `gpt-4o-mini` |
-| `BACKEND_MAX_TOOL_CALLS` | `3` | Reserved cap on tool calls per turn |
-| `BACKEND_RATE_LIMIT_PER_MINUTE` | `20` | Reserved per-client chat limit |
-| `BACKEND_MAX_HISTORY_TURNS` | `4` | Reserved number of prior turns kept in a chat |
+
+### Display settings
+
+Bus operator codes, badge colours, and display names are defined in
+[`frontend/src/config/busOperators.ts`](frontend/src/config/busOperators.ts).
+These settings do not affect the load colours used for arrival times.
 
 ### Provider URLs
 
@@ -495,12 +520,12 @@ repository CodeQL feature set is enabled for your org.
 - Live bus arrivals require a bus stop code. The service box looks up the
   route, and the filter on the arrival board only narrows services already
   calling at that stop.
-- Healthcare wait times are scraped from official hospital pages on the
-  server, cached for 30 minutes, and marked with source links. The Updated
-  field is the date and time after "Last updated at" on each source page,
-  without surrounding copy. Hospital coverage and fields vary by page;
+- Healthcare wait times are read from official hospital pages on the server
+  and cached for 30 minutes. Hospital coverage and fields vary by page;
   estimates are informational and should not be used to delay emergency
   care.
+- The dataset workspace does not yet query the Data.gov.sg catalog or render
+  charts from selected datasets.
 - Some LTA traffic-camera images may be unavailable as feeds are retired.
   Unmapped camera IDs fall back to the provider ID when
   `data/lta_camera_id_mapping.csv` has no name.
@@ -515,8 +540,18 @@ repository CodeQL feature set is enabled for your org.
 
 ## Deployment
 
-Container deployment, health checks, Redis persistence, and rollback guidance
-are in [DEPLOYMENT.md](DEPLOYMENT.md).
+With provider credentials configured in `.env`, build and start the stack in
+the background:
+
+```bash
+docker compose up --build -d
+docker compose ps
+```
+
+Verify Nginx at `/healthz` and API readiness at `/api/v1/health/ready` on
+the configured `WEB_PORT`. Redis keeps its cache in the named `redis-data`
+volume across normal container rebuilds and restarts. See [DEPLOYMENT.md](DEPLOYMENT.md)
+for operational details and rollback guidance.
 
 ## Acknowledgement
 
