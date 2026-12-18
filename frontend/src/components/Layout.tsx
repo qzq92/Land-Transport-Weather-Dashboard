@@ -36,8 +36,8 @@ export function Layout() {
         <NavLink className="brand" to="/" aria-label="Dashboard home">
           <span className="brand-mark" aria-hidden="true">SG</span>
           <span>
-            <strong>Land Transport, Weather and Healthcare Dashboard</strong>
-            <small>Singapore near real-time public services</small>
+            <strong>Singapore Smart City Dashboard</strong>
+            <small>Live transport, weather, health and city services</small>
           </span>
         </NavLink>
         <div className="topbar-status-group">

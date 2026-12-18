@@ -1,6 +1,6 @@
-# Land Transport, Weather and Healthcare Dashboard
+# Singapore Smart City Dashboard
 
-A React and FastAPI application for Singapore that presents near real-time weather, health, and land-transport data on interactive maps. Redis shares queried results across API workers so browser refreshes do not multiply requests to Data.gov.sg, LTA DataMall, or OneMap.
+A React and FastAPI application for Singapore that presents near real-time transport, weather, health, and city-service data on interactive maps. Redis shares queried results across API workers so browser refreshes do not multiply requests to Data.gov.sg, LTA DataMall, or OneMap.
 
 ## Table of contents
 
