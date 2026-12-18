@@ -5,9 +5,11 @@ import { getBusOperatorConfig } from "../config/busOperators";
 export function BusServiceNumber({
   operator,
   serviceNo,
+  arrow = false,
 }: {
   operator?: string;
   serviceNo: string;
+  arrow?: boolean;
 }) {
   const config = getBusOperatorConfig(operator);
   const style = {
@@ -17,7 +19,7 @@ export function BusServiceNumber({
 
   return (
     <strong
-      className="bus-service-number"
+      className={`bus-service-number${arrow ? " is-arrow" : ""}`}
       data-operator={config.code}
       style={style}
       title={`Operated by ${config.name}`}

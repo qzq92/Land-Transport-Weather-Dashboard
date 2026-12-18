@@ -1,8 +1,7 @@
 import { type FormEvent, useState } from "react";
 import { useNearby, usePlaceSearch } from "../api/queries";
 import type { NearbyPlace } from "../api/schema";
-import { BusArrivalChip } from "../components/BusArrivalIndicators";
-import { BusServiceNumber } from "../components/BusServiceNumber";
+import { NearbyBusStopSummary } from "../components/NearbyBusStopSummary";
 import { MapView } from "../components/MapView";
 import { EmptyState, QueryState } from "../components/QueryState";
 
@@ -18,19 +17,13 @@ const FACILITY_TABS = [
         id: "bus-stops",
         show: "Show Bus Stops",
         hide: "Hide Bus Stops",
-        list: "Nearby bus stops (Top 5)",
+        list: "Nearby bus stops",
       },
       {
         id: "taxi-stands",
         show: "Show Taxi Stands",
         hide: "Hide Taxi Stands",
         list: "Nearby taxi stands (Top 5)",
-      },
-      {
-        id: "mrt-stations",
-        show: "Show MRT/LRT",
-        hide: "Hide MRT/LRT",
-        list: "Nearby MRT and LRT (Top 5)",
       },
     ],
   },
@@ -103,13 +96,17 @@ function formatDistance(distanceM: number): string {
     : `${(distanceM / 1000).toFixed(1)} km`;
 }
 
-/** Returns the five nearest places for one facility category. */
-function closestPlaces(places: NearbyPlace[], category: string): NearbyPlace[] {
-  return places
+/** Returns the nearest places for one category, optionally applying a limit. */
+function closestPlaces(
+  places: NearbyPlace[],
+  category: string,
+  limit?: number,
+): NearbyPlace[] {
+  const matches = places
     .filter((place) => place.category === category)
     .slice()
-    .sort((left, right) => left.distance_m - right.distance_m)
-    .slice(0, 5);
+    .sort((left, right) => left.distance_m - right.distance_m);
+  return limit === undefined ? matches : matches.slice(0, limit);
 }
 
 /** Map and sidebar for nearby LTA facilities, amenities, and bus arrivals. */
@@ -211,17 +208,19 @@ export default function NearbyPage() {
             minLength={3}
           />
         </label>
-        <button type="submit" disabled={draft.trim().length < 3}>
-          Search
-        </button>
+        <div className="nearby-search-actions">
+          <button type="submit" disabled={draft.trim().length < 3}>
+            Search
+          </button>
+          <button
+            type="button"
+            className="button-secondary"
+            onClick={useDeviceLocation}
+          >
+            Use my location
+          </button>
+        </div>
       </form>
-      <button
-        type="button"
-        className="button-secondary"
-        onClick={useDeviceLocation}
-      >
-        Use my location
-      </button>
       {selectedLabel && (
         <p className="nearby-selected-place">{selectedLabel}</p>
       )}
@@ -300,6 +299,14 @@ export default function NearbyPage() {
                     onClick={() => toggleLayer(layer.id)}
                     type="button"
                   >
+                    {isActive && (
+                      <span
+                        aria-hidden="true"
+                        className="nearby-layer-toggle-check"
+                      >
+                        ✓
+                      </span>
+                    )}
                     {isActive ? layer.hide : layer.show}
                   </button>
                 );
@@ -307,7 +314,11 @@ export default function NearbyPage() {
             </div>
             <div className="nearby-facility-groups">
               {selectedTab.layers.map((layer) => {
-                const items = closestPlaces(places, layer.id);
+                const items = closestPlaces(
+                  places,
+                  layer.id,
+                  layer.id === "bus-stops" ? undefined : 5,
+                );
                 return (
                   <section key={layer.id}>
                     <h2>{layer.list}</h2>
@@ -316,43 +327,16 @@ export default function NearbyPage() {
                       <ul className="place-list">
                         {items.map((place) => (
                           <li key={place.id}>
-                            <strong>{place.name}</strong>
-                            <b>{formatDistance(place.distance_m)}</b>
-                            {place.category === "bus-stops" && (
-                              <div className="nearby-bus-services">
-                                <small>
-                                  Bus stop {place.detail ?? place.id}
-                                </small>
-                                {place.arrivals?.length ? (
-                                  <ul aria-label={`Bus services at ${place.name}`}>
-                                    {place.arrivals.map((arrival) => (
-                                      <li key={arrival.service_no}>
-                                        <span className="nearby-bus-service-heading">
-                                          <span>
-                                            <BusServiceNumber
-                                              operator={arrival.operator}
-                                              serviceNo={arrival.service_no}
-                                            />
-                                            {arrival.destination
-                                              ? ` · Towards ${arrival.destination}`
-                                              : ""}
-                                          </span>
-                                        </span>
-                                        <span className="nearby-bus-estimates">
-                                          {arrival.visits.map((visit, index) => (
-                                            <BusArrivalChip
-                                              key={index}
-                                              visit={visit}
-                                            />
-                                          ))}
-                                        </span>
-                                      </li>
-                                    ))}
-                                  </ul>
-                                ) : (
-                                  <small>No live services reported</small>
-                                )}
-                              </div>
+                            {place.category === "bus-stops" ? (
+                              <NearbyBusStopSummary
+                                place={place}
+                                distanceLabel={formatDistance(place.distance_m)}
+                              />
+                            ) : (
+                              <>
+                                <strong>{place.name}</strong>
+                                <b>{formatDistance(place.distance_m)}</b>
+                              </>
                             )}
                           </li>
                         ))}
@@ -378,16 +362,29 @@ export default function NearbyPage() {
           height={650}
           zoom={selectedLabel ? 16 : 13}
           ariaLabel="Nearby facilities map"
+          renderPopup={(point) => {
+            if (point.category !== "bus-stops") return undefined;
+            const busStop = activePlaces.find(
+              (place) => place.id === point.id && place.category === "bus-stops",
+            );
+            if (!busStop) return undefined;
+            return (
+              <NearbyBusStopSummary
+                place={busStop}
+                distanceLabel={formatDistance(busStop.distance_m)}
+                variant="popup"
+              />
+            );
+          }}
         />
         {selectedLabel
           && !nearby.isPending
           && !nearby.isFetching
           && !nearby.error
+          && activeTabLayers.length > 0
           && activePlaces.length === 0 && (
             <p className="nearby-map-note" role="status">
-              {activeTabLayers.length
-                ? "No mapped facilities found within 2 km for the enabled layers."
-                : "Enable a facility type to show its locations on the map."}
+              No mapped facilities found within 2 km for the enabled layers.
             </p>
           )}
         {selectedLabel && activeTabLayers.length > 0 && (

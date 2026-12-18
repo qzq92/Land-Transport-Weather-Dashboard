@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import {
   CircleMarker,
   ImageOverlay,
@@ -33,8 +34,13 @@ export interface MapPolygon {
   polygons: [number, number][][];
 }
 
+/** A route-stop marker with its per-direction sequence number. */
+export interface NumberedMapPoint extends GeoPoint {
+  markerLabel: string;
+}
+
 interface MapViewProps {
-  points: (GeoPoint | BusLocationMapPoint)[];
+  points: (GeoPoint | BusLocationMapPoint | NumberedMapPoint)[];
   paths?: MapPath[];
   polygons?: MapPolygon[];
   maxBounds?: LatLngBoundsExpression;
@@ -48,6 +54,7 @@ interface MapViewProps {
   height?: number;
   ariaLabel?: string;
   onSelect?: (point: GeoPoint) => void;
+  renderPopup?: (point: GeoPoint) => ReactNode | undefined;
   onViewportChange?: (centre: [number, number], zoom: number) => void;
   permanentLabelCategories?: string[];
 }
@@ -217,6 +224,7 @@ export function MapView({
   height = 440,
   ariaLabel = "Interactive Singapore map",
   onSelect,
+  renderPopup,
   onViewportChange,
   permanentLabelCategories,
 }: MapViewProps) {
@@ -287,6 +295,7 @@ export function MapView({
           )),
         )}
         {validPoints.map((point) => {
+          const popupContent = renderPopup?.(point);
           if (isBusLocationPoint(point)) {
             const operator = getBusOperatorConfig(point.operator);
             return (
@@ -302,10 +311,14 @@ export function MapView({
                 }
               >
                 <Popup>
-                  <strong>{point.name}</strong>
-                  {point.value !== undefined && <p>{point.value}</p>}
-                  {point.detail && <p>{point.detail}</p>}
-                  <p>{operator.name}</p>
+                  {popupContent ?? (
+                    <>
+                      <strong>{point.name}</strong>
+                      {point.value !== undefined && <p>{point.value}</p>}
+                      {point.detail && <p>{point.detail}</p>}
+                      <p>{operator.name}</p>
+                    </>
+                  )}
                 </Popup>
               </Marker>
             );
@@ -329,14 +342,19 @@ export function MapView({
             >
               {permanentLabelCategories?.includes(point.category ?? "") ? (
                 <Tooltip direction="top" offset={[0, -8]} permanent>
-                  <strong>{point.name}</strong>
-                  {point.value !== undefined && `: ${point.value}`}
+                  <strong>
+                    {"markerLabel" in point ? point.markerLabel : point.name}
+                  </strong>
                 </Tooltip>
               ) : null}
               <Popup>
-                <strong>{point.name}</strong>
-                {point.value !== undefined && <p>{point.value}</p>}
-                {point.detail && <p>{point.detail}</p>}
+                {popupContent ?? (
+                  <>
+                    <strong>{point.name}</strong>
+                    {point.value !== undefined && <p>{point.value}</p>}
+                    {point.detail && <p>{point.detail}</p>}
+                  </>
+                )}
               </Popup>
             </CircleMarker>
           );

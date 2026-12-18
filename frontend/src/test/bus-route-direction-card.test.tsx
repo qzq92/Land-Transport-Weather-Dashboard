@@ -24,6 +24,12 @@ const directions: BusRouteDirection[] = [
           type: "DD",
         },
       },
+      {
+        code: "64010",
+        name: "Opp Sengkang CC",
+        sequence: 2,
+        next_arrival_minutes: 5,
+      },
     ],
   },
   {
@@ -64,6 +70,15 @@ describe("bus route direction cards", () => {
 
     const cards = screen.getAllByRole("article");
     expect(cards).toHaveLength(2);
+    const directionOneStops = cards[0].querySelectorAll(".bus-route-stop-number");
+    expect(directionOneStops).toHaveLength(2);
+    expect(directionOneStops[0]).toHaveTextContent("1");
+    expect(directionOneStops[1]).toHaveTextContent("2");
+    expect(directionOneStops[0]).toHaveClass("is-direction-1");
+    const directionTwoStops = cards[1].querySelectorAll(".bus-route-stop-number");
+    expect(directionTwoStops).toHaveLength(1);
+    expect(directionTwoStops[0]).toHaveTextContent("1");
+    expect(directionTwoStops[0]).toHaveClass("is-direction-2");
     expect(
       within(cards[0]).getByRole("heading", {
         name: "Service 159 · Direction 1",

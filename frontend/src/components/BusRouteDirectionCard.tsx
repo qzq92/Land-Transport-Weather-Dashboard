@@ -56,9 +56,14 @@ export function BusRouteDirectionCard({
             </tr>
           </thead>
           <tbody>
-            {direction.stops.map((stop) => (
+            {direction.stops.map((stop, index) => (
               <tr key={`${direction.direction}-${stop.sequence}-${stop.code}`}>
                 <th scope="row">
+                  <span
+                    className={`bus-route-stop-number is-direction-${direction.direction}`}
+                  >
+                    {index + 1}
+                  </span>
                   {stop.name} ({stop.code})
                 </th>
                 <td>

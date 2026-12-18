@@ -5,9 +5,10 @@ import {
   BusArrivalChip,
   WheelchairIcon,
 } from "../components/BusArrivalIndicators";
+import { BusArrivalQueue } from "../components/BusArrivalQueue";
 import { BusRouteDirectionCard } from "../components/BusRouteDirectionCard";
 import { BusServiceNumber } from "../components/BusServiceNumber";
-import { MapView } from "../components/MapView";
+import { MapView, type NumberedMapPoint } from "../components/MapView";
 import { EmptyState, QueryState } from "../components/QueryState";
 import { TransitSubnav } from "../components/TransitSubnav";
 import { formatBusArrival } from "../utils/busArrival";
@@ -93,19 +94,20 @@ export default function BusesPage() {
     [locationsQuery.data?.data.stops],
   );
 
-  const routePoints = useMemo<GeoPoint[]>(() => {
+  const routePoints = useMemo<NumberedMapPoint[]>(() => {
     return (route?.directions ?? []).flatMap((direction) =>
-      direction.stops.flatMap((stop) =>
+      direction.stops.flatMap((stop, index) =>
         stop.latitude != null && stop.longitude != null
           ? [
               {
                 id: `route-${direction.direction}-${stop.code}`,
                 name: stop.name,
+                markerLabel: String(index + 1),
                 latitude: stop.latitude,
                 longitude: stop.longitude,
                 category: routePointCategory(direction.direction),
-                value: `${stop.code} · ${formatBusArrival(stop.next_arrival_minutes)}`,
-                detail: stop.code,
+                value: formatBusArrival(stop.next_arrival_minutes),
+                detail: `Bus stop ${stop.code}`,
               },
             ]
           : [],
@@ -356,34 +358,37 @@ export default function BusesPage() {
                       <span>{updatedLabel(arrivalsQuery.data?.meta?.fetched_at)}</span>
                     </header>
                     {displayedArrivals.length ? (
-                      <div className="bus-arrival-list">
-                        {displayedArrivals.map((arrival) => (
-                          <article
-                            className="bus-arrival-row"
-                            key={arrival.service_no}
-                          >
-                            <BusServiceNumber
-                              operator={arrival.operator}
-                              serviceNo={arrival.service_no}
-                            />
-                            <div>
-                              <p>
-                                {arrival.destination
-                                  ? `Towards ${arrival.destination}`
-                                  : "Next buses"}
-                              </p>
-                            </div>
-                            <div className="bus-time-chips">
-                              {arrival.visits.map((visit, index) => (
-                                <BusArrivalChip
-                                  key={`${arrival.service_no}-${index}`}
-                                  visit={visit}
-                                />
-                              ))}
-                            </div>
-                          </article>
-                        ))}
-                      </div>
+                      <>
+                        <BusArrivalQueue arrivals={displayedArrivals} />
+                        <div className="bus-arrival-list">
+                          {displayedArrivals.map((arrival) => (
+                            <article
+                              className="bus-arrival-row"
+                              key={arrival.service_no}
+                            >
+                              <BusServiceNumber
+                                operator={arrival.operator}
+                                serviceNo={arrival.service_no}
+                              />
+                              <div>
+                                <p>
+                                  {arrival.destination
+                                    ? `Towards ${arrival.destination}`
+                                    : "Next buses"}
+                                </p>
+                              </div>
+                              <div className="bus-time-chips">
+                                {arrival.visits.map((visit, index) => (
+                                  <BusArrivalChip
+                                    key={`${arrival.service_no}-${index}`}
+                                    visit={visit}
+                                  />
+                                ))}
+                              </div>
+                            </article>
+                          ))}
+                        </div>
+                      </>
                     ) : (
                       <EmptyState>No matching arrivals were reported.</EmptyState>
                     )}
@@ -445,6 +450,11 @@ export default function BusesPage() {
             height={720}
             ariaLabel="Bus arrivals map"
             onSelect={selectStop}
+            permanentLabelCategories={[
+              "bus-route-direction-1",
+              "bus-route-direction-2",
+              "bus-route-stops",
+            ]}
           />
         </section>
       </div>

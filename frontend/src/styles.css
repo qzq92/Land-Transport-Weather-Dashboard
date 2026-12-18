@@ -2092,8 +2092,16 @@ input::placeholder {
   font-size: 0.68rem;
 }
 
-.nearby-controls .search-form button,
-.nearby-controls > .button-secondary {
+.nearby-search-actions {
+  display: flex;
+  width: 100%;
+  flex-wrap: nowrap;
+  gap: 0.4rem;
+}
+
+.nearby-search-actions > button {
+  flex: 1 1 0;
+  min-width: 0;
   min-height: 30px;
   padding: 0.3rem 0.5rem;
   font-size: 0.7rem;
@@ -2185,6 +2193,20 @@ input::placeholder {
   border-color: var(--layer, #ff6b6b);
   color: #fff;
   background: color-mix(in srgb, var(--layer, #ff6b6b) 24%, #182633);
+  box-shadow: inset 0 0 0 1px var(--layer, #ff6b6b);
+  font-weight: 700;
+}
+
+.nearby-layer-toggle-check {
+  display: inline-grid;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.2rem;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.55rem;
+  line-height: 1;
 }
 
 .nearby-facility-groups {
@@ -2222,21 +2244,94 @@ input::placeholder {
   line-height: 1.3;
 }
 
-.nearby-bus-service-heading,
-.nearby-bus-estimates {
+.nearby-bus-stop-summary {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 0.25rem;
+}
+
+.nearby-bus-stop-summary.is-list {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  overflow-x: auto;
+  padding-bottom: 0.15rem;
+  white-space: nowrap;
+}
+
+.nearby-bus-stop-summary.is-list > strong,
+.nearby-bus-stop-summary.is-list > small,
+.nearby-bus-stop-summary.is-list .nearby-bus-stop-location,
+.nearby-bus-stop-summary.is-list .nearby-bus-stop-services {
+  flex: 0 0 auto;
+}
+
+.nearby-bus-stop-summary > strong {
+  color: var(--text);
+  font-size: 0.7rem;
+  line-height: 1.3;
+}
+
+.nearby-bus-stop-location,
+.nearby-bus-stop-services {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.2rem;
+  gap: 0.25rem 0.4rem;
 }
 
-.nearby-bus-service-heading {
-  justify-content: space-between;
+.nearby-bus-stop-summary.is-list .nearby-bus-stop-location,
+.nearby-bus-stop-summary.is-list .nearby-bus-stop-services {
+  flex-wrap: nowrap;
 }
 
-.nearby-bus-estimates > span {
+.nearby-bus-stop-location {
+  color: var(--muted);
+  font-size: 0.65rem;
+  line-height: 1.3;
+}
+
+.nearby-bus-stop-services {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nearby-bus-stop-services .bus-service-number {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 1.8rem;
+  border-radius: 4px;
+  padding: 0.08rem 0.25rem;
+  color: var(--bus-operator-text, #fff);
+  background: var(--bus-operator-color, #4169e1);
+  font-size: 0.68rem;
+}
+
+.nearby-bus-stop-summary > small {
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.nearby-bus-stop-summary.is-popup {
+  min-width: 13rem;
+  color: #1e293b;
+}
+
+.nearby-bus-stop-summary.is-popup > strong {
+  color: #1e293b;
+}
+
+.nearby-bus-stop-summary.is-popup .nearby-bus-stop-location,
+.nearby-bus-stop-summary.is-popup > small {
+  color: #475569;
+}
+
+.nearby-bus-stop-summary.is-popup .nearby-bus-stop-services {
+  max-height: 10rem;
+  overflow-y: auto;
 }
 
 .nearby-map-legend {
@@ -2517,6 +2612,66 @@ footer {
   white-space: nowrap;
 }
 
+.bus-arrival-queue-section {
+  margin-bottom: 0.75rem;
+}
+
+.bus-arrival-queue-section h3 {
+  margin: 0 0 0.4rem;
+  color: #9fb0c0;
+  font-size: 0.7rem;
+  letter-spacing: 0.04rem;
+  text-transform: uppercase;
+}
+
+.bus-arrival-queue {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  margin: 0;
+  padding: 0 0 0.35rem;
+  list-style: none;
+}
+
+.bus-arrival-queue > li {
+  flex: 0 0 auto;
+}
+
+.bus-arrival-queue-entry {
+  display: flex;
+  min-width: 4.8rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.bus-arrival-queue .bus-service-number.is-arrow {
+  display: inline-flex;
+  min-width: 4.8rem;
+  min-height: 2.35rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 1rem 0.35rem 0.6rem;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 0.65rem) 0,
+    100% 50%,
+    calc(100% - 0.65rem) 100%,
+    0 100%
+  );
+  color: var(--bus-operator-text, #fff);
+  background: var(--bus-operator-color, #4169e1);
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.bus-arrival-queue-entry > span {
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .bus-arrival-list {
   display: flex;
   flex-direction: column;
@@ -2550,17 +2705,6 @@ footer {
   text-align: center;
 }
 
-.nearby-bus-service-heading .bus-service-number {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.8rem;
-  border-radius: 4px;
-  padding: 0.08rem 0.25rem;
-  color: var(--bus-operator-text, #fff);
-  background: var(--bus-operator-color, #4169e1);
-}
-
 .bus-arrival-row > div:nth-child(2) {
   min-width: 0;
   flex: 1;
@@ -2568,12 +2712,31 @@ footer {
 
 .bus-arrival-row p {
   margin: 0;
-  overflow: hidden;
   color: #fff;
   font-size: 0.82rem;
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+
+.bus-route-stop-number {
+  display: inline-grid;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin-right: 0.35rem;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: #c69cff;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.bus-route-stop-number.is-direction-1 {
+  background: #ff6b6b;
+}
+
+.bus-route-stop-number.is-direction-2 {
+  background: #ff9f43;
 }
 
 .wheelchair-arrival-icon {
@@ -2645,10 +2808,6 @@ footer {
 
 .bus-type-icon .bus-type-window {
   fill: rgb(255 255 255 / 72%);
-}
-
-.nearby-bus-estimates .bus-type-icon {
-  margin-left: 0.15rem;
 }
 
 .bus-route-card {

@@ -21,6 +21,22 @@ vi.mock("../api/queries", () => ({
                 longitude: 103.84,
               },
               {
+                id: "carpark-1",
+                name: "Bishan Community Centre Carpark",
+                category: "carparks",
+                distance_m: 280,
+                latitude: 1.351,
+                longitude: 103.851,
+              },
+              {
+                id: "bicycle-parking-1",
+                name: "Bishan MRT Bicycle Parking",
+                category: "bicycle-parking",
+                distance_m: 310,
+                latitude: 1.352,
+                longitude: 103.852,
+              },
+              {
                 id: "bus-stop-12345",
                 name: "Bishan Interchange",
                 category: "bus-stops",
@@ -28,6 +44,7 @@ vi.mock("../api/queries", () => ({
                 distance_m: 420,
                 latitude: 1.35,
                 longitude: 103.85,
+                address: "Bishan Interchange",
                 arrivals: [
                   {
                     service_no: "52",
@@ -50,6 +67,20 @@ vi.mock("../api/queries", () => ({
                   },
                 ],
               },
+              ...Array.from({ length: 5 }, (_, index) => {
+                const code = String(12346 + index);
+                return {
+                  id: `bus-stop-${code}`,
+                  name: `Bishan Bus Stop ${code}`,
+                  category: "bus-stops",
+                  detail: code,
+                  distance_m: 500 + index * 50,
+                  latitude: 1.35,
+                  longitude: 103.85,
+                  address: "Bishan Street 12",
+                  arrivals: [],
+                };
+              }),
             ],
           },
         }
@@ -104,7 +135,13 @@ describe("nearby facilities search", () => {
     expect(
       screen.getByPlaceholderText("Postal code or address"),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Search" })).toBeDisabled();
+    const searchButton = screen.getByRole("button", { name: "Search" });
+    const locationButton = screen.getByRole("button", {
+      name: "Use my location",
+    });
+    expect(searchButton).toBeDisabled();
+    expect(searchButton.parentElement).toHaveClass("nearby-search-actions");
+    expect(locationButton.parentElement).toBe(searchButton.parentElement);
     expect(screen.getByTestId("nearby-map")).toHaveAttribute(
       "data-centre",
       "1.3521,103.8198",
@@ -144,11 +181,14 @@ describe("nearby facilities search", () => {
       "search",
     );
     expect(
-      screen.getByText("Enable a facility type to show its locations on the map."),
-    ).toBeInTheDocument();
+      screen.queryByText("Enable a facility type to show its locations on the map."),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Show Parks@SG" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Getting around" }));
+    expect(
+      screen.queryByRole("button", { name: "Show MRT/LRT" }),
+    ).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Show Bus Stops" }));
     const legend = screen.getByRole("list", { name: "Map legend" });
     expect(legend).toHaveTextContent("Bus Stops");
@@ -158,23 +198,58 @@ describe("nearby facilities search", () => {
       "aria-pressed",
       "true",
     );
-    expect(screen.getByTestId("nearby-map")).toHaveAttribute(
-      "data-point-categories",
-      "search,bus-stops",
-    );
+    const mappedCategories = screen
+      .getByTestId("nearby-map")
+      .getAttribute("data-point-categories");
+    expect(mappedCategories?.split(",").filter((category) => category === "bus-stops"))
+      .toHaveLength(6);
     expect(screen.getByText("Bishan Interchange")).toBeInTheDocument();
-    expect(screen.getByText(/Towards Bedok/)).toBeInTheDocument();
+    expect(screen.getByText("Bus stop 12345")).toBeInTheDocument();
+    expect(screen.getByText("420 m")).toBeInTheDocument();
+    expect(screen.getByText("Bus stop 12350")).toBeInTheDocument();
     expect(
       screen.getByTitle("Operated by SBS Transit").style.getPropertyValue(
         "--bus-operator-color",
       ),
     ).toBe("#781D7E");
-    expect(screen.getByText("4 min").parentElement).toHaveClass("load-seats");
-    expect(screen.getByText("16 min").parentElement).toHaveClass("load-standing");
-    expect(screen.getByRole("img", { name: "Double deck" })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Single deck" })).toBeInTheDocument();
+    expect(screen.queryByText("Towards Bedok")).not.toBeInTheDocument();
+    expect(screen.queryByText("4 min")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Park and charge" }));
+    expect(screen.getByRole("button", { name: "Show Carparks" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
     expect(
-      screen.getAllByRole("img", { name: "Wheelchair accessible" }),
-    ).toHaveLength(1);
+      screen.getByRole("button", { name: "Show Bicycle Parking" }),
+    ).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByTestId("nearby-map")).toHaveAttribute(
+      "data-point-categories",
+      "search",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Show Carparks" }));
+    const activeCarparkToggle = screen.getByRole("button", {
+      name: "Hide Carparks",
+    });
+    expect(activeCarparkToggle).toHaveAttribute("aria-pressed", "true");
+    expect(
+      activeCarparkToggle.querySelector(".nearby-layer-toggle-check")?.textContent,
+    ).toBe("✓");
+    expect(screen.getByTestId("nearby-map")).toHaveAttribute(
+      "data-point-categories",
+      "search,carparks",
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: "Show Bicycle Parking" }),
+    );
+    expect(
+      screen.getByRole("button", { name: "Hide Bicycle Parking" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("nearby-map")).toHaveAttribute(
+      "data-point-categories",
+      "search,carparks,bicycle-parking",
+    );
   });
 });

@@ -50,59 +50,6 @@ function isEnvelope<T>(value: unknown): value is ApiEnvelope<T> {
 }
 
 /**
- * Posts JSON to a versioned API path with timeout and error normalization.
- * @param path - Versioned API path that accepts JSON.
- * @param body - JSON request body.
- * @param options - Optional abort signal and timeout.
- */
-export async function apiPost<T>(
-  path: string,
-  body: unknown,
-  options: RequestOptions = {},
-): Promise<T> {
-  const timeoutController = new AbortController();
-  const timer = window.setTimeout(
-    () => timeoutController.abort(),
-    options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
-  );
-  const abortFromParent = () => timeoutController.abort(options.signal?.reason);
-  if (options.signal?.aborted) abortFromParent();
-  else options.signal?.addEventListener("abort", abortFromParent, { once: true });
-
-  try {
-    const response = await fetch(buildUrl(path as ApiPath, options.params), {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body),
-      signal: timeoutController.signal,
-    });
-    const responseBody: unknown = await response.json().catch(() => undefined);
-    if (!response.ok) {
-      const detail =
-        responseBody &&
-        typeof responseBody === "object" &&
-        "detail" in responseBody
-          ? String(responseBody.detail)
-          : `Request failed with status ${response.status}`;
-      throw new ApiError(detail, response.status, responseBody);
-    }
-    return responseBody as T;
-  } catch (error) {
-    if (error instanceof ApiError) throw error;
-    if (error instanceof DOMException && error.name === "AbortError") {
-      throw new ApiError("The request timed out. Please try again.", 408);
-    }
-    throw new ApiError("Unable to reach the dashboard API.", 0, error);
-  } finally {
-    window.clearTimeout(timer);
-    options.signal?.removeEventListener("abort", abortFromParent);
-  }
-}
-
-/**
  * Fetches one typed API path with timeout and error normalization.
  * @param path - Versioned API path from the frontend schema map.
  * @param options - Optional query params, abort signal, and timeout.
