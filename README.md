@@ -206,6 +206,9 @@ Bus arrival timings for a five-digit stop code, with soonest or service-number
 sorting and a service filter. Service badges use operator colours: purple for
 SBS Transit, red for SMRT, yellow for Go-Ahead, and green for Tower Transit.
 An unrecognised or missing operator uses the default blue badge.
+The arrival queue also presents services left to right from soonest to latest,
+with each operator-coloured service number shown in an arrow and its estimate
+below. Destination text such as “Towards …” wraps to fit the arrival card.
 
 Arrival times use white text and a load colour: green for seats available
 (`SEA`), yellow for standing available (`SDA`), red for limited standing
@@ -215,7 +218,9 @@ reports `WAB`. A missing arrival estimate displays **No Est. Available**.
 
 Service-route search displays one independently scrollable stop table per
 direction, with its operator at the top right and the same arrival chips.
-On desktop, the direction cards share the available height beside the map.
+Stops are numbered 1..N independently in each direction, and the same number
+appears on the corresponding route-stop map marker. On desktop, the direction
+cards share the available height beside the map.
 The map also plots the latest LTA-reported positions for buses in the selected
 stop arrivals or searched service, using a common bus symbol and an
 operator-coloured service-number badge. Searched route stops and bus-marker
@@ -227,15 +232,20 @@ the stop directory.
 
 ### Nearby Facilities (`/nearby`)
 
-![Nearby facilities for a selected address, with bus arrivals and map markers for the active facility toggles](assets/img/nearby_facilities.jpg)
+![Nearby facilities for a selected address, with bus-stop service numbers and map markers for enabled facility layers](assets/img/nearby_facilities.jpg)
 
 Address search and Use my location stay visible. The map pans to a suggested
 address after it is selected. Getting around, Park and charge, and Food &
 Amenities lists, plus map markers, appear only after a postal address or
 location is selected. Bus stops, taxi stands, carparks, bicycle parking, and
-EV chargers come from LTA DataMall. MRT/LRT points come from
-`data/MRTLRTStations.csv`. Nearby bus stops also show every reported bus
-service with its next arrival times and load/accessibility status. Each
+EV chargers come from LTA DataMall. The Getting around tab omits separate
+MRT/LRT station markers because the base map already shows those lines.
+Park and charge layers start off; select carparks or bicycle parking to show
+them on the map. Active toggles show a check indicator and appear in the map
+legend. The map no longer displays a prompt to enable a layer.
+Nearby bus-stop listings show service-number badges only and are not limited
+to five stops. Each stop and its map popup show the stop identifier, name,
+road/location, distance, and service numbers without arrival estimates. Each
 facility type has a show/hide toggle. The map plots returned facilities within
 2 km only for enabled layers in the selected tab, and the legend shows those
 enabled layers. If they have no mapped facilities, the map displays a notice.
@@ -448,8 +458,6 @@ when a provider moves a feed; do not hardcode the URL in a route or client.
 | Key | Purpose |
 | --- | --- |
 | `DATA_GOV_REALTIME_API_BASE` | Data.gov.sg v2 realtime API root, including weather sensor readings |
-| `DATA_GOV_DATASET_API_BASE` | Data.gov.sg dataset API root used by poll-download feeds |
-| `DATA_GOV_V1_API_BASE` | Legacy Data.gov.sg v1 API root |
 | `TAXI_API_URL` | Available-taxi locations |
 | `TRAFFIC_IMAGES_API_URL` | Traffic-camera image metadata |
 | `WEATHER_2H_FORECAST_URL` | Two-hour area weather forecast |
@@ -460,7 +468,6 @@ when a provider moves a feed; do not hardcode the URL in a route or client.
 | `PSI_URL` | Pollutant Standards Index readings |
 | `UV_URL` | Ultraviolet index |
 | `WBGT_URL` | Wet-bulb globe temperature (heat stress) |
-| `LTA_DATAMALL_BASE` | LTA DataMall API root |
 | `TRAFFIC_INCIDENTS_URL` | Road incidents |
 | `FAULTY_TRAFFIC_LIGHTS_URL` | Faulty traffic lights |
 | `VMS_URL` | Variable message signs |
@@ -481,7 +488,6 @@ when a provider moves a feed; do not hardcode the URL in a route or client.
 | `WOODLANDS_EMERGENCY_WAIT_URL` | Woodlands Health emergency-care page |
 | `KTPH_EMERGENCY_WAIT_URL` | Khoo Teck Puat Hospital emergency-queue page |
 | `NUHS_EMERGENCY_WAIT_URL` | NUHS emergency-department wait-time page |
-| `ONEMAP_BASE` | OneMap site origin |
 | `ONEMAP_TOKEN_URL` | OneMap authentication |
 | `ONEMAP_SEARCH_URL` | Address search |
 | `ONEMAP_NEAREST_BUS_STOPS_URL` | Nearest bus stops |
