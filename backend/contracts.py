@@ -16,13 +16,3 @@ class LtaODataPayload(TypedDict, total=False):
 
     value: list[dict[str, Any]]
     ODataCount: int
-
-
-class OneMapSearchPayload(TypedDict, total=False):
-    """Common envelope returned by OneMap search endpoints."""
-
-    results: list[dict[str, Any]]
-    found: int
-
-
-ExternalPayload = DataGovPayload | LtaODataPayload | OneMapSearchPayload
