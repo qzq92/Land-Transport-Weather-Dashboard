@@ -216,7 +216,14 @@ reports `WAB`. A missing arrival estimate displays **No Est. Available**.
 Service-route search displays one independently scrollable stop table per
 direction, with its operator at the top right and the same arrival chips.
 On desktop, the direction cards share the available height beside the map.
-Use **Show All Singapore Bus Stops** above the map to plot the stop directory.
+The map also plots the latest LTA-reported positions for buses in the selected
+stop arrivals or searched service, using a common bus symbol and an
+operator-coloured service-number badge. Searched route stops and bus-marker
+backgrounds use red for direction 1 and orange for direction 2 instead of
+connecting lines. It refreshes every 30 seconds for a stop search and every
+two minutes for a service search. These are reported snapshots, not continuous
+vehicle tracking. Use **Show All Singapore Bus Stops** above the map to plot
+the stop directory.
 
 ### Nearby Facilities (`/nearby`)
 

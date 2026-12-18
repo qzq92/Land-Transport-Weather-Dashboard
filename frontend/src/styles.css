@@ -2667,6 +2667,7 @@ footer {
 }
 
 .bus-route-card-header > div:first-child {
+  flex: 1 1 12rem;
   min-width: 0;
 }
 
@@ -2677,11 +2678,13 @@ footer {
 
 .bus-route-card h2 {
   font-size: 0.9rem;
+  overflow-wrap: anywhere;
 }
 
 .bus-route-card p {
   color: #9fb0c0;
   font-size: 0.75rem;
+  overflow-wrap: anywhere;
 }
 
 .bus-route-operator {
@@ -2754,6 +2757,104 @@ footer {
   margin: 0;
   color: var(--amber);
   font-size: 0.75rem;
+}
+
+.bus-direction-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0 0 0.45rem;
+}
+
+.bus-direction-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.bus-direction-legend-item > span {
+  width: 0.65rem;
+  height: 0.65rem;
+  flex: 0 0 auto;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #c69cff;
+}
+
+.bus-direction-legend-item[data-direction="1"] > span {
+  background: #ff6b6b;
+}
+
+.bus-direction-legend-item[data-direction="2"] > span {
+  background: #ff9f43;
+}
+
+.bus-location-legend {
+  display: flex;
+  align-items: center;
+  margin: 0 0 0.45rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.bus-location-div-icon {
+  border: 0;
+  background: transparent;
+}
+
+.bus-location-marker {
+  box-sizing: border-box;
+  display: flex;
+  width: 68px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 1px solid #fff;
+  border-radius: 999px;
+  padding: 2px;
+  background: #101a2a;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 65%);
+}
+
+.bus-location-marker[data-direction="1"] {
+  background: #ff6b6b;
+}
+
+.bus-location-marker[data-direction="2"] {
+  background: #ff9f43;
+}
+
+.bus-location-marker__vehicle {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  place-items: center;
+  border-radius: 50%;
+  background: #293b53;
+  color: #fff;
+}
+
+.bus-location-marker__vehicle svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+}
+
+.bus-location-marker__service {
+  box-sizing: border-box;
+  max-width: 34px;
+  overflow: hidden;
+  border-radius: 999px;
+  padding: 0.2rem 0.35rem;
+  font-size: 0.65rem;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  text-overflow: ellipsis;
 }
 
 @media (min-width: 1001px) {

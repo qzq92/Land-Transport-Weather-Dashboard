@@ -119,7 +119,8 @@ export function useBuses(stopCode: string) {
     queryKey: ["transit", "buses", stopCode],
     queryFn: ({ signal }) => api.buses({ stop_code: stopCode }, signal),
     enabled: Boolean(stopCode),
-    staleTime: 30_000,
+    staleTime: 15_000,
+    refetchInterval: 30_000,
     retry: 1,
   });
 }
@@ -147,7 +148,8 @@ export function useBusRoute(serviceNo: string) {
     queryKey: ["transit", "bus-route", serviceNo],
     queryFn: ({ signal }) => api.busRoute(serviceNo, signal),
     enabled: Boolean(serviceNo),
-    staleTime: 24 * 60 * 60_000,
+    staleTime: 60_000,
+    refetchInterval: 120_000,
     retry: 1,
   });
 }

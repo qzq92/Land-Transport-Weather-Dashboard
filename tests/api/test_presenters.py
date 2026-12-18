@@ -435,6 +435,8 @@ def test_bus_arrivals_are_grouped_and_load_is_mapped() -> None:
                         "Load": "SEA",
                         "Feature": "WAB",
                         "Type": "DD",
+                        "Latitude": "1.31",
+                        "Longitude": "103.82",
                     },
                     "NextBus2": {},
                     "NextBus3": {
@@ -466,8 +468,32 @@ def test_bus_arrivals_are_grouped_and_load_is_mapped() -> None:
     assert result["arrivals"][0]["visits"][0]["load"] == "seats"
     assert result["arrivals"][0]["visits"][0]["wheelchair"] is True
     assert result["arrivals"][0]["visits"][0]["type"] == "DD"
+    assert result["arrivals"][0]["visits"][0]["latitude"] == 1.31
+    assert result["arrivals"][0]["visits"][0]["longitude"] == 103.82
     assert result["arrivals"][0]["visits"][1]["minutes"] is None
+    assert result["arrivals"][0]["visits"][1]["latitude"] is None
     assert result["arrivals"][0]["visits"][2]["minutes"] is None
+
+
+def test_bus_arrival_view_omits_unavailable_bus_position() -> None:
+    result = buses_view(
+        {
+            "Services": [
+                {
+                    "ServiceNo": "36",
+                    "NextBus": {
+                        "Latitude": "0",
+                        "Longitude": "0",
+                    },
+                }
+            ]
+        },
+        "01012",
+    )
+
+    visit = result["arrivals"][0]["visits"][0]
+    assert visit["latitude"] is None
+    assert visit["longitude"] is None
 
 
 def test_bus_stop_locations_skip_records_without_coordinates() -> None:
@@ -533,6 +559,8 @@ def test_bus_service_view_orders_stops_by_sequence() -> None:
                 "load": "limited",
                 "wheelchair": True,
                 "type": "DD",
+                "latitude": 1.39,
+                "longitude": 103.89,
             },
             "64611": {
                 "minutes": 7,
@@ -540,6 +568,20 @@ def test_bus_service_view_orders_stops_by_sequence() -> None:
                 "wheelchair": False,
                 "type": "SD",
             },
+        },
+        {
+            "64009": [
+                {
+                    "minutes": 0,
+                    "latitude": 1.39,
+                    "longitude": 103.89,
+                },
+                {
+                    "minutes": 4,
+                    "latitude": 1.391,
+                    "longitude": 103.891,
+                },
+            ],
         },
     )
 
@@ -557,7 +599,21 @@ def test_bus_service_view_orders_stops_by_sequence() -> None:
         "load": "limited",
         "wheelchair": True,
         "type": "DD",
+        "latitude": 1.39,
+        "longitude": 103.89,
     }
+    assert direction["stops"][0]["reported_buses"] == [
+        {
+            "minutes": 0,
+            "latitude": 1.39,
+            "longitude": 103.89,
+        },
+        {
+            "minutes": 4,
+            "latitude": 1.391,
+            "longitude": 103.891,
+        },
+    ]
 
 
 def test_camera_view_preserves_provider_camera_ids() -> None:

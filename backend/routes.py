@@ -564,6 +564,7 @@ async def bus_route(
         return_exceptions=True,
     )
     next_arrivals: dict[str, dict[str, Any]] = {}
+    reported_buses: dict[str, list[dict[str, Any]]] = {}
     for code, arrival_result in zip(route_stop_codes, arrival_results, strict=True):
         if isinstance(arrival_result, BaseException):
             continue
@@ -578,6 +579,7 @@ async def bus_route(
         )
         if service_arrival:
             visits = service_arrival["visits"]
+            reported_buses[code] = visits
             if visits:
                 next_arrivals[code] = visits[0]
     return response.model_copy(
@@ -587,6 +589,7 @@ async def bus_route(
                 service_no,
                 stops,
                 next_arrivals,
+                reported_buses,
             )
         }
     )

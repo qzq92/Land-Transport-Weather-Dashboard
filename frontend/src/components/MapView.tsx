@@ -3,6 +3,7 @@ import {
   CircleMarker,
   ImageOverlay,
   MapContainer,
+  Marker,
   Polyline,
   Polygon,
   Popup,
@@ -10,9 +11,12 @@ import {
   Tooltip,
   useMap,
 } from "react-leaflet";
+import { divIcon } from "leaflet";
 import type { LatLngBoundsExpression, LatLngExpression } from "leaflet";
+import { getBusOperatorConfig } from "../config/busOperators";
 import type { GeoPoint } from "../api/schema";
 import { resolveMapCentre, SINGAPORE_MAP_BOUNDS } from "../utils/map";
+import type { BusLocationMapPoint } from "../utils/busLocations";
 
 /** A polyline path rendered on the Leaflet map. */
 export interface MapPath {
@@ -30,7 +34,7 @@ export interface MapPolygon {
 }
 
 interface MapViewProps {
-  points: GeoPoint[];
+  points: (GeoPoint | BusLocationMapPoint)[];
   paths?: MapPath[];
   polygons?: MapPolygon[];
   maxBounds?: LatLngBoundsExpression;
@@ -69,7 +73,9 @@ const categoryColours: Record<string, string> = {
   search: "#f8fafc",
   "bus-stops": "#35c9ff",
   "bus-route-stops": "#c69cff",
-  "bus-arrived": "#3dd68c",
+  "bus-route-direction-1": "#ff6b6b",
+  "bus-route-direction-2": "#ff9f43",
+  "bus-locations": "#ff9f43",
   "taxi-stands": "#ffd166",
   "mrt-stations": "#ff6b6b",
   carparks: "#f5d76e",
@@ -80,6 +86,55 @@ const categoryColours: Record<string, string> = {
   "recycling-bins": "#6cb6ff",
   "hawker-centres": "#d946ef",
 };
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+    return entities[character] ?? character;
+  });
+}
+
+function isBusLocationPoint(
+  point: GeoPoint | BusLocationMapPoint,
+): point is BusLocationMapPoint {
+  return point.category === "bus-locations" && "serviceNo" in point;
+}
+
+function busLocationIcon(point: BusLocationMapPoint) {
+  const operator = getBusOperatorConfig(point.operator);
+  const direction =
+    point.direction === "1" || point.direction === "2"
+      ? point.direction
+      : undefined;
+  return divIcon({
+    className: "bus-location-div-icon",
+    html: `
+      <span
+        class="bus-location-marker"
+        ${direction ? `data-direction="${direction}"` : ""}
+      >
+        <span class="bus-location-marker__vehicle" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path d="M12 2c-4.42 0-8 .5-8 4v10c0 1.1.9 2 2 2v2h2v-2h8v2h2v-2c1.1 0 2-.9 2-2V6c0-3.5-3.58-4-8-4Zm-5.5 14A1.5 1.5 0 1 1 6.5 13a1.5 1.5 0 0 1 0 3Zm11 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3ZM18 11H6V6h12v5Z"/>
+          </svg>
+        </span>
+        <span
+          class="bus-location-marker__service"
+          style="background-color:${operator.brandColor};color:${operator.textColor}"
+        >${escapeHtml(point.serviceNo)}</span>
+      </span>
+    `,
+    iconSize: [68, 34],
+    iconAnchor: [34, 17],
+    popupAnchor: [0, -17],
+  });
+}
 
 /** Normalizes a Leaflet centre to a `[latitude, longitude]` tuple. */
 function latLngTuple(centre: LatLngExpression): [number, number] {
@@ -231,35 +286,61 @@ export function MapView({
             </Polygon>
           )),
         )}
-        {validPoints.map((point) => (
-          <CircleMarker
-            key={point.id}
-            center={[point.latitude, point.longitude]}
-            radius={7}
-            pathOptions={{
-              color: categoryColours[point.category ?? ""] ?? "#35c9ff",
-              fillOpacity: 0.75,
-              weight: 2,
-            }}
-            eventHandlers={
-              onSelect
-                ? { click: () => onSelect(point) }
-                : undefined
-            }
-          >
-            {permanentLabelCategories?.includes(point.category ?? "") ? (
-              <Tooltip direction="top" offset={[0, -8]} permanent>
+        {validPoints.map((point) => {
+          if (isBusLocationPoint(point)) {
+            const operator = getBusOperatorConfig(point.operator);
+            return (
+              <Marker
+                key={point.id}
+                position={[point.latitude, point.longitude]}
+                icon={busLocationIcon(point)}
+                title={`${point.name} · ${operator.name}`}
+                eventHandlers={
+                  onSelect
+                    ? { click: () => onSelect(point) }
+                    : undefined
+                }
+              >
+                <Popup>
+                  <strong>{point.name}</strong>
+                  {point.value !== undefined && <p>{point.value}</p>}
+                  {point.detail && <p>{point.detail}</p>}
+                  <p>{operator.name}</p>
+                </Popup>
+              </Marker>
+            );
+          }
+
+          return (
+            <CircleMarker
+              key={point.id}
+              center={[point.latitude, point.longitude]}
+              radius={7}
+              pathOptions={{
+                color: categoryColours[point.category ?? ""] ?? "#35c9ff",
+                fillOpacity: 0.75,
+                weight: 2,
+              }}
+              eventHandlers={
+                onSelect
+                  ? { click: () => onSelect(point) }
+                  : undefined
+              }
+            >
+              {permanentLabelCategories?.includes(point.category ?? "") ? (
+                <Tooltip direction="top" offset={[0, -8]} permanent>
+                  <strong>{point.name}</strong>
+                  {point.value !== undefined && `: ${point.value}`}
+                </Tooltip>
+              ) : null}
+              <Popup>
                 <strong>{point.name}</strong>
-                {point.value !== undefined && `: ${point.value}`}
-              </Tooltip>
-            ) : null}
-            <Popup>
-              <strong>{point.name}</strong>
-              {point.value !== undefined && <p>{point.value}</p>}
-              {point.detail && <p>{point.detail}</p>}
-            </Popup>
-          </CircleMarker>
-        ))}
+                {point.value !== undefined && <p>{point.value}</p>}
+                {point.detail && <p>{point.detail}</p>}
+              </Popup>
+            </CircleMarker>
+          );
+        })}
       </MapContainer>
     </div>
   );

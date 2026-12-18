@@ -212,6 +212,8 @@ export interface BusVisit {
   load?: "seats" | "standing" | "limited" | "unknown";
   wheelchair?: boolean;
   type?: string;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 /** Arrivals grouped by bus service number. */
@@ -251,6 +253,7 @@ export interface BusRouteStop {
   longitude?: number | null;
   next_arrival_minutes?: number | null;
   next_arrival?: BusVisit | null;
+  reported_buses?: BusVisit[];
 }
 
 /** A directional bus route with ordered stops and operating hours. */

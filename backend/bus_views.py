@@ -1,6 +1,7 @@
 """Bus arrival, stop, and route view models."""
 
 from datetime import UTC, datetime
+from math import isfinite
 from typing import Any
 
 
@@ -15,6 +16,22 @@ def _text(value: object) -> str | None:
     if value is None or value == "":
         return None
     return str(value)
+
+
+def _bus_position(bus: dict[str, Any]) -> tuple[float | None, float | None]:
+    latitude = _number(bus.get("Latitude"))
+    longitude = _number(bus.get("Longitude"))
+    if (
+        latitude is None
+        or longitude is None
+        or not isfinite(latitude)
+        or not isfinite(longitude)
+        or not -90 <= latitude <= 90
+        or not -180 <= longitude <= 180
+        or (latitude == 0 and longitude == 0)
+    ):
+        return None, None
+    return latitude, longitude
 
 
 def _bus_stop_record(stops: dict[str, Any], code: object) -> dict[str, Any]:
@@ -33,6 +50,7 @@ def _bus_visit(bus: dict[str, Any], now: datetime) -> dict[str, Any]:
         except ValueError:
             minutes = None
     load_code = str(bus.get("Load", ""))
+    latitude, longitude = _bus_position(bus)
     return {
         "minutes": minutes,
         "load": {
@@ -42,6 +60,8 @@ def _bus_visit(bus: dict[str, Any], now: datetime) -> dict[str, Any]:
         }.get(load_code, "unknown"),
         "wheelchair": str(bus.get("Feature", "")) == "WAB",
         "type": bus.get("Type"),
+        "latitude": latitude,
+        "longitude": longitude,
     }
 
 
@@ -69,6 +89,8 @@ def buses_view(
                         "load": "unknown",
                         "wheelchair": False,
                         "type": None,
+                        "latitude": None,
+                        "longitude": None,
                     }
                 )
                 continue
@@ -123,6 +145,7 @@ def _route_stop(
     row: dict[str, Any],
     directory: dict[str, Any],
     next_arrivals: dict[str, dict[str, Any]],
+    reported_buses: dict[str, list[dict[str, Any]]],
 ) -> dict[str, Any]:
     """Normalize one ordered stop in a bus-service direction."""
     code = str(row.get("BusStopCode") or "")
@@ -138,6 +161,7 @@ def _route_stop(
             next_arrival.get("minutes") if next_arrival else None
         ),
         "next_arrival": next_arrival,
+        "reported_buses": reported_buses.get(code, []),
     }
 
 
@@ -146,10 +170,12 @@ def bus_service_view(
     service_no: str,
     stops: dict[str, Any] | None = None,
     next_arrivals: dict[str, dict[str, Any]] | None = None,
+    reported_buses: dict[str, list[dict[str, Any]]] | None = None,
 ) -> dict[str, Any]:
     """Group one service's route stops by direction."""
     directory = stops or {}
     arrivals = next_arrivals or {}
+    bus_positions = reported_buses or {}
     grouped: dict[str, list[dict[str, Any]]] = {}
     for record in records:
         direction = str(record.get("Direction") or "1")
@@ -162,7 +188,9 @@ def bus_service_view(
         )
         route_stops: list[dict[str, Any]] = []
         for row in ordered:
-            route_stops.append(_route_stop(row, directory, arrivals))
+            route_stops.append(
+                _route_stop(row, directory, arrivals, bus_positions)
+            )
         first = ordered[0] if ordered else {}
         directions.append(
             {

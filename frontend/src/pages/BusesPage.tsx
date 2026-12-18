@@ -7,12 +7,11 @@ import {
 } from "../components/BusArrivalIndicators";
 import { BusRouteDirectionCard } from "../components/BusRouteDirectionCard";
 import { BusServiceNumber } from "../components/BusServiceNumber";
-import { MapView, type MapPath } from "../components/MapView";
+import { MapView } from "../components/MapView";
 import { EmptyState, QueryState } from "../components/QueryState";
 import { TransitSubnav } from "../components/TransitSubnav";
 import { formatBusArrival } from "../utils/busArrival";
-
-const ROUTE_COLOURS = ["#35c9ff", "#f5d76e", "#52e0a1", "#ff9f43"];
+import { busLocationPoints } from "../utils/busLocations";
 
 /** Builds a sort key from a service number's leading digits. */
 function serviceRank(serviceNo: string): [number, string] {
@@ -28,11 +27,10 @@ function soonestMinutes(arrival: BusArrival): number {
   return minutes.length ? Math.min(...minutes) : Number.POSITIVE_INFINITY;
 }
 
-/** Colors route-stop markers by their immediate next arrival state. */
-function routePointCategory(minutes: number | null | undefined): string {
-  if (minutes !== undefined && minutes !== null && minutes <= 0) {
-    return "bus-arrived";
-  }
+/** Colors route-stop markers by their service direction. */
+function routePointCategory(direction: string): string {
+  if (direction === "1") return "bus-route-direction-1";
+  if (direction === "2") return "bus-route-direction-2";
   return "bus-route-stops";
 }
 
@@ -95,29 +93,7 @@ export default function BusesPage() {
     [locationsQuery.data?.data.stops],
   );
 
-  const routePaths = useMemo<MapPath[]>(
-    () =>
-      (route?.directions ?? []).flatMap((direction, index) => {
-        const positions = direction.stops.flatMap((stop) =>
-          stop.latitude != null && stop.longitude != null
-            ? [[stop.latitude, stop.longitude] as [number, number]]
-            : [],
-        );
-        return positions.length > 1
-          ? [
-              {
-                id: `${route?.service_no}-${direction.direction}`,
-                color: ROUTE_COLOURS[index % ROUTE_COLOURS.length],
-                positions,
-              },
-            ]
-          : [];
-      }),
-    [route],
-  );
-
   const routePoints = useMemo<GeoPoint[]>(() => {
-    if (showStops) return [];
     return (route?.directions ?? []).flatMap((direction) =>
       direction.stops.flatMap((stop) =>
         stop.latitude != null && stop.longitude != null
@@ -127,7 +103,7 @@ export default function BusesPage() {
                 name: stop.name,
                 latitude: stop.latitude,
                 longitude: stop.longitude,
-                category: routePointCategory(stop.next_arrival_minutes),
+                category: routePointCategory(direction.direction),
                 value: `${stop.code} · ${formatBusArrival(stop.next_arrival_minutes)}`,
                 detail: stop.code,
               },
@@ -135,7 +111,77 @@ export default function BusesPage() {
           : [],
       ),
     );
-  }, [route, showStops]);
+  }, [route]);
+
+  const stopBusPoints = useMemo(
+    () =>
+      busLocationPoints(
+        displayedArrivals.flatMap((arrival) =>
+          arrival.visits.map((visit, index) => ({
+            id: `bus-stop-${stopCode}-${arrival.service_no}-${index}`,
+            serviceNo: arrival.service_no,
+            operator: arrival.operator,
+            visit,
+            stopCode,
+          })),
+        ),
+      ),
+    [displayedArrivals, stopCode],
+  );
+
+  const routeBusPoints = useMemo(
+    () =>
+      busLocationPoints(
+        (route?.directions ?? []).flatMap((direction) =>
+          direction.stops.flatMap((stop) => {
+            const visits = stop.reported_buses?.length
+              ? stop.reported_buses
+              : stop.next_arrival
+                ? [stop.next_arrival]
+                : [];
+            return visits.map((visit, index) => ({
+              id: `bus-route-${route?.service_no}-${direction.direction}-${stop.code}-${index}`,
+              serviceNo: route?.service_no ?? routeService,
+              operator: direction.operator,
+              visit,
+              stopCode: stop.code,
+              direction: direction.direction,
+            }));
+          }),
+        ),
+      ),
+    [route, routeService],
+  );
+
+  const relevantBusPoints = routeService ? routeBusPoints : stopBusPoints;
+  const mapPoints = [
+    ...(showStops ? stopPoints : []),
+    ...routePoints,
+    ...relevantBusPoints,
+  ];
+  const searchedStopCentre =
+    arrivals?.stop?.latitude != null &&
+    arrivals.stop.longitude != null
+      ? ([arrivals.stop.latitude, arrivals.stop.longitude] as [number, number])
+      : undefined;
+  const searchedRouteCentre = useMemo<[number, number] | undefined>(() => {
+    const positions = (route?.directions ?? []).flatMap((direction) =>
+      direction.stops.flatMap((stop) =>
+        stop.latitude != null && stop.longitude != null
+          ? [[stop.latitude, stop.longitude] as [number, number]]
+          : [],
+      ),
+    );
+    if (positions.length === 0) return undefined;
+    const total = positions.reduce<[number, number]>(
+      ([latitude, longitude], position) => [
+        latitude + position[0],
+        longitude + position[1],
+      ],
+      [0, 0],
+    );
+    return [total[0] / positions.length, total[1] / positions.length];
+  }, [route]);
 
   /** Validates and loads arrivals for the entered five-digit stop code. */
   function searchStop(event: FormEvent) {
@@ -369,10 +415,33 @@ export default function BusesPage() {
               </p>
             )}
           </div>
+          {routeService && route?.directions.length ? (
+            <div className="bus-direction-legend" aria-label="Direction marker colors">
+              {route.directions.map((direction) => (
+                <span
+                  className="bus-direction-legend-item"
+                  data-direction={direction.direction}
+                  key={direction.direction}
+                >
+                  <span aria-hidden="true" />
+                  Direction {direction.direction}
+                </span>
+              ))}
+            </div>
+          ) : null}
+          {relevantBusPoints.length > 0 && (
+            <p className="bus-location-legend">
+              Bus locations are latest LTA reports; this view refreshes every{" "}
+              {routeService ? "2 minutes" : "30 seconds"}.
+            </p>
+          )}
           <MapView
-            points={showStops ? stopPoints : routePoints}
-            paths={routePaths}
-            centre={[1.3521, 103.8198]}
+            points={mapPoints}
+            centre={
+              searchedStopCentre ??
+              searchedRouteCentre ?? [1.3521, 103.8198]
+            }
+            zoom={stopCode ? 14 : routeService ? 12 : 13}
             height={720}
             ariaLabel="Bus arrivals map"
             onSelect={selectStop}
