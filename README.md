@@ -190,7 +190,7 @@ A dense gallery of traffic-camera images. Names come from
 MRT/LRT realtime station crowding as a station list with one colour indicator
 per station. A line selector limits the list to one MRT or LRT line. The
 shared reporting period is centred above the grid. Station names come from
-`data/MRTLRTStations.csv`. CE1 is Bayfront (CC34) and CE2 is Marina Bay (CC33).
+`data/MRTLRTStations.json`. CE1 is Bayfront (CC34) and CE2 is Marina Bay (CC33).
 
 ### Station crowd forecast (`/transit/crowding/forecast`)
 
@@ -284,7 +284,7 @@ compose.yaml           # Web, API, and Redis development/production stack
 data/
   lta_camera_id_mapping.json # Traffic-camera ID to display-name mapping
   speed_camera.json          # Static speed-camera locations
-  MRTLRTStations.csv         # MRT/LRT station code to name
+  MRTLRTStations.json        # MRT/LRT station names and coordinates
 tests/
   api/                 # FastAPI route and presenter tests
   integration/         # Provider-backed route tests

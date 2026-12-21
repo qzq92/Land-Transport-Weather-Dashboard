@@ -851,7 +851,7 @@ def test_station_names_map_interchange_and_circle_extension_codes() -> None:
     assert station_name_for("ce1") == "BAYFRONT MRT STATION"
 
 
-def test_crowding_view_adds_station_names_from_csv() -> None:
+def test_crowding_view_adds_station_names_from_json() -> None:
     result = crowding_view(
         {
             "value": [

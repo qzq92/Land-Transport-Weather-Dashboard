@@ -1,0 +1,1142 @@
+[
+  {
+    "STN_NAME": "EUNOS MRT STATION",
+    "STN_NO": "EW7",
+    "Latitude": 1.319778952,
+    "Longitude": 103.9032525
+  },
+  {
+    "STN_NAME": "CHINESE GARDEN MRT STATION",
+    "STN_NO": "EW25",
+    "Latitude": 1.342352821,
+    "Longitude": 103.7325967
+  },
+  {
+    "STN_NAME": "KHATIB MRT STATION",
+    "STN_NO": "NS14",
+    "Latitude": 1.41738337,
+    "Longitude": 103.8329799
+  },
+  {
+    "STN_NAME": "KRANJI MRT STATION",
+    "STN_NO": "NS7",
+    "Latitude": 1.425177699,
+    "Longitude": 103.7621654
+  },
+  {
+    "STN_NAME": "REDHILL MRT STATION",
+    "STN_NO": "EW18",
+    "Latitude": 1.289562726,
+    "Longitude": 103.8168167
+  },
+  {
+    "STN_NAME": "YEW TEE MRT STATION",
+    "STN_NO": "NS5",
+    "Latitude": 1.397535018,
+    "Longitude": 103.7474051
+  },
+  {
+    "STN_NAME": "PIONEER MRT STATION",
+    "STN_NO": "EW28",
+    "Latitude": 1.337586882,
+    "Longitude": 103.6973215
+  },
+  {
+    "STN_NAME": "COMMONWEALTH MRT STATION",
+    "STN_NO": "EW20",
+    "Latitude": 1.302438735,
+    "Longitude": 103.7983045
+  },
+  {
+    "STN_NAME": "PAYA LEBAR MRT STATION",
+    "STN_NO": "EW8/CC9",
+    "Latitude": 1.318112082,
+    "Longitude": 103.8930604
+  },
+  {
+    "STN_NAME": "SIMEI MRT STATION",
+    "STN_NO": "EW3",
+    "Latitude": 1.343202895,
+    "Longitude": 103.9533717
+  },
+  {
+    "STN_NAME": "TAMPINES MRT STATION",
+    "STN_NO": "EW2/DT32",
+    "Latitude": 1.353301356,
+    "Longitude": 103.9451487
+  },
+  {
+    "STN_NAME": "ADMIRALTY MRT STATION",
+    "STN_NO": "NS10",
+    "Latitude": 1.440585001,
+    "Longitude": 103.800988
+  },
+  {
+    "STN_NAME": "YISHUN MRT STATION",
+    "STN_NO": "NS13",
+    "Latitude": 1.429443081,
+    "Longitude": 103.835005
+  },
+  {
+    "STN_NAME": "PASIR RIS MRT STATION",
+    "STN_NO": "EW1",
+    "Latitude": 1.372983774,
+    "Longitude": 103.9492681
+  },
+  {
+    "STN_NAME": "CLEMENTI MRT STATION",
+    "STN_NO": "EW23",
+    "Latitude": 1.314954492,
+    "Longitude": 103.7652989
+  },
+  {
+    "STN_NAME": "ALJUNIED MRT STATION",
+    "STN_NO": "EW9",
+    "Latitude": 1.316432612,
+    "Longitude": 103.882906
+  },
+  {
+    "STN_NAME": "ANG MO KIO MRT STATION",
+    "STN_NO": "NS16",
+    "Latitude": 1.369347304,
+    "Longitude": 103.849933
+  },
+  {
+    "STN_NAME": "EXPO MRT STATION",
+    "STN_NO": "CG1/DT35",
+    "Latitude": 1.334549778,
+    "Longitude": 103.9615482
+  },
+  {
+    "STN_NAME": "CHOA CHU KANG MRT STATION",
+    "STN_NO": "NS4",
+    "Latitude": 1.385361693,
+    "Longitude": 103.7443409
+  },
+  {
+    "STN_NAME": "JURONG EAST MRT STATION",
+    "STN_NO": "EW24/NS1",
+    "Latitude": 1.33315262,
+    "Longitude": 103.7422865
+  },
+  {
+    "STN_NAME": "QUEENSTOWN MRT STATION",
+    "STN_NO": "EW19",
+    "Latitude": 1.294860933,
+    "Longitude": 103.8058843
+  },
+  {
+    "STN_NAME": "TUAS LINK MRT STATION",
+    "STN_NO": "EW33",
+    "Latitude": 1.340463766,
+    "Longitude": 103.6368787
+  },
+  {
+    "STN_NAME": "GUL CIRCLE MRT STATION",
+    "STN_NO": "EW30",
+    "Latitude": 1.319505215,
+    "Longitude": 103.660553
+  },
+  {
+    "STN_NAME": "WOODLANDS MRT STATION",
+    "STN_NO": "NS9/TE2",
+    "Latitude": 1.436875128,
+    "Longitude": 103.7864851
+  },
+  {
+    "STN_NAME": "TUAS CRESCENT MRT STATION",
+    "STN_NO": "EW31",
+    "Latitude": 1.321026553,
+    "Longitude": 103.6490755
+  },
+  {
+    "STN_NAME": "KALLANG MRT STATION",
+    "STN_NO": "EW10",
+    "Latitude": 1.31148891,
+    "Longitude": 103.8713865
+  },
+  {
+    "STN_NAME": "TUAS WEST ROAD MRT STATION",
+    "STN_NO": "EW32",
+    "Latitude": 1.329989089,
+    "Longitude": 103.6396141
+  },
+  {
+    "STN_NAME": "BUONA VISTA MRT STATION",
+    "STN_NO": "EW21/CC22",
+    "Latitude": 1.307183467,
+    "Longitude": 103.7901915
+  },
+  {
+    "STN_NAME": "DOVER MRT STATION",
+    "STN_NO": "EW22",
+    "Latitude": 1.311405293,
+    "Longitude": 103.7786378
+  },
+  {
+    "STN_NAME": "SEMBAWANG MRT STATION",
+    "STN_NO": "NS11",
+    "Latitude": 1.449050821,
+    "Longitude": 103.8200461
+  },
+  {
+    "STN_NAME": "KEMBANGAN MRT STATION",
+    "STN_NO": "EW6",
+    "Latitude": 1.321038249,
+    "Longitude": 103.9129494
+  },
+  {
+    "STN_NAME": "BUKIT BATOK MRT STATION",
+    "STN_NO": "NS2",
+    "Latitude": 1.349034109,
+    "Longitude": 103.7495668
+  },
+  {
+    "STN_NAME": "BOON LAY MRT STATION",
+    "STN_NO": "EW27",
+    "Latitude": 1.338604055,
+    "Longitude": 103.7060646
+  },
+  {
+    "STN_NAME": "BUKIT GOMBAK MRT STATION",
+    "STN_NO": "NS3",
+    "Latitude": 1.358761857,
+    "Longitude": 103.7518935
+  },
+  {
+    "STN_NAME": "MARSILING MRT STATION",
+    "STN_NO": "NS8",
+    "Latitude": 1.432514421,
+    "Longitude": 103.7740715
+  },
+  {
+    "STN_NAME": "BEDOK MRT STATION",
+    "STN_NO": "EW5",
+    "Latitude": 1.323979969,
+    "Longitude": 103.9299845
+  },
+  {
+    "STN_NAME": "JOO KOON MRT STATION",
+    "STN_NO": "EW29",
+    "Latitude": 1.327717173,
+    "Longitude": 103.6783751
+  },
+  {
+    "STN_NAME": "LAKESIDE MRT STATION",
+    "STN_NO": "EW26",
+    "Latitude": 1.344259249,
+    "Longitude": 103.7209493
+  },
+  {
+    "STN_NAME": "TANAH MERAH MRT STATION",
+    "STN_NO": "EW4",
+    "Latitude": 1.327187135,
+    "Longitude": 103.9463465
+  },
+  {
+    "STN_NAME": "YIO CHU KANG MRT STATION",
+    "STN_NO": "NS15",
+    "Latitude": 1.381756046,
+    "Longitude": 103.8449473
+  },
+  {
+    "STN_NAME": "OASIS LRT STATION",
+    "STN_NO": "PE6",
+    "Latitude": 1.402286677,
+    "Longitude": 103.9127274
+  },
+  {
+    "STN_NAME": "SAM KEE LRT STATION",
+    "STN_NO": "PW1",
+    "Latitude": 1.409612685,
+    "Longitude": 103.9048316
+  },
+  {
+    "STN_NAME": "FARMWAY LRT STATION",
+    "STN_NO": "SW2",
+    "Latitude": 1.397170196,
+    "Longitude": 103.8893048
+  },
+  {
+    "STN_NAME": "KUPANG LRT STATION",
+    "STN_NO": "SW3",
+    "Latitude": 1.398212828,
+    "Longitude": 103.8812562
+  },
+  {
+    "STN_NAME": "RENJONG LRT STATION",
+    "STN_NO": "SW8",
+    "Latitude": 1.386723922,
+    "Longitude": 103.8905394
+  },
+  {
+    "STN_NAME": "BUKIT PANJANG LRT STATION",
+    "STN_NO": "BP6",
+    "Latitude": 1.377909898,
+    "Longitude": 103.7630136
+  },
+  {
+    "STN_NAME": "FAJAR LRT STATION",
+    "STN_NO": "BP10",
+    "Latitude": 1.384520796,
+    "Longitude": 103.7708086
+  },
+  {
+    "STN_NAME": "PUNGGOL LRT STATION",
+    "STN_NO": "PTC",
+    "Latitude": 1.405194701,
+    "Longitude": 103.9024119
+  },
+  {
+    "STN_NAME": "SAMUDERA LRT STATION",
+    "STN_NO": "PW4",
+    "Latitude": 1.415901719,
+    "Longitude": 103.9021563
+  },
+  {
+    "STN_NAME": "NIBONG LRT STATION",
+    "STN_NO": "PW5",
+    "Latitude": 1.411870458,
+    "Longitude": 103.9003138
+  },
+  {
+    "STN_NAME": "SOO TECK LRT STATION",
+    "STN_NO": "PW7",
+    "Latitude": 1.405088585,
+    "Longitude": 103.8972097
+  },
+  {
+    "STN_NAME": "KADALOOR LRT STATION",
+    "STN_NO": "PE5",
+    "Latitude": 1.399584853,
+    "Longitude": 103.9164867
+  },
+  {
+    "STN_NAME": "CORAL EDGE LRT STATION",
+    "STN_NO": "PE3",
+    "Latitude": 1.393909226,
+    "Longitude": 103.9125809
+  },
+  {
+    "STN_NAME": "THANGGAM LRT STATION",
+    "STN_NO": "SW4",
+    "Latitude": 1.397318155,
+    "Longitude": 103.8756352
+  },
+  {
+    "STN_NAME": "KEAT HONG LRT STATION",
+    "STN_NO": "BP3",
+    "Latitude": 1.378602766,
+    "Longitude": 103.7490555
+  },
+  {
+    "STN_NAME": "DAMAI LRT STATION",
+    "STN_NO": "PE7",
+    "Latitude": 1.405234836,
+    "Longitude": 103.9086035
+  },
+  {
+    "STN_NAME": "COVE LRT STATION",
+    "STN_NO": "PE1",
+    "Latitude": 1.399281985,
+    "Longitude": 103.9059619
+  },
+  {
+    "STN_NAME": "RIVIERA LRT STATION",
+    "STN_NO": "PE4",
+    "Latitude": 1.394524496,
+    "Longitude": 103.9161661
+  },
+  {
+    "STN_NAME": "SENJA LRT STATION",
+    "STN_NO": "BP13",
+    "Latitude": 1.382692296,
+    "Longitude": 103.7623672
+  },
+  {
+    "STN_NAME": "JELAPANG LRT STATION",
+    "STN_NO": "BP12",
+    "Latitude": 1.386703025,
+    "Longitude": 103.7645033
+  },
+  {
+    "STN_NAME": "PETIR LRT STATION",
+    "STN_NO": "BP7",
+    "Latitude": 1.377750334,
+    "Longitude": 103.766669
+  },
+  {
+    "STN_NAME": "TECK WHYE LRT STATION",
+    "STN_NO": "BP4",
+    "Latitude": 1.376684679,
+    "Longitude": 103.7537122
+  },
+  {
+    "STN_NAME": "CHOA CHU KANG LRT STATION",
+    "STN_NO": "BP1",
+    "Latitude": 1.38483636,
+    "Longitude": 103.7445537
+  },
+  {
+    "STN_NAME": "SOUTH VIEW LRT STATION",
+    "STN_NO": "BP2",
+    "Latitude": 1.380298287,
+    "Longitude": 103.7452918
+  },
+  {
+    "STN_NAME": "LAYAR LRT STATION",
+    "STN_NO": "SW6",
+    "Latitude": 1.392079839,
+    "Longitude": 103.8800296
+  },
+  {
+    "STN_NAME": "KANGKAR LRT STATION",
+    "STN_NO": "SE4",
+    "Latitude": 1.383978902,
+    "Longitude": 103.902174
+  },
+  {
+    "STN_NAME": "MERIDIAN LRT STATION",
+    "STN_NO": "PE2",
+    "Latitude": 1.396912053,
+    "Longitude": 103.9089502
+  },
+  {
+    "STN_NAME": "CHENG LIM LRT STATION",
+    "STN_NO": "SW1",
+    "Latitude": 1.396277631,
+    "Longitude": 103.8937972
+  },
+  {
+    "STN_NAME": "PUNGGOL POINT LRT STATION",
+    "STN_NO": "PW3",
+    "Latitude": 1.41684852,
+    "Longitude": 103.9066508
+  },
+  {
+    "STN_NAME": "SUMANG LRT STATION",
+    "STN_NO": "PW6",
+    "Latitude": 1.408452426,
+    "Longitude": 103.8985585
+  },
+  {
+    "STN_NAME": "FERNVALE LRT STATION",
+    "STN_NO": "SW5",
+    "Latitude": 1.391885888,
+    "Longitude": 103.8763086
+  },
+  {
+    "STN_NAME": "TONGKANG LRT STATION",
+    "STN_NO": "SW7",
+    "Latitude": 1.389347953,
+    "Longitude": 103.8858441
+  },
+  {
+    "STN_NAME": "PENDING LRT STATION",
+    "STN_NO": "BP8",
+    "Latitude": 1.376142883,
+    "Longitude": 103.7712702
+  },
+  {
+    "STN_NAME": "TECK LEE LRT STATION",
+    "STN_NO": "PW2",
+    "Latitude": 1.412770894,
+    "Longitude": 103.9065776
+  },
+  {
+    "STN_NAME": "BANGKIT LRT STATION",
+    "STN_NO": "BP9",
+    "Latitude": 1.380017897,
+    "Longitude": 103.7726491
+  },
+  {
+    "STN_NAME": "BAKAU LRT STATION",
+    "STN_NO": "SE3",
+    "Latitude": 1.388092704,
+    "Longitude": 103.9054391
+  },
+  {
+    "STN_NAME": "RUMBIA LRT STATION",
+    "STN_NO": "SE2",
+    "Latitude": 1.391468497,
+    "Longitude": 103.9059736
+  },
+  {
+    "STN_NAME": "COMPASSVALE LRT STATION",
+    "STN_NO": "SE1",
+    "Latitude": 1.394493046,
+    "Longitude": 103.9004925
+  },
+  {
+    "STN_NAME": "RANGGUNG LRT STATION",
+    "STN_NO": "SE5",
+    "Latitude": 1.383885442,
+    "Longitude": 103.8975372
+  },
+  {
+    "STN_NAME": "PHOENIX LRT STATION",
+    "STN_NO": "BP5",
+    "Latitude": 1.378618844,
+    "Longitude": 103.7580341
+  },
+  {
+    "STN_NAME": "SEGAR LRT STATION",
+    "STN_NO": "BP11",
+    "Latitude": 1.387772131,
+    "Longitude": 103.7695984
+  },
+  {
+    "STN_NAME": "SENGKANG LRT STATION",
+    "STN_NO": "STC",
+    "Latitude": 1.391609364,
+    "Longitude": 103.8954426
+  },
+  {
+    "STN_NAME": "BRAS BASAH MRT STATION",
+    "STN_NO": "CC2",
+    "Latitude": 1.296861687,
+    "Longitude": 103.8506674
+  },
+  {
+    "STN_NAME": "MACPHERSON MRT STATION",
+    "STN_NO": "CC10/DT26",
+    "Latitude": 1.326345372,
+    "Longitude": 103.890287
+  },
+  {
+    "STN_NAME": "CITY HALL MRT STATION",
+    "STN_NO": "EW13/NS25",
+    "Latitude": 1.292936243,
+    "Longitude": 103.8525859
+  },
+  {
+    "STN_NAME": "TAMPINES EAST MRT STATION",
+    "STN_NO": "DT33",
+    "Latitude": 1.356191483,
+    "Longitude": 103.9546345
+  },
+  {
+    "STN_NAME": "TAMPINES WEST MRT STATION",
+    "STN_NO": "DT31",
+    "Latitude": 1.345515305,
+    "Longitude": 103.938437
+  },
+  {
+    "STN_NAME": "GEYLANG BAHRU MRT STATION",
+    "STN_NO": "DT24",
+    "Latitude": 1.321505838,
+    "Longitude": 103.8719006
+  },
+  {
+    "STN_NAME": "BENDEMEER MRT STATION",
+    "STN_NO": "DT23",
+    "Latitude": 1.313672233,
+    "Longitude": 103.862978
+  },
+  {
+    "STN_NAME": "BENCOOLEN MRT STATION",
+    "STN_NO": "DT21",
+    "Latitude": 1.29886427,
+    "Longitude": 103.8503843
+  },
+  {
+    "STN_NAME": "HARBOURFRONT MRT STATION",
+    "STN_NO": "NE1/CC29",
+    "Latitude": 1.26547264,
+    "Longitude": 103.8214431
+  },
+  {
+    "STN_NAME": "KENT RIDGE MRT STATION",
+    "STN_NO": "CC24",
+    "Latitude": 1.293496062,
+    "Longitude": 103.7844275
+  },
+  {
+    "STN_NAME": "PUNGGOL MRT STATION",
+    "STN_NO": "NE17",
+    "Latitude": 1.404546728,
+    "Longitude": 103.9020726
+  },
+  {
+    "STN_NAME": "TANJONG PAGAR MRT STATION",
+    "STN_NO": "EW15",
+    "Latitude": 1.276521247,
+    "Longitude": 103.8458642
+  },
+  {
+    "STN_NAME": "ONE-NORTH MRT STATION",
+    "STN_NO": "CC23",
+    "Latitude": 1.299759879,
+    "Longitude": 103.7874575
+  },
+  {
+    "STN_NAME": "STADIUM MRT STATION",
+    "STN_NO": "CC6",
+    "Latitude": 1.30284063,
+    "Longitude": 103.8753503
+  },
+  {
+    "STN_NAME": "BUGIS MRT STATION",
+    "STN_NO": "EW12/DT14",
+    "Latitude": 1.300465076,
+    "Longitude": 103.8557064
+  },
+  {
+    "STN_NAME": "SOMERSET MRT STATION",
+    "STN_NO": "NS23",
+    "Latitude": 1.300260055,
+    "Longitude": 103.8390752
+  },
+  {
+    "STN_NAME": "ORCHARD MRT STATION",
+    "STN_NO": "NS22/TE14",
+    "Latitude": 1.303981012,
+    "Longitude": 103.8322415
+  },
+  {
+    "STN_NAME": "JALAN BESAR MRT STATION",
+    "STN_NO": "DT22",
+    "Latitude": 1.305403642,
+    "Longitude": 103.855477
+  },
+  {
+    "STN_NAME": "BAYFRONT MRT STATION",
+    "STN_NO": "DT16/CC34",
+    "Latitude": 1.281873788,
+    "Longitude": 103.8590798
+  },
+  {
+    "STN_NAME": "SENGKANG MRT STATION",
+    "STN_NO": "NE16",
+    "Latitude": 1.391694626,
+    "Longitude": 103.8954847
+  },
+  {
+    "STN_NAME": "BUKIT BROWN MRT STATION",
+    "STN_NO": "CC18",
+    "Latitude": 1.333728882,
+    "Longitude": 103.8306896
+  },
+  {
+    "STN_NAME": "MOUNTBATTEN MRT STATION",
+    "STN_NO": "CC7",
+    "Latitude": 1.306201905,
+    "Longitude": 103.8825281
+  },
+  {
+    "STN_NAME": "KOVAN MRT STATION",
+    "STN_NO": "NE13",
+    "Latitude": 1.360179171,
+    "Longitude": 103.8850649
+  },
+  {
+    "STN_NAME": "FORT CANNING MRT STATION",
+    "STN_NO": "DT20",
+    "Latitude": 1.292478928,
+    "Longitude": 103.8443283
+  },
+  {
+    "STN_NAME": "FARRER ROAD MRT STATION",
+    "STN_NO": "CC20",
+    "Latitude": 1.317510612,
+    "Longitude": 103.8075861
+  },
+  {
+    "STN_NAME": "DOWNTOWN MRT STATION",
+    "STN_NO": "DT17",
+    "Latitude": 1.27944619,
+    "Longitude": 103.8528404
+  },
+  {
+    "STN_NAME": "ESPLANADE MRT STATION",
+    "STN_NO": "CC3",
+    "Latitude": 1.293321608,
+    "Longitude": 103.8555041
+  },
+  {
+    "STN_NAME": "NICOLL HIGHWAY MRT STATION",
+    "STN_NO": "CC5",
+    "Latitude": 1.299766835,
+    "Longitude": 103.863637
+  },
+  {
+    "STN_NAME": "CALDECOTT MRT STATION",
+    "STN_NO": "CC17/TE9",
+    "Latitude": 1.337674508,
+    "Longitude": 103.8395298
+  },
+  {
+    "STN_NAME": "MARINA BAY MRT STATION",
+    "STN_NO": "NS27/TE20/CC33",
+    "Latitude": 1.276427355,
+    "Longitude": 103.8545978
+  },
+  {
+    "STN_NAME": "LABRADOR PARK MRT STATION",
+    "STN_NO": "CC27",
+    "Latitude": 1.272332732,
+    "Longitude": 103.8029396
+  },
+  {
+    "STN_NAME": "CHINATOWN MRT STATION",
+    "STN_NO": "NE4/DT19",
+    "Latitude": 1.284359578,
+    "Longitude": 103.8434268
+  },
+  {
+    "STN_NAME": "TAN KAH KEE MRT STATION",
+    "STN_NO": "DT8",
+    "Latitude": 1.325883209,
+    "Longitude": 103.8073222
+  },
+  {
+    "STN_NAME": "TIONG BAHRU MRT STATION",
+    "STN_NO": "EW17",
+    "Latitude": 1.286193393,
+    "Longitude": 103.8270194
+  },
+  {
+    "STN_NAME": "HILLVIEW MRT STATION",
+    "STN_NO": "DT3",
+    "Latitude": 1.362344869,
+    "Longitude": 103.7674183
+  },
+  {
+    "STN_NAME": "KING ALBERT PARK MRT STATION",
+    "STN_NO": "DT6",
+    "Latitude": 1.335665121,
+    "Longitude": 103.7838067
+  },
+  {
+    "STN_NAME": "MATTAR MRT STATION",
+    "STN_NO": "DT25",
+    "Latitude": 1.326876715,
+    "Longitude": 103.8832475
+  },
+  {
+    "STN_NAME": "UBI MRT STATION",
+    "STN_NO": "DT27",
+    "Latitude": 1.329956826,
+    "Longitude": 103.8992525
+  },
+  {
+    "STN_NAME": "BEAUTY WORLD MRT STATION",
+    "STN_NO": "DT5",
+    "Latitude": 1.341223176,
+    "Longitude": 103.7757943
+  },
+  {
+    "STN_NAME": "KAKI BUKIT MRT STATION",
+    "STN_NO": "DT28",
+    "Latitude": 1.334967302,
+    "Longitude": 103.9084597
+  },
+  {
+    "STN_NAME": "BEDOK NORTH MRT STATION",
+    "STN_NO": "DT29",
+    "Latitude": 1.334742117,
+    "Longitude": 103.9179783
+  },
+  {
+    "STN_NAME": "DHOBY GHAUT MRT STATION",
+    "STN_NO": "NS24/NE6/CC1",
+    "Latitude": 1.298701307,
+    "Longitude": 103.8461152
+  },
+  {
+    "STN_NAME": "WOODLEIGH MRT STATION",
+    "STN_NO": "NE11",
+    "Latitude": 1.339190046,
+    "Longitude": 103.8708183
+  },
+  {
+    "STN_NAME": "NOVENA MRT STATION",
+    "STN_NO": "NS20",
+    "Latitude": 1.320440791,
+    "Longitude": 103.8438256
+  },
+  {
+    "STN_NAME": "SERANGOON MRT STATION",
+    "STN_NO": "NE12/CC13",
+    "Latitude": 1.349707875,
+    "Longitude": 103.8735748
+  },
+  {
+    "STN_NAME": "BEDOK RESERVOIR MRT STATION",
+    "STN_NO": "DT30",
+    "Latitude": 1.33660783,
+    "Longitude": 103.9322346
+  },
+  {
+    "STN_NAME": "MARINA SOUTH PIER MRT STATION",
+    "STN_NO": "NS28",
+    "Latitude": 1.271336711,
+    "Longitude": 103.8628598
+  },
+  {
+    "STN_NAME": "FARRER PARK MRT STATION",
+    "STN_NO": "NE8",
+    "Latitude": 1.31235984,
+    "Longitude": 103.8541771
+  },
+  {
+    "STN_NAME": "BARTLEY MRT STATION",
+    "STN_NO": "CC12",
+    "Latitude": 1.342828338,
+    "Longitude": 103.8797589
+  },
+  {
+    "STN_NAME": "DAKOTA MRT STATION",
+    "STN_NO": "CC8",
+    "Latitude": 1.308382639,
+    "Longitude": 103.8886626
+  },
+  {
+    "STN_NAME": "PASIR PANJANG MRT STATION",
+    "STN_NO": "CC26",
+    "Latitude": 1.276213523,
+    "Longitude": 103.7913503
+  },
+  {
+    "STN_NAME": "CLARKE QUAY MRT STATION",
+    "STN_NO": "NE5",
+    "Latitude": 1.288386024,
+    "Longitude": 103.8465552
+  },
+  {
+    "STN_NAME": "BISHAN MRT STATION",
+    "STN_NO": "NS17/CC15",
+    "Latitude": 1.350838988,
+    "Longitude": 103.848144
+  },
+  {
+    "STN_NAME": "MARYMOUNT MRT STATION",
+    "STN_NO": "CC16",
+    "Latitude": 1.348707263,
+    "Longitude": 103.8394231
+  },
+  {
+    "STN_NAME": "HAW PAR VILLA MRT STATION",
+    "STN_NO": "CC25",
+    "Latitude": 1.282542157,
+    "Longitude": 103.7818105
+  },
+  {
+    "STN_NAME": "LORONG CHUAN MRT STATION",
+    "STN_NO": "CC14",
+    "Latitude": 1.351612171,
+    "Longitude": 103.8641519
+  },
+  {
+    "STN_NAME": "LAVENDER MRT STATION",
+    "STN_NO": "EW11",
+    "Latitude": 1.30735702,
+    "Longitude": 103.8628292
+  },
+  {
+    "STN_NAME": "TAI SENG MRT STATION",
+    "STN_NO": "CC11",
+    "Latitude": 1.335433322,
+    "Longitude": 103.8881949
+  },
+  {
+    "STN_NAME": "ROCHOR MRT STATION",
+    "STN_NO": "DT13",
+    "Latitude": 1.303916484,
+    "Longitude": 103.8524217
+  },
+  {
+    "STN_NAME": "LITTLE INDIA MRT STATION",
+    "STN_NO": "NE7/DT12",
+    "Latitude": 1.306800025,
+    "Longitude": 103.849647
+  },
+  {
+    "STN_NAME": "STEVENS MRT STATION",
+    "STN_NO": "DT10/TE11",
+    "Latitude": 1.320065557,
+    "Longitude": 103.8260244
+  },
+  {
+    "STN_NAME": "BUKIT PANJANG MRT STATION",
+    "STN_NO": "DT1",
+    "Latitude": 1.379002117,
+    "Longitude": 103.7615351
+  },
+  {
+    "STN_NAME": "CASHEW MRT STATION",
+    "STN_NO": "DT2",
+    "Latitude": 1.369369831,
+    "Longitude": 103.7646944
+  },
+  {
+    "STN_NAME": "SIXTH AVENUE MRT STATION",
+    "STN_NO": "DT7",
+    "Latitude": 1.330786387,
+    "Longitude": 103.7972463
+  },
+  {
+    "STN_NAME": "TOA PAYOH MRT STATION",
+    "STN_NO": "NS19",
+    "Latitude": 1.332628987,
+    "Longitude": 103.8475018
+  },
+  {
+    "STN_NAME": "WOODLANDS SOUTH MRT STATION",
+    "STN_NO": "TE3",
+    "Latitude": 1.427259979,
+    "Longitude": 103.7938509
+  },
+  {
+    "STN_NAME": "POTONG PASIR MRT STATION",
+    "STN_NO": "NE10",
+    "Latitude": 1.331379525,
+    "Longitude": 103.8690557
+  },
+  {
+    "STN_NAME": "HOUGANG MRT STATION",
+    "STN_NO": "NE14",
+    "Latitude": 1.371292292,
+    "Longitude": 103.8923805
+  },
+  {
+    "STN_NAME": "BOON KENG MRT STATION",
+    "STN_NO": "NE9",
+    "Latitude": 1.319395706,
+    "Longitude": 103.8616865
+  },
+  {
+    "STN_NAME": "UPPER CHANGI MRT STATION",
+    "STN_NO": "DT34",
+    "Latitude": 1.341737484,
+    "Longitude": 103.9614718
+  },
+  {
+    "STN_NAME": "CHANGI AIRPORT MRT STATION",
+    "STN_NO": "CG2",
+    "Latitude": 1.357314545,
+    "Longitude": 103.9883647
+  },
+  {
+    "STN_NAME": "BRADDELL MRT STATION",
+    "STN_NO": "NS18",
+    "Latitude": 1.340471684,
+    "Longitude": 103.8467978
+  },
+  {
+    "STN_NAME": "BUANGKOK MRT STATION",
+    "STN_NO": "NE15",
+    "Latitude": 1.382877858,
+    "Longitude": 103.8931216
+  },
+  {
+    "STN_NAME": "PROMENADE MRT STATION",
+    "STN_NO": "CC4/DT15",
+    "Latitude": 1.293218051,
+    "Longitude": 103.8609992
+  },
+  {
+    "STN_NAME": "BOTANIC GARDENS MRT STATION",
+    "STN_NO": "CC19/DT9",
+    "Latitude": 1.322110193,
+    "Longitude": 103.8149828
+  },
+  {
+    "STN_NAME": "RAFFLES PLACE MRT STATION",
+    "STN_NO": "EW14/NS26",
+    "Latitude": 1.284125611,
+    "Longitude": 103.8514617
+  },
+  {
+    "STN_NAME": "HOLLAND VILLAGE MRT STATION",
+    "STN_NO": "CC21",
+    "Latitude": 1.31183479,
+    "Longitude": 103.7961918
+  },
+  {
+    "STN_NAME": "OUTRAM PARK MRT STATION",
+    "STN_NO": "EW16/NE3/TE17",
+    "Latitude": 1.281404978,
+    "Longitude": 103.8391265
+  },
+  {
+    "STN_NAME": "TELOK BLANGAH MRT STATION",
+    "STN_NO": "CC28",
+    "Latitude": 1.270753211,
+    "Longitude": 103.8097486
+  },
+  {
+    "STN_NAME": "TELOK AYER MRT STATION",
+    "STN_NO": "DT18",
+    "Latitude": 1.282289536,
+    "Longitude": 103.8483028
+  },
+  {
+    "STN_NAME": "NEWTON MRT STATION",
+    "STN_NO": "NS21/DT11",
+    "Latitude": 1.3123201,
+    "Longitude": 103.8379853
+  },
+  {
+    "STN_NAME": "CANBERRA MRT STATION",
+    "STN_NO": "NS12",
+    "Latitude": 1.4431367,
+    "Longitude": 103.8297118
+  },
+  {
+    "STN_NAME": "WOODLANDS NORTH MRT STATION",
+    "STN_NO": "TE1",
+    "Latitude": 1.4482925,
+    "Longitude": 103.7856927
+  },
+  {
+    "STN_NAME": "HUME MRT STATION",
+    "STN_NO": "DT4",
+    "Latitude": 1.354517608,
+    "Longitude": 103.7690992
+  },
+  {
+    "STN_NAME": "SPRINGLEAF MRT STATION",
+    "STN_NO": "TE4",
+    "Latitude": 1.398160861,
+    "Longitude": 103.8180818
+  },
+  {
+    "STN_NAME": "LENTOR MRT STATION",
+    "STN_NO": "TE5",
+    "Latitude": 1.385061947,
+    "Longitude": 103.8364695
+  },
+  {
+    "STN_NAME": "MAYFLOWER MRT STATION",
+    "STN_NO": "TE6",
+    "Latitude": 1.372086639,
+    "Longitude": 103.8368239
+  },
+  {
+    "STN_NAME": "BRIGHT HILL MRT STATION",
+    "STN_NO": "TE7",
+    "Latitude": 1.363308098,
+    "Longitude": 103.832936
+  },
+  {
+    "STN_NAME": "UPPER THOMSON MRT STATION",
+    "STN_NO": "TE8",
+    "Latitude": 1.354411853,
+    "Longitude": 103.8329382
+  },
+  {
+    "STN_NAME": "PUNGGOL COAST",
+    "STN_NO": "NE18",
+    "Latitude": 1.4148703,
+    "Longitude": 103.9088947
+  },
+  {
+    "STN_NAME": "NAPIER MRT STATION",
+    "STN_NO": "TE12",
+    "Latitude": 1.3065743,
+    "Longitude": 103.818899
+  },
+  {
+    "STN_NAME": "ORCHARD BOULEVARD MRT STATION",
+    "STN_NO": "TE13",
+    "Latitude": 1.3024223,
+    "Longitude": 103.8238686
+  },
+  {
+    "STN_NAME": "GREAT WORLD MRT STATION",
+    "STN_NO": "TE15",
+    "Latitude": 1.2945945,
+    "Longitude": 103.8312318
+  },
+  {
+    "STN_NAME": "HAVELOCK MRT STATION",
+    "STN_NO": "TE16",
+    "Latitude": 1.2888538,
+    "Longitude": 103.8326669
+  },
+  {
+    "STN_NAME": "MAXWELL MRT STATION",
+    "STN_NO": "TE18",
+    "Latitude": 1.2807841,
+    "Longitude": 103.8440435
+  },
+  {
+    "STN_NAME": "SHENTON WAY MRT STATION",
+    "STN_NO": "TE19",
+    "Latitude": 1.2779204,
+    "Longitude": 103.8503445
+  },
+  {
+    "STN_NAME": "MARINA SOUTH MRT STATION",
+    "STN_NO": "TE21",
+    "Latitude": 1.2738137,
+    "Longitude": 103.8627545
+  },
+  {
+    "STN_NAME": "GARDENS BY THE BAY MRT STATION",
+    "STN_NO": "TE22",
+    "Latitude": 1.27847776,
+    "Longitude": 103.8677582
+  },
+  {
+    "STN_NAME": "TANJONG RHU MRT STATION",
+    "STN_NO": "TE23",
+    "Latitude": 1.2974389,
+    "Longitude": 103.8731411
+  },
+  {
+    "STN_NAME": "KATONG PARK MRT STATION",
+    "STN_NO": "TE24",
+    "Latitude": 1.2978185,
+    "Longitude": 103.8856807
+  },
+  {
+    "STN_NAME": "TANJONG KATONG MRT STATION",
+    "STN_NO": "TE25",
+    "Latitude": 1.2991632,
+    "Longitude": 103.8963995
+  },
+  {
+    "STN_NAME": "MARINE PARADE MRT STATION",
+    "STN_NO": "TE26",
+    "Latitude": 1.3068428,
+    "Longitude": 103.9146475
+  },
+  {
+    "STN_NAME": "MARINE TERRACE MRT STATION",
+    "STN_NO": "TE27",
+    "Latitude": 1.3069908,
+    "Longitude": 103.9152735
+  },
+  {
+    "STN_NAME": "SIGLAP MRT STATION",
+    "STN_NO": "TE28",
+    "Latitude": 1.3097584,
+    "Longitude": 103.9293057
+  },
+  {
+    "STN_NAME": "BAYSHORE MRT STATION",
+    "STN_NO": "TE29",
+    "Latitude": 1.3134505,
+    "Longitude": 103.9417462
+  },
+  {
+    "STN_NAME": "KEPPEL MRT STATION",
+    "STN_NO": "CC30",
+    "Latitude": 1.27,
+    "Longitude": 103.831111
+  },
+  {
+    "STN_NAME": "CANTONMENT MRT STATION",
+    "STN_NO": "CC31",
+    "Latitude": 1.272778,
+    "Longitude": 103.836667
+  },
+  {
+    "STN_NAME": "PRINCE EDWARD ROAD MRT STATION",
+    "STN_NO": "CC32",
+    "Latitude": 1.273333,
+    "Longitude": 103.847222
+  }
+]

@@ -44,7 +44,7 @@ logs/
 data/*
 !data/lta_camera_id_mapping.json
 !data/speed_camera.json
-!data/MRTLRTStations.csv
+!data/MRTLRTStations.json
 model_weights/
 
 # Development-only content

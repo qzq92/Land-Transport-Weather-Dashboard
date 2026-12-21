@@ -49,7 +49,7 @@ COPY --from=builder /opt/venv /opt/venv
 COPY --chown=app:app backend ./backend
 COPY --from=camera-mapping --chown=app:app /mapping/data/lta_camera_id_mapping.json ./data/lta_camera_id_mapping.json
 COPY --chown=app:app data/speed_camera.json ./data/speed_camera.json
-COPY --chown=app:app data/MRTLRTStations.csv ./data/MRTLRTStations.csv
+COPY --chown=app:app data/MRTLRTStations.json ./data/MRTLRTStations.json
 
 USER app
 
