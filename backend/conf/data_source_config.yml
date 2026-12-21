@@ -1,4 +1,5 @@
 DATA_GOV_REALTIME_API_BASE: https://api-open.data.gov.sg/v2/real-time/api
+SPEED_CAMERAS_DATASET_API_URL: https://data.gov.sg/api/action/datastore_search?resource_id=d_983804de2bc016f53e44031d85d1ec8a&limit=1000
 TAXI_API_URL: https://api.data.gov.sg/v1/transport/taxi-availability
 TRAFFIC_IMAGES_API_URL: https://api.data.gov.sg/v1/transport/traffic-images
 WEATHER_2H_FORECAST_URL: https://api.data.gov.sg/v1/environment/2-hour-weather-forecast

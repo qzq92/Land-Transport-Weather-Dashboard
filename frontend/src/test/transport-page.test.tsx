@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import TransportPage from "../pages/TransportPage";
@@ -11,7 +11,16 @@ vi.mock("../api/queries", () => ({
     data: {
       data: {
         metrics: [{ id: "taxis", label: "Taxis", value: 12 }],
-        points: [],
+        points: [
+          {
+            id: "speed-camera-0",
+            name: "Ayer Rajah Expressway towards City",
+            latitude: 1.298237,
+            longitude: 103.781679,
+            category: "speed-camera",
+            detail: "Fixed Speed Camera",
+          },
+        ],
         incidents: [
           {
             id: "road-1",
@@ -34,7 +43,13 @@ vi.mock("../api/queries", () => ({
 }));
 
 vi.mock("../components/MapView", () => ({
-  MapView: () => <div data-testid="transport-map" />,
+  MapView: ({ points }: { points: { id: string; name: string }[] }) => (
+    <div data-testid="transport-map">
+      {points.map((point) => (
+        <span key={point.id}>{point.name}</span>
+      ))}
+    </div>
+  ),
 }));
 
 describe("transport page layout", () => {
@@ -59,5 +74,19 @@ describe("transport page layout", () => {
         name: "Bridges / Underpasses / Flyovers",
       }),
     ).toHaveAttribute("aria-pressed", "false");
+    const speedCameraLayer = screen.getByRole("button", {
+      name: "Speed cameras",
+    });
+    expect(speedCameraLayer).toHaveAttribute("aria-pressed", "false");
+    expect(
+      screen.queryByText("Ayer Rajah Expressway towards City"),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(speedCameraLayer);
+
+    expect(speedCameraLayer).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getByText("Ayer Rajah Expressway towards City"),
+    ).toBeInTheDocument();
   });
 });

@@ -1,3 +1,24 @@
+FROM python:3.12-slim-bookworm AS camera-mapping
+
+COPY --from=ghcr.io/astral-sh/uv:0.9 /uv /uvx /bin/
+
+ENV UV_PROJECT_ENVIRONMENT=/opt/mapping-venv
+
+WORKDIR /mapping
+
+COPY docker/scripts/requirements-camera-mapping.txt ./scripts/requirements-camera-mapping.txt
+RUN uv venv /opt/mapping-venv \
+    && uv pip install --python /opt/mapping-venv/bin/python \
+        -r scripts/requirements-camera-mapping.txt
+
+COPY docker/scripts/update_camera_mapping.py ./scripts/update_camera_mapping.py
+COPY data/lta_camera_id_mapping.json ./data/lta_camera_id_mapping.json
+ADD https://datamall.lta.gov.sg/content/dam/datamall/datasets/LTA_DataMall_API_User_Guide.pdf /tmp/LTA_DataMall_API_User_Guide.pdf
+RUN /opt/mapping-venv/bin/python scripts/update_camera_mapping.py \
+    --pdf /tmp/LTA_DataMall_API_User_Guide.pdf \
+    --output /mapping/data/lta_camera_id_mapping.json
+
+
 FROM python:3.12-slim-bookworm AS builder
 
 COPY --from=ghcr.io/astral-sh/uv:0.9 /uv /uvx /bin/
@@ -26,7 +47,8 @@ WORKDIR /app
 
 COPY --from=builder /opt/venv /opt/venv
 COPY --chown=app:app backend ./backend
-COPY --chown=app:app data/lta_camera_id_mapping.csv ./data/lta_camera_id_mapping.csv
+COPY --from=camera-mapping --chown=app:app /mapping/data/lta_camera_id_mapping.json ./data/lta_camera_id_mapping.json
+COPY --chown=app:app data/speed_camera.json ./data/speed_camera.json
 COPY --chown=app:app data/MRTLRTStations.csv ./data/MRTLRTStations.csv
 
 USER app

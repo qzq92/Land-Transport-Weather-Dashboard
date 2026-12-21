@@ -1,0 +1,548 @@
+[
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Ayer Rajah Expressway towards City",
+    "latitude": 1.298237,
+    "longitude": 103.781679
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Ayer Rajah Expressway towards Jurong",
+    "latitude": 1.298219,
+    "longitude": 103.781724
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Boon Lay Way towards Commonwealth Avenue West",
+    "latitude": 1.344737,
+    "longitude": 103.725491
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Boon Lay Way towards Jalan Boon Lay",
+    "latitude": 1.344746,
+    "longitude": 103.725518
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Bukit Batok Road towards Chua Chu Kang Road",
+    "latitude": 1.360937,
+    "longitude": 103.740669
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Bukit Batok Road towards Jurong Town Hall Road",
+    "latitude": 1.360935,
+    "longitude": 103.740684
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Bukit Timah Expressway towards Pan Island Expressway",
+    "latitude": 1.382324,
+    "longitude": 103.775486
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Bukit Timah Expressway towards Woodlands",
+    "latitude": 1.382225,
+    "longitude": 103.775522
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Holland Road towards Napier Road",
+    "latitude": 1.307201,
+    "longitude": 103.811668
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Holland Road towards Ulu Pandan Road",
+    "latitude": 1.307221,
+    "longitude": 103.811638
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Loyang Avenue towards Tampines Avenue 7",
+    "latitude": 1.37313,
+    "longitude": 103.97397
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Pan Island Expressway towards East Coast Parkway",
+    "latitude": 1.336981,
+    "longitude": 103.808953
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Pan Island Expressway towards Tuas",
+    "latitude": 1.336982,
+    "longitude": 103.808945
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Seletar Expressway towards Bukit Timah Expressway",
+    "latitude": 1.408307,
+    "longitude": 103.808113
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Seletar Expressway towards Central Expressway",
+    "latitude": 1.408199,
+    "longitude": 103.808149
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Upper Thomson Road towards Lornie Road",
+    "latitude": 1.386883,
+    "longitude": 103.820352
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Upper Thomson Road towards Sembawang Road",
+    "latitude": 1.386865,
+    "longitude": 103.820397
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Yishun Avenue 1 towards Lentor Avenue",
+    "latitude": 1.413896,
+    "longitude": 103.841316
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Yishun Avenue 2 towards Lentor Avenue",
+    "latitude": 1.415298,
+    "longitude": 103.832285
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Yishun Avenue 2 towards Sembawang Road",
+    "latitude": 1.415325,
+    "longitude": 103.832312
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Kallang-Paya Lebar Expressway 2.3 Km towards Tampines Expressway",
+    "latitude": 1.3185,
+    "longitude": 103.87494
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Kallang-Paya Lebar Expressway 4.3 Km towards Tampines Expressway",
+    "latitude": 1.32992,
+    "longitude": 103.88486
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Kallang-Paya Lebar Expressway 7.0 Km towards Tampines Expressway",
+    "latitude": 1.34634,
+    "longitude": 103.89845
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Kallang-Paya Lebar Expressway 1.3 Km towards East Coast Parkway",
+    "latitude": 1.31057,
+    "longitude": 103.87557
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Kallang-Paya Lebar Expressway 4.7 Km towards East Coast Parkway",
+    "latitude": 1.33159,
+    "longitude": 103.88673
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Kallang-Paya Lebar Expressway 7.4 Km towards East Coast Parkway",
+    "latitude": 1.34872,
+    "longitude": 103.89861
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Marina Coastal Expressway 3.6 Km towards Kallang-Paya Lebar Expressway",
+    "latitude": 1.27931,
+    "longitude": 103.87229
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Marina Coastal Expressway 3.6 Km towards Kallang-Paya Lebar Expressway",
+    "latitude": 1.2791,
+    "longitude": 103.87248
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Marina Coastal Expressway 2.8 Km towards Ayer Rajah Expressway",
+    "latitude": 1.27447,
+    "longitude": 103.86595
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Marina Coastal Expressway 2.8 Km towards Ayer Rajah Expressway",
+    "latitude": 1.27466,
+    "longitude": 103.86582
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Marina Coastal Expressway 4.3 Km towards Ayer Rajah Expressway",
+    "latitude": 1.28212,
+    "longitude": 103.87658
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Marina Coastal Expressway 4.3 Km towards Ayer Rajah Expressway",
+    "latitude": 1.28236,
+    "longitude": 103.87639
+  },
+  {
+    "type": "Fixed Speed Camera",
+    "location": "Marina Coastal Expressway 5.8 Km towards Ayer Rajah Expressway",
+    "latitude": 1.29409,
+    "longitude": 103.87581
+  },
+  {
+    "type": "Mobile Speed Camera",
+    "location": "Aviation Park Road towards Nicoll Drive",
+    "latitude": 1.36299,
+    "longitude": 104.020575
+  },
+  {
+    "type": "Mobile Speed Camera",
+    "location": "Lim Chu Kang Road towards Neo Tiew Road",
+    "latitude": 1.392157,
+    "longitude": 103.698591
+  },
+  {
+    "type": "Mobile Speed Camera",
+    "location": "Punggol Central towards Pasir Ris Industrial Drive 1",
+    "latitude": 1.399077,
+    "longitude": 103.911693
+  },
+  {
+    "type": "Mobile Speed Camera",
+    "location": "Seletar Link towards Seletar North Link",
+    "latitude": 1.407429,
+    "longitude": 103.884916
+  },
+  {
+    "type": "Mobile Speed Camera",
+    "location": "Yishun Avenue 1 towards Yishun Avenue 8",
+    "latitude": 1.41181,
+    "longitude": 103.83412
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Ang Mo Kio Avenue 1 towards Boundary Road",
+    "latitude": 1.364893,
+    "longitude": 103.840427
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Ang Mo Kio Avenue 1 towards Upper Thomson Road",
+    "latitude": 1.364797,
+    "longitude": 103.840386
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Ang Mo Kio Avenue 5 towards Buangkok Green",
+    "latitude": 1.378538,
+    "longitude": 103.865862
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Ang Mo Kio Avenue 5 towards Yio Chu Kang Road",
+    "latitude": 1.378424,
+    "longitude": 103.865873
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Ayer Rajah Expressway towards Marina Coastal Expressway",
+    "latitude": 1.322237,
+    "longitude": 103.670623
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Ayer Rajah Expressway towards Tuas Checkpoint",
+    "latitude": 1.322071,
+    "longitude": 103.670653
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Braddell Road towards Bartley Road",
+    "latitude": 1.343771,
+    "longitude": 103.850753
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Braddell Road towards Lornie Road",
+    "latitude": 1.343664,
+    "longitude": 103.850738
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Bukit Timah Expressway towards Pan Island Expressway",
+    "latitude": 1.35675,
+    "longitude": 103.783577
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Bukit Timah Expressway towards Woodlands Checkpoint",
+    "latitude": 1.356611,
+    "longitude": 103.783417
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Central Expressway towards Ayer Rajah Expressway",
+    "latitude": 1.361775,
+    "longitude": 103.85885
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Central Expressway towards Seletar Expressway",
+    "latitude": 1.361849,
+    "longitude": 103.858654
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Clementi Avenue 6 towards Ayer Rajah Expressway",
+    "latitude": 1.320817,
+    "longitude": 103.763858
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Clementi Avenue 6 towards Pan Island Expressway",
+    "latitude": 1.320837,
+    "longitude": 103.763787
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Commonwealth Avenue West towards Boon Lay Way",
+    "latitude": 1.311444,
+    "longitude": 103.77834
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Commonwealth Avenue West towards Commonwealth Avenue",
+    "latitude": 1.311672,
+    "longitude": 103.778534
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "East Coast Parkway towards Airport Boulevard",
+    "latitude": 1.30394,
+    "longitude": 103.918695
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "East Coast Parkway towards Marina Coastal Expressway",
+    "latitude": 1.303753,
+    "longitude": 103.918745
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Jalan Buroh towards Pioneer Road",
+    "latitude": 1.314275,
+    "longitude": 103.712791
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Kranji Expressway towards Bukit Timah Expressway",
+    "latitude": 1.388056,
+    "longitude": 103.743196
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Kranji Expressway towards Pan Island Expressway",
+    "latitude": 1.387951,
+    "longitude": 103.743281
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Lentor Avenue towards Ang Mo Kio Avenue 6",
+    "latitude": 1.39222,
+    "longitude": 103.837231
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Lentor Avenue towards Yishun Avenue 2",
+    "latitude": 1.39212,
+    "longitude": 103.837165
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Lornie Road towards Adam Road",
+    "latitude": 1.34036,
+    "longitude": 103.832183
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Lornie Road towards Braddell Road",
+    "latitude": 1.340429,
+    "longitude": 103.832194
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Mandai Road towards Mandai Ave",
+    "latitude": 1.4126695,
+    "longitude": 103.7888087
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Mandai Road towards Woodlands Road",
+    "latitude": 1.4125147,
+    "longitude": 103.7895678
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Nicoll Highway towards Esplanade Drive",
+    "latitude": 1.300587,
+    "longitude": 103.863147
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Nicoll Highway towards Guillemard Road",
+    "latitude": 1.300676,
+    "longitude": 103.863101
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Pan Island Expressway towards Airport Boulevard",
+    "latitude": 1.325413,
+    "longitude": 103.902418
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Pan Island Expressway towards Airport Boulevard",
+    "latitude": 1.329774,
+    "longitude": 103.844474
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Pan Island Expressway towards Airport Boulevard",
+    "latitude": 1.342998,
+    "longitude": 103.686401
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Pan Island Expressway towards Tuas Road",
+    "latitude": 1.325253,
+    "longitude": 103.902452
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Pan Island Expressway towards Tuas Road",
+    "latitude": 1.329592,
+    "longitude": 103.84447
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Pan Island Expressway towards Tuas Road",
+    "latitude": 1.342824,
+    "longitude": 103.686534
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Tampines Avenue 10 towards Bartley Road East",
+    "latitude": 1.353589,
+    "longitude": 103.928005
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Tampines Avenue 10 towards Tampines Expressway",
+    "latitude": 1.353661,
+    "longitude": 103.927844
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Tampines Avenue 5 towards Simei Avenue",
+    "latitude": 1.348435,
+    "longitude": 103.942033
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Tampines Avenue 5 towards Tampines Industrial Avenue 3",
+    "latitude": 1.348413,
+    "longitude": 103.941928
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Tampines Expressway towards Pan Island Expressway",
+    "latitude": 1.391623,
+    "longitude": 103.909522
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Tampines Expressway towards Pan Island Expressway",
+    "latitude": 1.401224,
+    "longitude": 103.872369
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Tampines Expressway towards Seletar Expressway",
+    "latitude": 1.39151,
+    "longitude": 103.909364
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Tampines Expressway towards Seletar Expressway",
+    "latitude": 1.401071,
+    "longitude": 103.872368
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Upper Bukit Timah Road towards Jalan Anak Bukit",
+    "latitude": 1.344884,
+    "longitude": 103.774748
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Upper Thomson Road towards Lornie Road",
+    "latitude": 1.363822,
+    "longitude": 103.828125
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Upper Thomson Road towards Sembawang Road",
+    "latitude": 1.363833,
+    "longitude": 103.827952
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "West Coast Highway towards Jalan Buroh",
+    "latitude": 1.289245,
+    "longitude": 103.773392
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "West Coast Highway towards Jalan Buroh",
+    "latitude": 1.301656,
+    "longitude": 103.762136
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "West Coast Highway towards Pasir Panjang Road",
+    "latitude": 1.289383,
+    "longitude": 103.773434
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "West Coast Highway towards Pasir Panjang Road",
+    "latitude": 1.301713,
+    "longitude": 103.762249
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Woodlands Avenue 12 towards Woodlands Avenue 10",
+    "latitude": 1.436309,
+    "longitude": 103.806888
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Woodlands Avenue 2 towards Riverside Road",
+    "latitude": 1.430453,
+    "longitude": 103.787296
+  },
+  {
+    "type": "Police Speed Laser Cameras",
+    "location": "Woodlands Avenue 2 towards Seletar Expressway",
+    "latitude": 1.43043,
+    "longitude": 103.787411
+  }
+]

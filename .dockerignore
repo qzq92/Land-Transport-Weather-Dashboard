@@ -42,7 +42,8 @@ frontend/coverage/
 logs/
 *.log
 data/*
-!data/lta_camera_id_mapping.csv
+!data/lta_camera_id_mapping.json
+!data/speed_camera.json
 !data/MRTLRTStations.csv
 model_weights/
 

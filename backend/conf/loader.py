@@ -6,7 +6,7 @@ from typing import Any
 
 import yaml
 
-CONFIG_PATH = Path(__file__).with_name("config.yaml")
+CONFIG_PATH = Path(__file__).with_name("data_source_config.yml")
 
 
 @lru_cache(maxsize=1)

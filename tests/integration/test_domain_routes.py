@@ -1,8 +1,8 @@
 """Integration tests across routers, services, cache, and mocked HTTP."""
 
 import httpx
+from backend.conf.settings import Settings
 from backend.main import create_app
-from backend.settings import Settings
 from fastapi.testclient import TestClient
 
 
@@ -17,6 +17,7 @@ def make_app(handler):
     return create_app(
         settings,
         http_transport=httpx.MockTransport(handler),
+        refresh_speed_cameras_on_startup=False,
     )
 
 

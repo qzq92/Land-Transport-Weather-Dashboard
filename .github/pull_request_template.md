@@ -24,7 +24,7 @@
 ## Checklist
 
 - [ ] Behaviour changes include or update unit tests (success and failure paths where relevant)
-- [ ] Provider URLs stay in `backend/conf/config.yaml`; no secrets or PII in logs or commits
+- [ ] Provider URLs stay in `backend/conf/data_source_config.yml`; no secrets or PII in logs or commits
 - [ ] OpenAPI contract paths remain valid when API routes change
 - [ ] README or operator docs updated if setup, env vars, or behaviour changed
 - [ ] Docker Compose smoke path still works for deployment-impacting changes

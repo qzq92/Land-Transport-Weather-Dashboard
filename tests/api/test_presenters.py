@@ -1047,9 +1047,17 @@ def test_transport_view_includes_toggleable_road_map_layers() -> None:
     assert {point["category"] for point in result["points"]} == {
         "taxi",
         "camera",
+        "speed-camera",
         "incident",
         "vms",
     }
+    speed_cameras = [
+        point for point in result["points"] if point["category"] == "speed-camera"
+    ]
+    assert len(speed_cameras) == 91
+    speed_camera = speed_cameras[0]
+    assert speed_camera["name"] == "Ayer Rajah Expressway towards City"
+    assert speed_camera["detail"] == "Fixed Speed Camera"
 
 
 def test_vehicular_structures_view_normalizes_geojson_polygons() -> None:

@@ -9,6 +9,7 @@ from pydantic import StringConstraints
 from redis.exceptions import RedisError
 
 from backend.bus_views import bus_service_view, bus_stop_locations, buses_view
+from backend.exceptions import UpstreamError
 from backend.presenters import (
     cameras_view,
     crowding_view,
@@ -40,7 +41,6 @@ from backend.services import (
     WeatherService,
     gather_named,
 )
-from backend.upstream import UpstreamError
 
 Latitude = Annotated[float, Query(ge=-90, le=90)]
 Longitude = Annotated[float, Query(ge=-180, le=180)]
@@ -514,6 +514,7 @@ async def transport_summary(request: Request) -> ApiResponse:
             for resource in resources
         } | {"structures": service.vehicular_structures}
     )
+    payloads["speed_cameras"] = {"value": list(service.speed_camera_records)}
     return ApiResponse(data=transport_view(payloads), meta=metadata)
 
 

@@ -12,8 +12,8 @@ from typing import Any, Protocol
 
 from redis.exceptions import RedisError
 
+from backend.conf.settings import Settings
 from backend.schemas import ApiResponse, CacheMetadata, CacheState
-from backend.settings import Settings
 
 
 class AsyncRedis(Protocol):

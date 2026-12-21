@@ -73,6 +73,7 @@ const categoryColours: Record<string, string> = {
   dengue: "#ff6b6b",
   incident: "#ff6b6b",
   camera: "#c69cff",
+  "speed-camera": "#ff9f43",
   transit: "#52e0a1",
   environment: "#f5d76e",
   taxi: "#ffd166",

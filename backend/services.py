@@ -7,13 +7,18 @@ from math import asin, cos, radians, sin, sqrt
 from typing import Any, ClassVar, Literal
 
 from backend.bus_views import buses_view
-from backend.cache import JsonCache
 from backend.conf.loader import CONFIG
+from backend.conf.settings import Settings
+from backend.exceptions import UpstreamError
 from backend.healthcare import healthcare_view
 from backend.lta_pages import paged_lta_values, secure_batch_link
+from backend.redis.cache import JsonCache
 from backend.schemas import ApiResponse
-from backend.settings import Settings
-from backend.upstream import UpstreamClient, UpstreamError
+from backend.speed_camera_locations import (
+    normalize_speed_camera_records,
+    speed_camera_locations,
+)
+from backend.upstream import UpstreamClient
 
 RealtimeMetric = Literal[
     "air-temperature",
@@ -410,6 +415,44 @@ class HealthcareService(ProviderService):
 
 class TransportService(ProviderService):
     """Road transport, taxi, carpark, and EV data."""
+
+    def __init__(
+        self,
+        upstream: UpstreamClient,
+        cache: JsonCache,
+        settings: Settings,
+    ) -> None:
+        super().__init__(upstream, cache, settings)
+        self.speed_camera_records = speed_camera_locations()
+
+    async def refresh_speed_camera_records(self) -> int:
+        """Replace the bundled snapshot with validated Data.gov.sg records."""
+        payload = await self.upstream.get_json(
+            CONFIG["SPEED_CAMERAS_DATASET_API_URL"],
+            headers=self.data_gov_headers(),
+        )
+        if not isinstance(payload, dict) or payload.get("success") is not True:
+            raise UpstreamError("Data.gov.sg speed-camera response was invalid", 502)
+        result = payload.get("result")
+        if not isinstance(result, dict):
+            raise UpstreamError("Data.gov.sg speed-camera response was invalid", 502)
+        records = result.get("records")
+        if not isinstance(records, list):
+            raise UpstreamError("Data.gov.sg speed-camera response was invalid", 502)
+
+        locations = normalize_speed_camera_records(records)
+        total = result.get("total")
+        if (
+            not locations
+            or len(locations) != len(records)
+            or (isinstance(total, int) and total != len(records))
+        ):
+            raise UpstreamError(
+                "Data.gov.sg returned an incomplete speed-camera dataset",
+                502,
+            )
+        self.speed_camera_records = locations
+        return len(locations)
 
     async def resource(
         self,

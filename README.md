@@ -159,8 +159,10 @@ time. Data limitations appear in a status banner.
 
 ![Road and Transport network map with live counts and current road advisories](assets/img/road_transport.jpg)
 
-An operations map with taxi, camera, road-incident, and variable-message-sign
-layers. Cameras and road alerts are enabled by default. The optional
+An operations map with taxi, live traffic-camera, speed-camera, road-incident,
+and variable-message-sign layers. Cameras and road alerts are enabled by
+default; speed cameras are optional. Speed-camera markers refresh from
+Data.gov.sg at API startup, with `data/speed_camera.json` as a fallback. The optional
 **Bridges / Underpasses / Flyovers** layer displays LTA's polygon structures
 with a consistent style and hover details. Network metrics and road advisories
 sit to the left of the map; rail advisories sit to the right. On desktop, the
@@ -181,7 +183,7 @@ for supported expressways.
 ![Traffic camera gallery showing named checkpoint and expressway feeds](assets/img/traffic_conditions_from_lta_traffic_cameras.jpg)
 
 A dense gallery of traffic-camera images. Names come from
-`data/lta_camera_id_mapping.csv`.
+`data/lta_camera_id_mapping.json`.
 
 ### Station crowding (`/transit/crowding`)
 
@@ -254,14 +256,19 @@ enabled layers. If they have no mapped facilities, the map displays a notice.
 
 ```
 backend/               # FastAPI routes, services, provider clients, Redis cache
-  conf/config.yaml     # Static provider URLs and dataset configuration
+  conf/
+    data_source_config.yml  # Static provider URLs and dataset configuration
+    settings.py             # Runtime environment settings
+  startup/             # Lifespan resource setup and startup checks
   schemas.py           # FastAPI request and response schemas
   contracts.py         # External-provider payload contracts
 frontend/              # Strict TypeScript React application
-docker/                # API/web images and Nginx configuration
+docker/                # API/web images, Nginx, and build-only data utilities
+  scripts/             # Camera mapping refresh utility and parser dependency
 compose.yaml           # Web, API, and Redis development/production stack
 data/
-  lta_camera_id_mapping.csv  # Traffic-camera ID to location name
+  lta_camera_id_mapping.json # Traffic-camera ID to display-name mapping
+  speed_camera.json          # Static speed-camera locations
   MRTLRTStations.csv         # MRT/LRT station code to name
 tests/
   api/                 # FastAPI route and presenter tests
@@ -273,17 +280,22 @@ tests/
 ## Data sources
 
 Provider URLs and dataset IDs remain centralized in
-`backend/conf/config.yaml` and are loaded with `yaml.safe_load`.
+`backend/conf/data_source_config.yml` and are loaded with `yaml.safe_load`.
 
 - **Data.gov.sg**: realtime temperature, rainfall, humidity, wind, lightning,
   flood alerts, 70 km weather-radar images, PSI, UV, WBGT, 2-hour/24-hour
   forecasts, taxi availability, traffic cameras, dengue/Zika clusters, and
   public amenities (parks, sports fields, recycling bins, and hawker centres),
-  plus the LTA vehicular bridge, underpass, and flyover GeoJSON dataset.
+  speed-camera location data, plus the LTA vehicular bridge, underpass, and
+  flyover GeoJSON dataset. Speed-camera locations are fetched from the
+  [speed-camera dataset](https://data.gov.sg/datasets/d_983804de2bc016f53e44031d85d1ec8a/view)
+  at API startup; `data/speed_camera.json` is the fallback snapshot used if
+  Data.gov.sg is unavailable.
 - **LTA DataMall**: traffic incidents, faulty traffic lights, variable message
   signs, travel times, carpark availability, taxi stands, bicycle parking,
   EV chargers (EVCBatch), bus stops/services/arrivals, train status,
-  crowding, and crowd forecasts.
+  crowding, and crowd forecasts. Traffic-camera display names are generated
+  from [Annex G of the DataMall API User Guide](https://datamall.lta.gov.sg/content/dam/datamall/datasets/LTA_DataMall_API_User_Guide.pdf).
 - **OneMap**: address search, authentication, and night map tiles. Starting
   zoom and enabled layers vary by page.
 
@@ -334,7 +346,7 @@ container with `docker compose up -d api`. Without OneMap credentials, address
 search returns `503`; public map tiles do not require these credentials.
 
 See [Configuration](#configuration) for runtime settings and for the
-provider URLs in `backend/conf/config.yaml`.
+provider URLs in `backend/conf/data_source_config.yml`.
 
 ### Programming language and frameworks
 
@@ -359,6 +371,21 @@ provider credentials to `.env`, then start the stack:
 ```bash
 docker compose up --build
 ```
+
+The API image build fetches the latest DataMall API User Guide, parses Annex G,
+and refreshes the image's `data/lta_camera_id_mapping.json` before packaging it.
+The build fails if the PDF cannot be fetched or its Annex G table cannot be
+validated, rather than silently using an old mapping. To refresh the checked-in
+JSON before a local build, run:
+
+```bash
+uv run --no-project --with-requirements \
+  docker/scripts/requirements-camera-mapping.txt \
+  python docker/scripts/update_camera_mapping.py
+```
+
+The script updates `data/lta_camera_id_mapping.json` atomically and leaves the
+existing file unchanged if fetching or parsing fails.
 
 Open [http://localhost:8080](http://localhost:8080). Compose persists Redis
 data in the named `redis-data` volume and waits for API/Redis health checks.
@@ -412,10 +439,10 @@ npm run build
 
 ## Configuration
 
-Runtime settings come from environment variables (see `.env.example`). Compose
-injects them into the API container. Static provider URLs live in
-`backend/conf/config.yaml` and are loaded with `yaml.safe_load`. Credentials
-are never written into that file.
+Runtime settings are defined in `backend/conf/settings.py` and come from
+environment variables (see `.env.example`). Compose injects them into the API
+container. Static provider URLs live in `backend/conf/data_source_config.yml`
+and are loaded with `yaml.safe_load`. Credentials are never written there.
 
 The defaults below describe the Compose setup and `.env.example` unless noted.
 
@@ -452,12 +479,14 @@ These settings do not affect the load colours used for arrival times.
 
 ### Provider URLs
 
-Each key in `backend/conf/config.yaml` is a public endpoint. Change a key here
-when a provider moves a feed; do not hardcode the URL in a route or client.
+Each key in `backend/conf/data_source_config.yml` is a public endpoint. Update
+it there when a provider moves a feed; do not hardcode the URL in a route or
+client.
 
 | Key | Purpose |
 | --- | --- |
 | `DATA_GOV_REALTIME_API_BASE` | Data.gov.sg v2 realtime API root, including weather sensor readings |
+| `SPEED_CAMERAS_DATASET_API_URL` | Published Data.gov.sg speed-camera records loaded at API startup |
 | `TAXI_API_URL` | Available-taxi locations |
 | `TRAFFIC_IMAGES_API_URL` | Traffic-camera image metadata |
 | `WEATHER_2H_FORECAST_URL` | Two-hour area weather forecast |
@@ -518,7 +547,7 @@ repository CodeQL feature set is enabled for your org.
 
 ## How development is structured
 
-- Keep provider URLs centralized in `backend/conf/config.yaml`.
+- Keep provider URLs centralized in `backend/conf/data_source_config.yml`.
 - Keep route handlers thin; provider access belongs in backend clients and
   normalization/caching belongs in services.
 - Keep React server state in TanStack Query and local interaction state inside
@@ -541,13 +570,16 @@ repository CodeQL feature set is enabled for your org.
   charts from selected datasets.
 - Some LTA traffic-camera images may be unavailable as feeds are retired.
   Unmapped camera IDs fall back to the provider ID when
-  `data/lta_camera_id_mapping.csv` has no name.
+  `data/lta_camera_id_mapping.json` has no name.
 - The rail banner uses LTA's aggregate train-status value. "View all lines"
   lists each line, but a disruption is not attributed to a specific line.
 - Crowd realtime and forecast grids stay empty when LTA DataMall returns
   HTTP 403 for the configured key. The station-by-time grid renders once
   that feed is authorized.
-- Road and nearby pages do not yet include ERP gantries or speed cameras.
+- Road and nearby pages do not yet include ERP gantries. The speed-camera
+  source dataset covers January–December 2019 and was last updated in June 2024,
+  so startup refreshes reproduce the currently published data rather than
+  guaranteeing camera deployments are current.
 - Cache refresh is request-driven. A dedicated refresh worker should be added
   only if production measurements show unacceptable cold-cache latency.
 

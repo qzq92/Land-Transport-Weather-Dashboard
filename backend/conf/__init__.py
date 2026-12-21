@@ -1,1 +1,1 @@
-"""Backend configuration loaded from YAML."""
+"""Backend runtime settings and data source configuration."""

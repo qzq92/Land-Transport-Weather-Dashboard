@@ -3,10 +3,11 @@
 import re
 from datetime import UTC, datetime, timedelta
 from math import asin, cos, radians, sin, sqrt
-from typing import Any
+from typing import Any, cast
 
 from backend.camera_locations import camera_locations
 from backend.contracts import DataGovPayload
+from backend.speed_camera_locations import speed_camera_locations
 from backend.station_locations import station_location_records, station_name_for
 
 
@@ -1036,6 +1037,22 @@ def transport_view(payloads: dict[str, Any]) -> dict[str, Any]:
         if (latitude := _coordinate(record)[0]) is not None
         if (longitude := _coordinate(record)[1]) is not None
     ]
+    speed_camera_records = _records(payloads.get("speed_cameras"))
+    if not speed_camera_records:
+        speed_camera_records = [
+            cast(dict[str, Any], camera) for camera in speed_camera_locations()
+        ]
+    speed_camera_points = [
+        {
+            "id": f"speed-camera-{index}",
+            "name": camera["location"],
+            "latitude": camera["latitude"],
+            "longitude": camera["longitude"],
+            "category": "speed-camera",
+            "detail": camera["type"],
+        }
+        for index, camera in enumerate(speed_camera_records)
+    ]
     return {
         "metrics": [
             {
@@ -1077,6 +1094,7 @@ def transport_view(payloads: dict[str, Any]) -> dict[str, Any]:
             ],
             *incident_points,
             *vms_points,
+            *speed_camera_points,
         ],
         "incidents": alerts,
         "train_status": [],

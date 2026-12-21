@@ -9,6 +9,7 @@ import { QueryState } from "../components/QueryState";
 const MAP_LAYERS = [
   { category: "taxi", label: "Taxi" },
   { category: "camera", label: "Cameras" },
+  { category: "speed-camera", label: "Speed cameras" },
   { category: "incident", label: "Road alerts" },
   { category: "vms", label: "VMS" },
   { category: "structures", label: "Bridges / Underpasses / Flyovers" },

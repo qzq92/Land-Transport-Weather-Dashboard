@@ -1,8 +1,8 @@
 """API behavior, health, CORS, and validation tests."""
 
 import httpx
+from backend.conf.settings import Settings
 from backend.main import create_app
-from backend.settings import Settings
 from fastapi.testclient import TestClient
 
 
@@ -26,8 +26,76 @@ def build_client(
     app = create_app(
         settings,
         http_transport=httpx.MockTransport(handler),
+        refresh_speed_cameras_on_startup=False,
     )
     return TestClient(app), app
+
+
+def test_speed_camera_records_refresh_from_datagov_on_startup() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/action/datastore_search":
+            assert (
+                request.url.params["resource_id"]
+                == "d_983804de2bc016f53e44031d85d1ec8a"
+            )
+            return httpx.Response(
+                200,
+                json={
+                    "success": True,
+                    "result": {
+                        "total": 1,
+                        "records": [
+                            {
+                                "type_of_speed_camera": "Fixed Speed Camera",
+                                "location": "Test Road",
+                                "location_latitude": "1.3",
+                                "location_longitude": "103.8",
+                            }
+                        ],
+                    },
+                },
+            )
+        return httpx.Response(200, json={})
+
+    app = create_app(
+        Settings(_env_file=None, redis_url=None),
+        http_transport=httpx.MockTransport(handler),
+    )
+
+    with TestClient(app) as client:
+        assert app.state.services.transport.speed_camera_records == (
+            {
+                "type": "Fixed Speed Camera",
+                "location": "Test Road",
+                "latitude": 1.3,
+                "longitude": 103.8,
+            },
+        )
+        response = client.get("/api/v1/transport")
+
+    speed_camera = next(
+        point
+        for point in response.json()["data"]["points"]
+        if point["category"] == "speed-camera"
+    )
+    assert speed_camera["name"] == "Test Road"
+    assert speed_camera["detail"] == "Fixed Speed Camera"
+
+
+def test_speed_camera_startup_refresh_failure_uses_bundled_snapshot() -> None:
+    def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(503)
+
+    app = create_app(
+        Settings(_env_file=None, redis_url=None),
+        http_transport=httpx.MockTransport(handler),
+    )
+
+    with TestClient(app):
+        records = app.state.services.transport.speed_camera_records
+
+    assert len(records) == 91
+    assert records[0]["location"] == "Ayer Rajah Expressway towards City"
 
 
 def test_health_and_lifespan_owned_http_client() -> None:

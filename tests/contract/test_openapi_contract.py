@@ -1,8 +1,8 @@
 """Public API contract tests."""
 
 import pytest
+from backend.conf.settings import Settings
 from backend.main import create_app
-from backend.settings import Settings
 from pydantic import ValidationError
 
 

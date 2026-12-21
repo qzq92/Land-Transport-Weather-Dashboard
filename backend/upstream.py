@@ -4,14 +4,7 @@ from typing import Any
 
 import httpx
 
-
-class UpstreamError(Exception):
-    """Safe error raised when an external provider cannot serve a request."""
-
-    def __init__(self, detail: str, status_code: int = 502) -> None:
-        super().__init__(detail)
-        self.detail = detail
-        self.status_code = status_code
+from backend.exceptions import UpstreamError
 
 
 class UpstreamClient:
@@ -42,21 +35,8 @@ class UpstreamClient:
         headers: dict[str, str] | None = None,
     ) -> str:
         """GET and return a successful response body as text."""
-        try:
-            response = await self.client.get(url, headers=headers)
-            response.raise_for_status()
-            return response.text
-        except httpx.HTTPStatusError as error:
-            status = error.response.status_code
-            mapped_status = 503 if status in {408, 425, 429} or status >= 500 else 502
-            raise UpstreamError(
-                f"Upstream provider returned HTTP {status}",
-                mapped_status,
-            ) from error
-        except httpx.TimeoutException as error:
-            raise UpstreamError("Upstream provider timed out", 504) from error
-        except httpx.RequestError as error:
-            raise UpstreamError("Upstream provider is unavailable", 503) from error
+        response = await self._request_response("GET", url, headers=headers)
+        return response.text
 
     async def post_json(
         self,
@@ -79,10 +59,25 @@ class UpstreamClient:
         url: str,
         **kwargs: Any,
     ) -> Any:
+        response = await self._request_response(method, url, **kwargs)
+        try:
+            return response.json()
+        except ValueError as error:
+            raise UpstreamError(
+                "Upstream provider returned invalid JSON",
+                502,
+            ) from error
+
+    async def _request_response(
+        self,
+        method: str,
+        url: str,
+        **kwargs: Any,
+    ) -> httpx.Response:
         try:
             response = await self.client.request(method, url, **kwargs)
             response.raise_for_status()
-            return response.json()
+            return response
         except httpx.HTTPStatusError as error:
             status = error.response.status_code
             mapped_status = 503 if status in {408, 425, 429} or status >= 500 else 502
@@ -94,8 +89,3 @@ class UpstreamClient:
             raise UpstreamError("Upstream provider timed out", 504) from error
         except httpx.RequestError as error:
             raise UpstreamError("Upstream provider is unavailable", 503) from error
-        except ValueError as error:
-            raise UpstreamError(
-                "Upstream provider returned invalid JSON",
-                502,
-            ) from error
