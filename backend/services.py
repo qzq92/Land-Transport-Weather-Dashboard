@@ -9,11 +9,11 @@ from typing import Any, ClassVar, Literal
 from backend.bus_views import buses_view
 from backend.conf.loader import CONFIG
 from backend.conf.settings import Settings
+from backend.contracts import ApiResponse
 from backend.exceptions import UpstreamError
 from backend.healthcare import healthcare_view
 from backend.lta_pages import paged_lta_values, secure_batch_link
 from backend.redis.cache import JsonCache
-from backend.schemas import ApiResponse
 from backend.speed_camera_locations import (
     normalize_speed_camera_records,
     speed_camera_locations,

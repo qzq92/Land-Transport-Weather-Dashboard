@@ -4,8 +4,7 @@ import asyncio
 from collections.abc import Awaitable, Callable
 from typing import Any
 
-from backend.contracts import LtaODataPayload
-from backend.schemas import ApiResponse
+from backend.contracts import ApiResponse, LtaODataPayload
 
 CachedGet = Callable[..., Awaitable[ApiResponse]]
 

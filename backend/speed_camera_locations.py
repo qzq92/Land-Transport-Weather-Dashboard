@@ -4,7 +4,9 @@ import json
 import math
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, TypedDict
+from typing import Any
+
+from backend.contracts import SpeedCameraLocation
 
 SPEED_CAMERAS_FILE = (
     Path(__file__).resolve().parents[1] / "data" / "speed_camera.json"
@@ -16,15 +18,6 @@ def _number(value: Any) -> float | None:
         return float(value)
     except (OverflowError, TypeError, ValueError):
         return None
-
-
-class SpeedCameraLocation(TypedDict):
-    """Validated speed-camera type, location, and WGS84 coordinates."""
-
-    type: str
-    location: str
-    latitude: float
-    longitude: float
 
 
 @lru_cache(maxsize=1)
