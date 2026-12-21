@@ -1,5 +1,5 @@
 ---
-description: Project architecture, implementation, security, testing, readme content update and assistant conventions
+description: Project architecture, implementation, security, testing, readme content update, general coding standards and SonarQube quality rules and assistant conventions
 alwaysApply: true
 ---
 
@@ -57,3 +57,25 @@ alwaysApply: true
   - Acknowledgement: Data sources, map provider used with links to such sources
   - Quality and Security: Github workflow related implementation and existing code logic
   - License
+
+## Code Quality & SonarQube Compliance
+When creating or modifying files, adhere to the following workflow and coding standards:
+
+### 1. Preventive Standards (While Editing)
+- **Cognitive Complexity:** Keep functions small and focused. Avoid deeply nested loops or conditionals (keep cognitive complexity under 15). Extract complex logic into well-named helper functions.
+- **No Code Smells:** 
+  - Remove unused imports, variables, parameters, and dead code immediately.
+  - Do not leave commented-out code blocks.
+  - Avoid magic numbers and hardcoded strings; extract them into named constants.
+  - Avoid duplicated declarations; convert them into constants.
+- **Bug Prevention:** 
+  - Always handle null/undefined checks explicitly.
+  - Avoid empty catch blocks; log errors properly or rethrow them.
+- **Security Hotspots:** 
+  - Never hardcode secrets, API keys, or credentials.
+  - Sanitize all user inputs to prevent injection vulnerabilities.
+- **Duplication:** Follow DRY (Don't Repeat Yourself) principles; reuse existing utilities rather than duplicating logic across files.
+
+### 2. Post-Edit Verification (SonarQube Extension)
+- **Inspect IDE Diagnostics:** After editing any file, check the Problems / Diagnostics panel for warnings, errors, or code smells flagged by the SonarQube extension.
+- **Resolve Findings:** Fix all new and existing SonarQube diagnostics in the modified file before concluding your task.
