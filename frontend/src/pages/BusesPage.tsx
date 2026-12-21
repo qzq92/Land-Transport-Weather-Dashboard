@@ -1,6 +1,6 @@
 import { type FormEvent, useMemo, useState } from "react";
 import { useBusLocations, useBusRoute, useBuses } from "../api/queries";
-import type { BusArrival, GeoPoint } from "../api/schema";
+import type { GeoPoint } from "../api/schema";
 import {
   BusArrivalChip,
   WheelchairIcon,
@@ -13,20 +13,6 @@ import { EmptyState, QueryState } from "../components/QueryState";
 import { TransitSubnav } from "../components/TransitSubnav";
 import { formatBusArrival } from "../utils/busArrival";
 import { busLocationPoints } from "../utils/busLocations";
-
-/** Builds a sort key from a service number's leading digits. */
-function serviceRank(serviceNo: string): [number, string] {
-  const match = /^(\d+)/.exec(serviceNo);
-  return [match ? Number(match[1]) : Number.MAX_SAFE_INTEGER, serviceNo];
-}
-
-/** Returns the earliest predicted arrival across the next three buses. */
-function soonestMinutes(arrival: BusArrival): number {
-  const minutes = arrival.visits
-    .map((visit) => visit.minutes)
-    .filter((value): value is number => value !== null);
-  return minutes.length ? Math.min(...minutes) : Number.POSITIVE_INFINITY;
-}
 
 /** Colors route-stop markers by their service direction. */
 function routePointCategory(direction: string): string {
@@ -53,7 +39,6 @@ export default function BusesPage() {
   const [stopCode, setStopCode] = useState("");
   const [routeService, setRouteService] = useState("");
   const [serviceFilter, setServiceFilter] = useState("");
-  const [sortMode, setSortMode] = useState<"soonest" | "service">("soonest");
   const [showStops, setShowStops] = useState(false);
   const arrivalsQuery = useBuses(stopCode);
   const locationsQuery = useBusLocations(showStops);
@@ -63,23 +48,11 @@ export default function BusesPage() {
 
   const displayedArrivals = useMemo(() => {
     const filter = serviceFilter.trim().toLowerCase();
-    const rows = (arrivals?.arrivals ?? []).filter(
+    return (arrivals?.arrivals ?? []).filter(
       (arrival) =>
         !filter || arrival.service_no.toLowerCase().includes(filter),
     );
-    return [...rows].sort((left, right) => {
-      const [leftRank, leftName] = serviceRank(left.service_no);
-      const [rightRank, rightName] = serviceRank(right.service_no);
-      if (sortMode === "service") {
-        return leftRank - rightRank || leftName.localeCompare(rightName);
-      }
-      return (
-        soonestMinutes(left) - soonestMinutes(right) ||
-        leftRank - rightRank ||
-        leftName.localeCompare(rightName)
-      );
-    });
-  }, [arrivals?.arrivals, serviceFilter, sortMode]);
+  }, [arrivals?.arrivals, serviceFilter]);
 
   const stopPoints = useMemo<GeoPoint[]>(
     () =>
@@ -305,27 +278,6 @@ export default function BusesPage() {
           ) : (
             <>
               <div className="bus-arrival-toolbar">
-                <fieldset>
-                  <legend className="sr-only">Sort arrivals</legend>
-                  <label>
-                    <input
-                      type="radio"
-                      name="bus-sort"
-                      checked={sortMode === "soonest"}
-                      onChange={() => setSortMode("soonest")}
-                    />
-                    Soonest
-                  </label>
-                  <label>
-                    <input
-                      type="radio"
-                      name="bus-sort"
-                      checked={sortMode === "service"}
-                      onChange={() => setSortMode("service")}
-                    />
-                    Service no.
-                  </label>
-                </fieldset>
                 <label>
                   <span className="sr-only">Filter service</span>
                   <input

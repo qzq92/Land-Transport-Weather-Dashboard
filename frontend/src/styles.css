@@ -2546,14 +2546,6 @@ footer {
   gap: 0.6rem;
 }
 
-.bus-arrival-toolbar fieldset {
-  display: flex;
-  gap: 0.85rem;
-  margin: 0;
-  border: 0;
-  padding: 0;
-}
-
 .bus-arrival-toolbar label {
   display: flex;
   align-items: center;
@@ -2562,8 +2554,7 @@ footer {
   font-size: 0.78rem;
 }
 
-.bus-arrival-toolbar input[type="text"],
-.bus-arrival-toolbar input:not([type="radio"]) {
+.bus-arrival-toolbar input {
   min-width: 180px;
 }
 
@@ -2652,13 +2643,13 @@ footer {
   min-height: 2.35rem;
   align-items: center;
   justify-content: center;
-  padding: 0.35rem 1rem 0.35rem 0.6rem;
+  padding: 0.35rem 0.6rem 0.35rem 1rem;
   clip-path: polygon(
-    0 0,
-    calc(100% - 0.65rem) 0,
-    100% 50%,
-    calc(100% - 0.65rem) 100%,
-    0 100%
+    0 50%,
+    0.65rem 0,
+    100% 0,
+    100% 100%,
+    0.65rem 100%
   );
   color: var(--bus-operator-text, #fff);
   background: var(--bus-operator-color, #4169e1);
