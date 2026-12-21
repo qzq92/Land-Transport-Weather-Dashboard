@@ -10,7 +10,11 @@ vi.mock("../api/queries", () => ({
     error: null,
     data: {
       data: {
-        metrics: [],
+        metrics: [
+          { id: "psi", label: "PSI", value: 22 },
+          { id: "uv", label: "UV", value: 3, unit: "index" },
+          { id: "wbgt", label: "WBGT", value: 28.5, unit: "°C" },
+        ],
         regions: [],
         uv_index: [],
         clusters: [
@@ -76,6 +80,44 @@ describe("environment cluster lists", () => {
       exposureHeading.compareDocumentPosition(psiHeading)
         & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it("shows PSI, UV, and WBGT indicators with units in their titles", () => {
+    render(<EnvironmentPage />);
+
+    const indicatorPanel = screen
+      .getByText("PSI (index)")
+      .closest(".environment-metric-grid");
+    expect(indicatorPanel).toBeInTheDocument();
+    expect(
+      Array.from(indicatorPanel?.querySelectorAll(".metric-label") ?? []).map(
+        (label) => label.textContent,
+      ),
+    ).toEqual(["PSI (index)", "UV (index)", "WBGT (°C)"]);
+    expect(indicatorPanel?.querySelectorAll(".metric-card")).toHaveLength(3);
+  });
+
+  it("renders PSI color bands with their labels and ranges", () => {
+    const { container } = render(<EnvironmentPage />);
+    const bands = Array.from(
+      container.querySelectorAll(".psi-legend > div"),
+    );
+
+    expect(
+      bands.map(
+        (band) =>
+          `${band.querySelector("dt")?.textContent} ${band.querySelector("dd")?.textContent}`,
+      ),
+    ).toEqual([
+      "Good 0–50",
+      "Moderate 51–100",
+      "Unhealthy 101–200",
+      "Very unhealthy 201–300",
+      "Hazardous 301+",
+    ]);
+    expect(
+      bands.every((band) => band.querySelector(".psi-legend-bar") !== null),
+    ).toBe(true);
   });
 
   it("shows dengue and zika cluster lists without enabling map layers", () => {

@@ -6,10 +6,20 @@ import { MetricGrid } from "../components/PageElements";
 import { QueryState } from "../components/QueryState";
 import { TimeSeriesChart } from "../components/TimeSeriesChart";
 
+const ENVIRONMENT_METRIC_LABELS: Record<string, string> = {
+  psi: "PSI (index)",
+  uv: "UV (index)",
+  wbgt: "WBGT (°C)",
+};
+
 /** PSI regions, UV trends, and optional disease-cluster map layers. */
 export default function EnvironmentPage() {
   const query = useEnvironment();
   const data = query.data?.data;
+  const environmentMetrics = (data?.metrics ?? []).map((metric) => {
+    const label = ENVIRONMENT_METRIC_LABELS[metric.id];
+    return label ? { ...metric, label, unit: undefined } : metric;
+  });
   const [showPsiRegions, setShowPsiRegions] = useState(true);
   const [showZikaClusters, setShowZikaClusters] = useState(false);
   const [showDengueClusters, setShowDengueClusters] = useState(false);
@@ -199,14 +209,49 @@ export default function EnvironmentPage() {
               </DataPanel>
               <DataPanel title="Air quality (PSI)" eyebrow="Current status">
                 <div className="environment-metric-grid">
-                  <MetricGrid metrics={data.metrics ?? []} />
+                  <MetricGrid metrics={environmentMetrics} />
                 </div>
                 <dl className="psi-legend">
-                  <div><dt>Good</dt><dd>0–50</dd></div>
-                  <div><dt>Moderate</dt><dd>51–100</dd></div>
-                  <div><dt>Unhealthy</dt><dd>101–200</dd></div>
-                  <div><dt>Very unhealthy</dt><dd>201–300</dd></div>
-                  <div><dt>Hazardous</dt><dd>301+</dd></div>
+                  <div>
+                    <span
+                      className="psi-legend-bar psi-legend-bar-good"
+                      aria-hidden="true"
+                    />
+                    <dt>Good</dt>
+                    <dd>0–50</dd>
+                  </div>
+                  <div>
+                    <span
+                      className="psi-legend-bar psi-legend-bar-moderate"
+                      aria-hidden="true"
+                    />
+                    <dt>Moderate</dt>
+                    <dd>51–100</dd>
+                  </div>
+                  <div>
+                    <span
+                      className="psi-legend-bar psi-legend-bar-unhealthy"
+                      aria-hidden="true"
+                    />
+                    <dt>Unhealthy</dt>
+                    <dd>101–200</dd>
+                  </div>
+                  <div>
+                    <span
+                      className="psi-legend-bar psi-legend-bar-very-unhealthy"
+                      aria-hidden="true"
+                    />
+                    <dt>Very unhealthy</dt>
+                    <dd>201–300</dd>
+                  </div>
+                  <div>
+                    <span
+                      className="psi-legend-bar psi-legend-bar-hazardous"
+                      aria-hidden="true"
+                    />
+                    <dt>Hazardous</dt>
+                    <dd>301+</dd>
+                  </div>
                 </dl>
                 <section className="air-quality-explainer">
                   <h3>How are these colours decided?</h3>
