@@ -1,4 +1,4 @@
-"""Aggregate the domain routers used by the FastAPI application."""
+"""Aggregate top-level and nested UI-domain routers for FastAPI."""
 
 from fastapi import APIRouter
 

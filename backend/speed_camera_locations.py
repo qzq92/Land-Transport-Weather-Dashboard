@@ -20,6 +20,65 @@ def _number(value: Any) -> float | None:
         return None
 
 
+def _clean_text(value: Any) -> str | None:
+    if not isinstance(value, str):
+        return None
+    cleaned = value.strip()
+    return cleaned or None
+
+
+def _record_number(
+    record: dict[str, Any],
+    primary_key: str,
+    fallback_key: str,
+) -> float | None:
+    value = record.get(primary_key)
+    if value is None:
+        value = record.get(fallback_key)
+    return _number(value)
+
+
+def _coordinates(
+    record: dict[str, Any],
+) -> tuple[float, float] | None:
+    latitude = _record_number(record, "latitude", "location_latitude")
+    longitude = _record_number(record, "longitude", "location_longitude")
+    if latitude is None or longitude is None:
+        return None
+    if (
+        not math.isfinite(latitude)
+        or not math.isfinite(longitude)
+        or not -90 <= latitude <= 90
+        or not -180 <= longitude <= 180
+    ):
+        return None
+    return latitude, longitude
+
+
+def _normalize_record(record: Any) -> SpeedCameraLocation | None:
+    if not isinstance(record, dict):
+        return None
+
+    camera_type = _clean_text(
+        record.get("type") or record.get("type_of_speed_camera")
+    )
+    location = _clean_text(record.get("location"))
+    if camera_type is None or location is None:
+        return None
+
+    coordinates = _coordinates(record)
+    if coordinates is None:
+        return None
+    latitude, longitude = coordinates
+
+    return {
+        "type": camera_type,
+        "location": location,
+        "latitude": latitude,
+        "longitude": longitude,
+    }
+
+
 @lru_cache(maxsize=1)
 def speed_camera_locations() -> tuple[SpeedCameraLocation, ...]:
     """Load valid camera locations from the checked-in JSON snapshot."""
@@ -37,40 +96,9 @@ def normalize_speed_camera_records(
     """Validate camera records from the snapshot or Data.gov.sg response."""
     if not isinstance(records, list):
         return ()
-
     locations: list[SpeedCameraLocation] = []
     for record in records:
-        if not isinstance(record, dict):
-            continue
-        camera_type = record.get("type") or record.get("type_of_speed_camera")
-        location = record.get("location")
-        if not isinstance(camera_type, str) or not camera_type.strip():
-            continue
-        if not isinstance(location, str) or not location.strip():
-            continue
-        latitude_value = record.get("latitude")
-        if latitude_value is None:
-            latitude_value = record.get("location_latitude")
-        longitude_value = record.get("longitude")
-        if longitude_value is None:
-            longitude_value = record.get("location_longitude")
-        latitude = _number(latitude_value)
-        longitude = _number(longitude_value)
-        if (
-            latitude is None
-            or longitude is None
-            or not math.isfinite(latitude)
-            or not math.isfinite(longitude)
-            or not -90 <= latitude <= 90
-            or not -180 <= longitude <= 180
-        ):
-            continue
-        locations.append(
-            {
-                "type": camera_type.strip(),
-                "location": location.strip(),
-                "latitude": latitude,
-                "longitude": longitude,
-            }
-        )
+        location = _normalize_record(record)
+        if location is not None:
+            locations.append(location)
     return tuple(locations)
