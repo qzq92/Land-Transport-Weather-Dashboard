@@ -9,6 +9,7 @@ from backend.camera_locations import camera_locations
 from backend.contracts import DataGovPayload
 from backend.speed_camera_locations import speed_camera_locations
 from backend.station_locations import station_location_records, station_name_for
+from backend.svy21 import svy21_to_wgs84
 
 
 def _records(payload: Any) -> list[dict[str, Any]]:
@@ -950,6 +951,86 @@ def vehicular_structures_view(payload: Any) -> list[dict[str, Any]]:
     return structures
 
 
+_FAULTY_LIGHT_ALARMS = {
+    "2": ("Blackout", "faulty-light-blackout"),
+    "13": ("Flashing yellow", "faulty-light-flashing-yellow"),
+}
+
+
+def _record_field_case_insensitive(
+    record: dict[str, Any],
+    field: str,
+) -> Any:
+    target = field.casefold()
+    return next(
+        (
+            value
+            for key, value in record.items()
+            if isinstance(key, str) and key.casefold() == target
+        ),
+        None,
+    )
+
+
+def faulty_traffic_lights_view(payload: Any) -> list[dict[str, Any]]:
+    """Convert LTA faulty-light SVY21 locations into styled map points."""
+    points: list[dict[str, Any]] = []
+    for index, record in enumerate(_records(payload)):
+        easting = _number(_record_field_case_insensitive(record, "xcoordinate"))
+        northing = _number(_record_field_case_insensitive(record, "ycoordinate"))
+        if easting is None or northing is None:
+            continue
+        coordinates = svy21_to_wgs84(easting, northing)
+        if coordinates is None:
+            continue
+
+        raw_alarm_type = _record_field_case_insensitive(record, "type")
+        numeric_alarm_type = _number(raw_alarm_type)
+        alarm_type = (
+            str(int(numeric_alarm_type))
+            if numeric_alarm_type is not None
+            and numeric_alarm_type.is_integer()
+            else str(raw_alarm_type or "").strip()
+        )
+        alarm = _FAULTY_LIGHT_ALARMS.get(alarm_type)
+        if alarm is None:
+            alarm_label = f"Technical alarm type {alarm_type or 'unknown'}"
+            category = "faulty-light-other"
+        else:
+            alarm_label, category = alarm
+
+        light_id = (
+            _first_text(
+                record,
+                "TrafficLightID",
+                "TrafficLightId",
+                "trafficLightCode",
+                "id",
+            )
+            or str(index + 1)
+        )
+        light_name = (
+            _first_text(record, "TrafficLightName", "Name")
+            or f"Traffic light {light_id}"
+        )
+        detail = (
+            f"{alarm_label} (technical alarm type {alarm_type})"
+            if alarm_type in _FAULTY_LIGHT_ALARMS
+            else alarm_label
+        )
+        points.append(
+            {
+                "id": f"faulty-light-{light_id}-{index}",
+                "name": light_name,
+                "latitude": coordinates[0],
+                "longitude": coordinates[1],
+                "category": category,
+                "detail": detail,
+            }
+        )
+    return points
+
+
 def transport_view(payloads: dict[str, Any]) -> dict[str, Any]:
     """Build summary cards and alert records from transport feeds."""
     incidents = _records(payloads.get("incidents"))
@@ -1053,6 +1134,9 @@ def transport_view(payloads: dict[str, Any]) -> dict[str, Any]:
         }
         for index, camera in enumerate(speed_camera_records)
     ]
+    faulty_light_points = faulty_traffic_lights_view(
+        payloads.get("faulty_lights")
+    )
     return {
         "metrics": [
             {
@@ -1095,6 +1179,7 @@ def transport_view(payloads: dict[str, Any]) -> dict[str, Any]:
             *incident_points,
             *vms_points,
             *speed_camera_points,
+            *faulty_light_points,
         ],
         "incidents": alerts,
         "train_status": [],

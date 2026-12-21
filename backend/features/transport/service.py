@@ -183,7 +183,14 @@ class TransportService(ProviderService):
 
     async def summary(self) -> ApiResponse:
         """Return the combined road transport view."""
-        resources = ("taxis", "incidents", "carparks", "cameras", "vms")
+        resources = (
+            "taxis",
+            "incidents",
+            "carparks",
+            "cameras",
+            "vms",
+            "faulty-lights",
+        )
         payloads, metadata = await collect_api_responses(
             {
                 resource: lambda value=resource: self.resource(value)

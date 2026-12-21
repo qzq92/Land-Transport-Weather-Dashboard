@@ -20,6 +20,22 @@ vi.mock("../api/queries", () => ({
             category: "speed-camera",
             detail: "Fixed Speed Camera",
           },
+          {
+            id: "faulty-light-1",
+            name: "Traffic light TL-001",
+            latitude: 1.3666667,
+            longitude: 103.8333333,
+            category: "faulty-light-blackout",
+            detail: "Blackout (technical alarm type 2)",
+          },
+          {
+            id: "faulty-light-2",
+            name: "Traffic light TL-002",
+            latitude: 1.3756,
+            longitude: 103.8423,
+            category: "faulty-light-flashing-yellow",
+            detail: "Flashing yellow (technical alarm type 13)",
+          },
         ],
         incidents: [
           {
@@ -81,6 +97,16 @@ describe("transport page layout", () => {
     expect(
       screen.queryByText("Ayer Rajah Expressway towards City"),
     ).not.toBeInTheDocument();
+
+    const faultyLightsLayer = screen.getByRole("button", {
+      name: "Faulty traffic lights",
+    });
+    expect(faultyLightsLayer).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("Traffic light TL-001")).toBeInTheDocument();
+    expect(screen.getByText("Traffic light TL-002")).toBeInTheDocument();
+    fireEvent.click(faultyLightsLayer);
+    expect(faultyLightsLayer).toHaveAttribute("aria-pressed", "false");
+    expect(screen.queryByText("Traffic light TL-001")).not.toBeInTheDocument();
 
     fireEvent.click(speedCameraLayer);
 

@@ -163,8 +163,10 @@ time. Data limitations appear in a status banner.
 ![Road and Transport network map with live counts and current road advisories](assets/img/road_transport.jpg)
 
 An operations map with taxi, live traffic-camera, speed-camera, road-incident,
-and variable-message-sign layers. Cameras and road alerts are enabled by
-default; speed cameras are optional. Speed-camera markers refresh from
+variable-message-sign, and faulty-traffic-light layers. Cameras, road alerts,
+and faulty traffic lights are enabled by default; speed cameras are optional.
+Fault-light coordinates are converted from SVY21, with blackout alarms shown
+in red and flashing-yellow alarms in yellow. Speed-camera markers refresh from
 Data.gov.sg at API startup, with `data/speed_camera.json` as a fallback. The optional
 **Bridges / Underpasses / Flyovers** layer displays LTA's polygon structures
 with a consistent style and hover details. Network metrics and road advisories

@@ -11,16 +11,26 @@ const MAP_LAYERS = [
   { category: "camera", label: "Cameras" },
   { category: "speed-camera", label: "Speed cameras" },
   { category: "incident", label: "Road alerts" },
+  { category: "faulty-lights", label: "Faulty traffic lights" },
   { category: "vms", label: "VMS" },
   { category: "structures", label: "Bridges / Underpasses / Flyovers" },
 ] as const;
 
-/** Road transport metrics, incidents, taxis, cameras, and VMS map layers. */
+const FAULTY_LIGHT_CATEGORY_PREFIX = "faulty-light-";
+
+function mapLayerCategory(category?: string): string {
+  if (category?.startsWith(FAULTY_LIGHT_CATEGORY_PREFIX)) {
+    return "faulty-lights";
+  }
+  return category ?? "";
+}
+
+/** Road transport metrics, incidents, fault lights, and related map layers. */
 export default function TransportPage() {
   const query = useTransport();
   const data = query.data?.data;
   const [activeLayers, setActiveLayers] = useState<Set<string>>(
-    () => new Set(["camera", "incident"]),
+    () => new Set(["camera", "incident", "faulty-lights"]),
   );
   const showStructures = activeLayers.has("structures");
 
@@ -98,7 +108,7 @@ export default function TransportPage() {
               </div>
               <MapView
                 points={(data.points ?? []).filter((point) =>
-                  activeLayers.has(point.category ?? ""),
+                  activeLayers.has(mapLayerCategory(point.category)),
                 )}
                 polygons={
                   showStructures

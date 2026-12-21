@@ -1040,6 +1040,22 @@ def test_transport_view_includes_toggleable_road_map_layers() -> None:
                     }
                 ]
             },
+            "faulty_lights": {
+                "value": [
+                    {
+                        "TrafficLightID": "TL-001",
+                        "xcoordinate": 28_001.642,
+                        "ycoordinate": 38_744.572,
+                        "type": 2,
+                    },
+                    {
+                        "TrafficLightID": "TL-002",
+                        "XCoordinate": 29_001.642,
+                        "YCoordinate": 39_744.572,
+                        "Type": 13,
+                    },
+                ]
+            },
         }
     )
 
@@ -1050,7 +1066,19 @@ def test_transport_view_includes_toggleable_road_map_layers() -> None:
         "speed-camera",
         "incident",
         "vms",
+        "faulty-light-blackout",
+        "faulty-light-flashing-yellow",
     }
+    faulty_lights = [
+        point
+        for point in result["points"]
+        if point["category"].startswith("faulty-light-")
+    ]
+    assert faulty_lights[0]["name"] == "Traffic light TL-001"
+    assert faulty_lights[0]["detail"] == "Blackout (technical alarm type 2)"
+    assert faulty_lights[0]["latitude"] == 1.3666667
+    assert faulty_lights[0]["longitude"] == 103.8333333
+    assert faulty_lights[1]["detail"] == "Flashing yellow (technical alarm type 13)"
     speed_cameras = [
         point for point in result["points"] if point["category"] == "speed-camera"
     ]
