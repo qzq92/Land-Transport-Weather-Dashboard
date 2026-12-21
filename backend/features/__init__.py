@@ -1,0 +1,28 @@
+"""Feature packages and the application-wide API router."""
+
+from fastapi import APIRouter
+
+from backend.features.dashboard.routes import router as dashboard_router
+from backend.features.environment.routes import router as environment_router
+from backend.features.health.routes import router as health_router
+from backend.features.healthcare.routes import router as healthcare_router
+from backend.features.locations.routes import router as locations_router
+from backend.features.nearby.routes import router as nearby_router
+from backend.features.transit import router as transit_router
+from backend.features.transport import router as transport_router
+from backend.features.weather.routes import router as weather_router
+
+router = APIRouter()
+
+for domain_router in (
+    health_router,
+    locations_router,
+    nearby_router,
+    weather_router,
+    environment_router,
+    healthcare_router,
+    transport_router,
+    transit_router,
+    dashboard_router,
+):
+    router.include_router(domain_router)

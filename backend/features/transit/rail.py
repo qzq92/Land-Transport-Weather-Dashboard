@@ -1,14 +1,12 @@
 """Rail service status and crowding endpoints."""
 
-from datetime import UTC, datetime
 from typing import Literal
 
 from fastapi import APIRouter, Request
 
 from backend.contracts import ApiResponse
-from backend.presenters import crowding_view, rail_status_view
-from backend.routes._shared import _service
-from backend.services import TransitService
+from backend.features._shared import _service
+from backend.features.transit.service import TransitService
 
 TrainLine = Literal[
     "BPL",
@@ -34,10 +32,7 @@ router = APIRouter()
 async def rail_banner(request: Request) -> ApiResponse:
     """Return the operational rail status shown on every dashboard tab."""
     service: TransitService = _service(request, "transit")
-    response = await service.rail("status", None)
-    rail_status = rail_status_view(response.data)
-    rail_status["updated_at"] = datetime.now(tz=UTC).isoformat()
-    return response.model_copy(update={"data": rail_status})
+    return await service.rail_banner()
 
 
 @router.get(
@@ -54,23 +49,6 @@ async def rail_resource(
     return await service.rail(resource, train_line)
 
 
-async def _crowding_response(
-    request: Request,
-    resource: Literal["crowding", "forecast"],
-    train_line: TrainLine | None,
-) -> ApiResponse:
-    """Normalize platform crowd records and stamp the requested train line."""
-    service: TransitService = _service(request, "transit")
-    response = await service.rail(resource, train_line)
-    crowding = crowding_view(response.data)
-    if train_line:
-        crowding["readings"] = [
-            {**reading, "line": train_line}
-            for reading in crowding["readings"]
-        ]
-    return response.model_copy(update={"data": crowding})
-
-
 @router.get(
     "/transit/crowding",
     tags=["transit"],
@@ -80,7 +58,8 @@ async def crowding_summary(
     train_line: TrainLine | None = None,
 ) -> ApiResponse:
     """Return normalized realtime rail crowding records."""
-    return await _crowding_response(request, "crowding", train_line)
+    service: TransitService = _service(request, "transit")
+    return await service.normalized_crowding("crowding", train_line)
 
 
 @router.get(
@@ -92,4 +71,5 @@ async def crowding_forecast_summary(
     train_line: TrainLine | None = None,
 ) -> ApiResponse:
     """Return normalized 24-hour rail crowd forecasts."""
-    return await _crowding_response(request, "forecast", train_line)
+    service: TransitService = _service(request, "transit")
+    return await service.normalized_crowding("forecast", train_line)

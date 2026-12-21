@@ -5,9 +5,8 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Query, Request
 
 from backend.contracts import ApiResponse
-from backend.presenters import cameras_view, travel_times_view
-from backend.routes._shared import _service
-from backend.services import TransportService
+from backend.features._shared import _service
+from backend.features.transport.service import TransportService
 
 PostalCode = Annotated[str, Query(pattern=r"^\d{6}$")]
 
@@ -45,9 +44,4 @@ async def transport_resource(
 ) -> ApiResponse:
     """Return a road-transport resource."""
     service: TransportService = _service(request, "transport")
-    response = await service.resource(resource)
-    if resource == "cameras":
-        return response.model_copy(update={"data": cameras_view(response.data)})
-    if resource == "travel-times":
-        return response.model_copy(update={"data": travel_times_view(response.data)})
-    return response
+    return await service.presented_resource(resource)

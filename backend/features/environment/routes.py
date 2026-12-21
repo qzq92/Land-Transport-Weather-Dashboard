@@ -5,9 +5,8 @@ from typing import Literal
 from fastapi import APIRouter, Request
 
 from backend.contracts import ApiResponse
-from backend.presenters import environment_view, health_clusters_view
-from backend.routes._shared import _collect, _service
-from backend.services import EnvironmentService
+from backend.features._shared import _service
+from backend.features.environment.service import EnvironmentService
 
 router = APIRouter()
 
@@ -45,24 +44,4 @@ async def disease_clusters(
 async def environment_summary(request: Request) -> ApiResponse:
     """Combine environmental indices and public-health clusters."""
     service: EnvironmentService = _service(request, "environment")
-    metrics = ("psi", "uv", "wbgt")
-    payloads, metadata = await _collect(
-        {
-            **{
-                metric: lambda value=metric: service.index(value)
-                for metric in metrics
-            },
-            "dengue": lambda: service.clusters("dengue"),
-            "zika": lambda: service.clusters("zika"),
-        }
-    )
-    environment_data = environment_view(
-        {metric: payloads.get(metric, {}) for metric in metrics}
-    )
-    environment_data["clusters"] = health_clusters_view(
-        {
-            disease: payloads.get(disease, {})
-            for disease in ("dengue", "zika")
-        }
-    )
-    return ApiResponse(data=environment_data, meta=metadata)
+    return await service.summary()
