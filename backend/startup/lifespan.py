@@ -48,16 +48,21 @@ def create_lifespan(
 
         cache = JsonCache(cast(AsyncRedis | None, redis_client), settings)
         upstream = UpstreamClient(http_client)
-        from backend.services import (
-            EnvironmentService,
-            HealthcareService,
-            LocationService,
-            TransitService,
-            TransportService,
-            WeatherService,
-        )
+        from backend.features.dashboard.service import DashboardService
+        from backend.features.environment.service import EnvironmentService
+        from backend.features.healthcare.service import HealthcareService
+        from backend.features.locations.service import LocationService
+        from backend.features.nearby.service import NearbyService
+        from backend.features.transit.service import TransitService
+        from backend.features.transport.service import TransportService
+        from backend.features.weather.service import WeatherService
 
         transport_service = TransportService(upstream, cache, settings)
+        location_service = LocationService(upstream, cache, settings)
+        weather_service = WeatherService(upstream, cache, settings)
+        environment_service = EnvironmentService(upstream, cache, settings)
+        healthcare_service = HealthcareService(upstream, cache, settings)
+        transit_service = TransitService(upstream, cache, settings)
         await refresh_speed_cameras(
             transport_service,
             enabled=refresh_speed_cameras_on_startup,
@@ -65,12 +70,23 @@ def create_lifespan(
         )
 
         application.state.services = Services(
-            locations=LocationService(upstream, cache, settings),
-            weather=WeatherService(upstream, cache, settings),
-            environment=EnvironmentService(upstream, cache, settings),
-            healthcare=HealthcareService(upstream, cache, settings),
+            locations=location_service,
+            weather=weather_service,
+            environment=environment_service,
+            healthcare=healthcare_service,
             transport=transport_service,
-            transit=TransitService(upstream, cache, settings),
+            transit=transit_service,
+            dashboard=DashboardService(
+                weather_service,
+                environment_service,
+                transport_service,
+                transit_service,
+            ),
+            nearby=NearbyService(
+                location_service,
+                transit_service,
+                transport_service,
+            ),
         )
         try:
             yield
