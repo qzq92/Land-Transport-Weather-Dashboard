@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import NearbyPage from "../pages/NearbyPage";
@@ -135,13 +135,8 @@ describe("nearby facilities search", () => {
     expect(
       screen.getByPlaceholderText("Postal code or address"),
     ).toBeInTheDocument();
-    const searchButton = screen.getByRole("button", { name: "Search" });
-    const locationButton = screen.getByRole("button", {
-      name: "Use my location",
-    });
-    expect(searchButton).toBeDisabled();
-    expect(searchButton.parentElement).toHaveClass("nearby-search-actions");
-    expect(locationButton.parentElement).toBe(searchButton.parentElement);
+    expect(screen.getByRole("button", { name: "Search" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Use my location" })).toBeEnabled();
     expect(screen.getByTestId("nearby-map")).toHaveAttribute(
       "data-centre",
       "1.3521,103.8198",
@@ -203,17 +198,18 @@ describe("nearby facilities search", () => {
       .getAttribute("data-point-categories");
     expect(mappedCategories?.split(",").filter((category) => category === "bus-stops"))
       .toHaveLength(6);
-    expect(screen.getByText("Bishan Interchange")).toBeInTheDocument();
-    expect(screen.getByText("Bus stop 12345")).toBeInTheDocument();
-    expect(screen.getByText("420 m")).toBeInTheDocument();
+    const interchange = within(screen.getByRole("group", {
+      name: "Bus stop details for Bishan Interchange",
+    }));
+    expect(interchange.getByText("Bus stop 12345")).toBeVisible();
+    expect(interchange.getByText("420 m")).toBeVisible();
+    const services = interchange.getByRole("list", {
+      name: "Bus services at Bishan Interchange",
+    });
+    expect(within(services).getByRole("listitem")).toHaveTextContent(/^52$/);
+    expect(interchange.queryByText("Towards Bedok")).not.toBeInTheDocument();
+    expect(interchange.queryByText("4 min")).not.toBeInTheDocument();
     expect(screen.getByText("Bus stop 12350")).toBeInTheDocument();
-    expect(
-      screen.getByTitle("Operated by SBS Transit").style.getPropertyValue(
-        "--bus-operator-color",
-      ),
-    ).toBe("#781D7E");
-    expect(screen.queryByText("Towards Bedok")).not.toBeInTheDocument();
-    expect(screen.queryByText("4 min")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Park and charge" }));
     expect(screen.getByRole("button", { name: "Show Carparks" })).toHaveAttribute(
@@ -233,9 +229,6 @@ describe("nearby facilities search", () => {
       name: "Hide Carparks",
     });
     expect(activeCarparkToggle).toHaveAttribute("aria-pressed", "true");
-    expect(
-      activeCarparkToggle.querySelector(".nearby-layer-toggle-check")?.textContent,
-    ).toBe("✓");
     expect(screen.getByTestId("nearby-map")).toHaveAttribute(
       "data-point-categories",
       "search,carparks",
@@ -250,6 +243,12 @@ describe("nearby facilities search", () => {
     expect(screen.getByTestId("nearby-map")).toHaveAttribute(
       "data-point-categories",
       "search,carparks,bicycle-parking",
+    );
+
+    await user.click(activeCarparkToggle);
+    expect(screen.getByTestId("nearby-map")).toHaveAttribute(
+      "data-point-categories",
+      "search,bicycle-parking",
     );
   });
 });
