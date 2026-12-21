@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend.conf.settings import Settings, get_settings
 from backend.exceptions import register_exception_handlers
-from backend.routes import router
+from backend.features import router
 from backend.startup.lifespan import create_lifespan
 
 
