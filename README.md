@@ -259,9 +259,24 @@ backend/               # FastAPI routes, services, provider clients, Redis cache
   conf/
     data_source_config.yml  # Static provider URLs and dataset configuration
     settings.py             # Runtime environment settings
+  routes/              # UI-grouped endpoints and central router aggregator
+    dashboard.py       # Main dashboard endpoint
+    health.py          # Operational health checks
+    weather.py         # Weather page endpoints
+    environment.py     # Environment page endpoints
+    healthcare.py      # Healthcare page endpoints
+    locations.py       # Nearby and location endpoints
+    transport/         # Road & Transport views
+      summary.py
+      resources.py
+    transit/           # Transit subviews
+      buses.py
+      rail.py
   startup/             # Lifespan resource setup and startup checks
-  schemas.py           # FastAPI request and response schemas
-  contracts.py         # External-provider payload contracts
+  contracts/           # API response, provider payload, and transport data contracts
+    providers.py       # External-provider payload contracts
+    responses.py       # API response models and cache metadata
+    transport.py       # Transport-domain data shapes
 frontend/              # Strict TypeScript React application
 docker/                # API/web images, Nginx, and build-only data utilities
   scripts/             # Camera mapping refresh utility and parser dependency
