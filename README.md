@@ -47,8 +47,9 @@ The production stack has three services:
 flowchart LR
     Browser["Browser<br/>React + TypeScript"] --> Web["Web<br/>Nginx"]
     Web --> API["API<br/>FastAPI"]
-    API --> Redis["Cache<br/>Redis"]
-    API --> Providers["Data providers<br/>Data.gov.sg · LTA DataMall · OneMap"]
+    API --> Features["Feature packages<br/>routes + services"]
+    Features --> Redis["Cache<br/>Redis"]
+    Features --> Providers["Data providers<br/>Data.gov.sg · LTA DataMall · OneMap"]
 ```
 
 ### Request flow
@@ -58,15 +59,17 @@ flowchart LR
    connects to Redis.
 2. The browser requests the same-origin URL, for example
    `/api/v1/weather/realtime`. Nginx forwards that request to FastAPI.
-3. FastAPI validates parameters, builds a versioned Redis key from normalized
-   request parameters, and checks for a fresh cached result.
+3. FastAPI validates parameters and dispatches to the owning feature route.
+   The route delegates domain orchestration to its colocated service, which
+   checks the shared cache using normalized request parameters.
 4. On a cache hit, FastAPI reuses the cached provider result. On a miss, one
    request acquires a short Redis lock and queries the upstream provider.
    Concurrent requests wait for the cached result rather than duplicating the
    upstream call.
-5. FastAPI transforms provider results into stable view models, including those
-   in `backend/presenters.py` and `backend/bus_views.py`, and returns JSON plus
-   cache metadata to React.
+5. Feature routes delegate domain and cross-domain orchestration to colocated
+   services. Shared presenters, including `backend/presenters.py` and
+   `backend/bus_views.py`, transform results into stable view models that the
+   API returns with cache metadata.
 6. React renders the result. Live-data panels can show loading, refresh,
    stale, empty, or error states.
 
@@ -255,23 +258,22 @@ enabled layers. If they have no mapped facilities, the map displays a notice.
 ## Project structure
 
 ```
-backend/               # FastAPI routes, services, provider clients, Redis cache
+backend/               # FastAPI features, provider clients, Redis cache
   conf/
     data_source_config.yml  # Static provider URLs and dataset configuration
     settings.py             # Runtime environment settings
-  routes/              # UI-grouped endpoints and central router aggregator
-    dashboard.py       # Main dashboard endpoint
-    health.py          # Operational health checks
-    weather.py         # Weather page endpoints
-    environment.py     # Environment page endpoints
-    healthcare.py      # Healthcare page endpoints
-    locations.py       # Nearby and location endpoints
-    transport/         # Road & Transport views
-      summary.py
-      resources.py
-    transit/           # Transit subviews
-      buses.py
-      rail.py
+  features/            # Domain packages colocating routes and services
+    dashboard/          # Cross-domain dashboard aggregation
+    environment/        # Environmental indices and disease clusters
+    health/             # Liveness and readiness endpoints
+    healthcare/         # Emergency-department wait times
+    locations/          # OneMap search and nearby transit lookups
+    nearby/             # Nearby page aggregation across domains
+    transport/          # Road transport, cameras, travel times
+    transit/            # Buses, rail status, and crowding
+    weather/            # Weather observations, forecasts, and radar
+    shared/             # Provider base behavior and aggregation helpers
+  services_container.py # Lifespan-owned feature service registry
   startup/             # Lifespan resource setup and startup checks
   contracts/           # API response, provider payload, and transport data contracts
     providers.py       # External-provider payload contracts
