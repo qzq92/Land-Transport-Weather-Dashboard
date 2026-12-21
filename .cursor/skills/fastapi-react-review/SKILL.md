@@ -17,6 +17,13 @@ Review the provided git diff or code changes across both the FastAPI backend and
 ---
 
 ## 2. Backend: FastAPI & Python (`.py`)
+- **Route Placement & UI Grouping:** Require endpoint handlers under `backend/routes/`
+  and group them by the corresponding React section/page. For sections with multiple
+  route functions, use nested packages with focused modules (such as
+  `backend/routes/transport/` and `backend/routes/transit/`). Verify nested routers
+  are registered by their package aggregator and all top-level routers are included
+  by `backend/routes/__init__.py`; flag endpoint definitions in `backend/main.py`,
+  unregistered routers, or modules mixing unrelated UI sections.
 - **Async vs. Sync Route Safety (CRITICAL):**
   - Inside `async def` endpoints/dependencies, ensure there is **no blocking I/O** (e.g., synchronous `requests`, `time.sleep()`, synchronous SQLAlchemy sessions, or CPU-heavy loops) that blocks the Uvicorn event loop.
   - Ensure blocking I/O is either converted to async (`httpx`, `AsyncSession`) or defined as a standard `def` route so FastAPI runs it in a threadpool.
