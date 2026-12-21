@@ -1811,6 +1811,11 @@ tbody tr:hover {
 .crowd-high { color: var(--red); background: rgb(255 120 120 / 10%); }
 .crowd-unknown { color: var(--muted); background: rgb(145 164 187 / 10%); }
 
+.crowd-forecast-panel .panel-header {
+  flex-flow: row wrap;
+  align-items: center;
+}
+
 .crowd-forecast-content {
   display: grid;
   gap: 0.75rem;
@@ -1820,12 +1825,14 @@ tbody tr:hover {
   display: grid;
   gap: 0.35rem;
   width: min(320px, 100%);
+  margin-inline-start: auto;
   color: var(--muted);
   font-size: 0.72rem;
   font-weight: 700;
 }
 
 .crowd-line-select select {
+  min-width: 0;
   min-height: 34px;
   border: 1px solid var(--line);
   border-radius: 4px;

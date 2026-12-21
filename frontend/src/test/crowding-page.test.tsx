@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import CrowdingPage from "../pages/CrowdingPage";
@@ -38,18 +39,18 @@ const forecastReadings = [
 ];
 
 vi.mock("../api/queries", () => ({
-  useCrowding: () => ({
+  useCrowding: (line: string) => ({
     isPending: false,
     isFetching: false,
     error: null,
-    data: { data: { readings: realtimeReadings } },
+    data: { data: { readings: realtimeReadings.filter((reading) => reading.line === line) } },
     refetch: () => undefined,
   }),
-  useCrowdForecast: () => ({
+  useCrowdForecast: (line: string) => ({
     isPending: false,
     isFetching: false,
     error: null,
-    data: { data: { readings: forecastReadings } },
+    data: { data: { readings: forecastReadings.filter((reading) => reading.line === line) } },
     refetch: () => undefined,
   }),
 }));
@@ -64,6 +65,25 @@ function renderCrowding(path: string) {
 }
 
 describe("crowding page", () => {
+  it.each([
+    ["/transit/crowding", "Realtime", "No crowd readings are currently available."],
+    ["/transit/crowding/forecast", "Forecast", "No crowd forecasts are currently available."],
+  ])("keeps the train line selector in the panel header on %s", async (path, mode, emptyMessage) => {
+    const user = userEvent.setup();
+    renderCrowding(path);
+
+    const heading = screen.getByRole("heading", { name: `MRT/LRT Station Crowd ${mode}` });
+    const selector = screen.getByRole("combobox", { name: "Select train line" });
+
+    expect(heading.closest("header")).toContainElement(selector);
+    expect(selector).toHaveValue("CCL");
+    await user.selectOptions(selector, "DTL");
+    expect(screen.getByText(emptyMessage)).toBeInTheDocument();
+
+    await user.selectOptions(selector, "CCL");
+    expect(screen.getByText("CC1 Dhoby Ghaut")).toBeInTheDocument();
+  });
+
   it("shows one colour cell per station and centres the reporting period", () => {
     renderCrowding("/transit/crowding");
 
@@ -90,6 +110,5 @@ describe("crowding page", () => {
     expect(screen.getByText("08:10")).toBeInTheDocument();
     expect(screen.getByText("Station")).toBeInTheDocument();
     expect(screen.getByText("Forecast for 12 September 2026")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "MRT/LRT Station Crowd Forecast" })).toBeInTheDocument();
   });
 });

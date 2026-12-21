@@ -97,27 +97,25 @@ export default function CrowdingPage() {
           title={title}
           eyebrow="Public transit"
           className="crowd-forecast-panel"
+          action={
+            <label className="crowd-line-select">
+              Select train line
+              <select
+                className={`crowd-line-select-input line-${selectedLine.toLowerCase()}`}
+                value={selectedLine}
+                onChange={(event) => setSelectedLine(event.target.value)}
+              >
+                {TRAIN_LINES.map(([value, label, color]) => (
+                  <option key={value} value={value} style={{ color }}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          }
         >
           {readings.length ? (
             <div className="crowd-forecast-content">
-              <label className="crowd-line-select">
-                Select train line
-                <select
-                  className={`crowd-line-select-input line-${selectedLine.toLowerCase()}`}
-                  value={selectedLine}
-                  onChange={(event) => setSelectedLine(event.target.value)}
-                >
-                  {TRAIN_LINES.map(([value, label, color]) => (
-                    <option
-                      key={value}
-                      value={value}
-                      style={{ color }}
-                    >
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </label>
               {!isForecast && (
                 <div className="crowd-forecast-legend" aria-label="Crowd levels">
                   <span><i className="crowd-low" />Low</span>

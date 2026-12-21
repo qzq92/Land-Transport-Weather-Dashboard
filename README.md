@@ -191,8 +191,9 @@ A dense gallery of traffic-camera images. Names come from
 ### Station crowding (`/transit/crowding`)
 
 MRT/LRT realtime station crowding as a station list with one colour indicator
-per station. A line selector limits the list to one MRT or LRT line. The
-shared reporting period is centred above the grid. Station names come from
+per station. The line selector on the right of the panel header limits the
+list to one MRT or LRT line. The shared reporting period is centred above
+the grid. Station names come from
 `data/MRTLRTStations.json`. CE1 is Bayfront (CC34) and CE2 is Marina Bay (CC33).
 
 ### Station crowd forecast (`/transit/crowding/forecast`)
@@ -200,8 +201,8 @@ shared reporting period is centred above the grid. Station names come from
 ![MRT and LRT station crowd forecast with a colour cell for each 30-minute interval](assets/img/station_crowd_forecast.jpg)
 
 The same station colour-indicator grid as realtime crowding, extended across
-LTA's 30-minute forecast intervals from 00:00 to 23:30. A line selector limits
-the grid to one MRT or LRT line.
+LTA's 30-minute forecast intervals from 00:00 to 23:30. The line selector on
+the right of the panel header limits the grid to one MRT or LRT line.
 
 ### Bus arrivals (`/transit/buses`)
 
