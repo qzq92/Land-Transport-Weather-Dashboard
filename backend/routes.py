@@ -106,7 +106,7 @@ async def _collect(
     return payloads, metadata
 
 
-@router.get("/health/live", response_model=HealthResponse, tags=["health"])
+@router.get("/health/live", tags=["health"])
 async def liveness() -> HealthResponse:
     """Prove that the process can serve requests."""
     return HealthResponse(
@@ -115,7 +115,7 @@ async def liveness() -> HealthResponse:
     )
 
 
-@router.get("/health/ready", response_model=HealthResponse, tags=["health"])
+@router.get("/health/ready", tags=["health"])
 async def readiness(request: Request, response: Response) -> HealthResponse:
     """Report whether required lifespan-owned dependencies are usable."""
     settings = request.app.state.settings
@@ -161,7 +161,6 @@ async def readiness(request: Request, response: Response) -> HealthResponse:
 
 @router.get(
     "/locations/search",
-    response_model=ApiResponse,
     tags=["locations"],
 )
 async def search_locations(
@@ -177,7 +176,6 @@ async def search_locations(
 
 @router.get(
     "/locations/nearby/{kind}",
-    response_model=ApiResponse,
     tags=["locations"],
 )
 async def nearby_locations(
@@ -194,7 +192,6 @@ async def nearby_locations(
 
 @router.get(
     "/nearby/search",
-    response_model=ApiResponse,
     tags=["locations"],
 )
 async def nearby_search(
@@ -209,7 +206,6 @@ async def nearby_search(
 
 @router.get(
     "/nearby",
-    response_model=ApiResponse,
     tags=["locations"],
 )
 async def nearby_view(
@@ -258,7 +254,6 @@ async def nearby_view(
 
 @router.get(
     "/weather/realtime/{metric}",
-    response_model=ApiResponse,
     tags=["weather"],
 )
 async def realtime_weather(
@@ -297,7 +292,6 @@ async def weather_radar_70km(request: Request) -> WeatherRadarResponse:
 
 @router.get(
     "/weather/forecasts/{period}",
-    response_model=ApiResponse,
     tags=["weather"],
 )
 async def weather_forecast(
@@ -311,7 +305,6 @@ async def weather_forecast(
 
 @router.get(
     "/weather/realtime",
-    response_model=ApiResponse,
     tags=["weather"],
 )
 async def realtime_weather_view(request: Request) -> ApiResponse:
@@ -390,7 +383,6 @@ async def realtime_weather_view(request: Request) -> ApiResponse:
 
 @router.get(
     "/environment/indices/{metric}",
-    response_model=ApiResponse,
     tags=["environment"],
 )
 async def environment_index(
@@ -404,7 +396,6 @@ async def environment_index(
 
 @router.get(
     "/environment/clusters/{disease}",
-    response_model=ApiResponse,
     tags=["environment"],
 )
 async def disease_clusters(
@@ -418,7 +409,6 @@ async def disease_clusters(
 
 @router.get(
     "/environment",
-    response_model=ApiResponse,
     tags=["environment"],
 )
 async def environment_summary(request: Request) -> ApiResponse:
@@ -449,7 +439,6 @@ async def environment_summary(request: Request) -> ApiResponse:
 
 @router.get(
     "/healthcare/wait-times",
-    response_model=ApiResponse,
     tags=["healthcare"],
 )
 async def healthcare_wait_times(request: Request) -> ApiResponse:
@@ -460,7 +449,6 @@ async def healthcare_wait_times(request: Request) -> ApiResponse:
 
 @router.get(
     "/transport/ev/chargers",
-    response_model=ApiResponse,
     tags=["transport"],
 )
 async def ev_chargers(
@@ -474,7 +462,6 @@ async def ev_chargers(
 
 @router.get(
     "/transport/{resource}",
-    response_model=ApiResponse,
     tags=["transport"],
 )
 async def transport_resource(
@@ -501,7 +488,6 @@ async def transport_resource(
 
 @router.get(
     "/transport",
-    response_model=ApiResponse,
     tags=["transport"],
 )
 async def transport_summary(request: Request) -> ApiResponse:
@@ -520,7 +506,6 @@ async def transport_summary(request: Request) -> ApiResponse:
 
 @router.get(
     "/transit/bus/locations",
-    response_model=ApiResponse,
     tags=["transit"],
 )
 async def bus_locations(request: Request) -> ApiResponse:
@@ -535,7 +520,6 @@ async def bus_locations(request: Request) -> ApiResponse:
 
 @router.get(
     "/transit/bus/routes",
-    response_model=ApiResponse,
     tags=["transit"],
 )
 async def bus_route(
@@ -598,7 +582,6 @@ async def bus_route(
 
 @router.get(
     "/transit/bus/stops",
-    response_model=ApiResponse,
     tags=["transit"],
 )
 async def bus_stops(
@@ -612,7 +595,6 @@ async def bus_stops(
 
 @router.get(
     "/transit/bus/arrivals",
-    response_model=ApiResponse,
     tags=["transit"],
 )
 async def bus_arrivals(
@@ -627,7 +609,6 @@ async def bus_arrivals(
 
 @router.get(
     "/transit/bus/services",
-    response_model=ApiResponse,
     tags=["transit"],
 )
 async def bus_services(
@@ -641,7 +622,6 @@ async def bus_services(
 
 @router.get(
     "/transit/rail/banner",
-    response_model=ApiResponse,
     tags=["transit"],
 )
 async def rail_banner(request: Request) -> ApiResponse:
@@ -655,7 +635,6 @@ async def rail_banner(request: Request) -> ApiResponse:
 
 @router.get(
     "/transit/rail/{resource}",
-    response_model=ApiResponse,
     tags=["transit"],
 )
 async def rail_resource(
@@ -687,7 +666,6 @@ async def _crowding_response(
 
 @router.get(
     "/transit/crowding",
-    response_model=ApiResponse,
     tags=["transit"],
 )
 async def crowding_summary(
@@ -700,7 +678,6 @@ async def crowding_summary(
 
 @router.get(
     "/transit/crowding/forecast",
-    response_model=ApiResponse,
     tags=["transit"],
 )
 async def crowding_forecast_summary(
@@ -713,7 +690,6 @@ async def crowding_forecast_summary(
 
 @router.get(
     "/transit/buses",
-    response_model=ApiResponse,
     tags=["transit"],
 )
 async def buses_summary(
@@ -740,7 +716,6 @@ async def buses_summary(
 
 @router.get(
     "/dashboard",
-    response_model=DashboardResponse,
     tags=["dashboard"],
 )
 async def dashboard(request: Request) -> DashboardResponse:
