@@ -4,10 +4,10 @@ from fastapi import APIRouter
 
 from backend.features.dashboard.routes import router as dashboard_router
 from backend.features.environment.routes import router as environment_router
-from backend.features.health.routes import router as health_router
 from backend.features.healthcare.routes import router as healthcare_router
 from backend.features.locations.routes import router as locations_router
 from backend.features.nearby.routes import router as nearby_router
+from backend.features.system_health.routes import router as system_health_router
 from backend.features.transit import router as transit_router
 from backend.features.transport import router as transport_router
 from backend.features.weather.routes import router as weather_router
@@ -15,7 +15,7 @@ from backend.features.weather.routes import router as weather_router
 router = APIRouter()
 
 for domain_router in (
-    health_router,
+    system_health_router,
     locations_router,
     nearby_router,
     weather_router,

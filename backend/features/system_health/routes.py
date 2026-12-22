@@ -1,4 +1,4 @@
-"""Health and readiness endpoints."""
+"""System health and readiness endpoints."""
 
 from fastapi import APIRouter, Request, Response, status
 from redis.exceptions import RedisError
@@ -8,7 +8,7 @@ from backend.contracts import HealthComponent, HealthResponse
 router = APIRouter()
 
 
-@router.get("/health/live", tags=["health"])
+@router.get("/health/live", tags=["system-health"])
 async def liveness() -> HealthResponse:
     """Report that the API process can serve requests.
 
@@ -26,7 +26,7 @@ async def liveness() -> HealthResponse:
     )
 
 
-@router.get("/health/ready", tags=["health"])
+@router.get("/health/ready", tags=["system-health"])
 async def readiness(request: Request, response: Response) -> HealthResponse:
     """Report whether required lifespan-owned dependencies are usable.
 
