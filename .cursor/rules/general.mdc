@@ -40,6 +40,30 @@ alwaysApply: true
 - Flag security risks, breaking changes, and correctness caveats.
 
 ## Documentation
+- Follow Google-style docstrings throughout all Python (`.py`) files:
+  - Give every module a module docstring that explains its purpose.
+  - Document every public class, function, and method; also document private helpers when their behavior is non-obvious.
+  - Start each callable docstring with a concise summary, followed by context that explains intent or important behavior.
+  - Use `Args:`, `Returns:`, and `Raises:` sections as applicable. Describe each argument other than `self` and `cls`; describe meaningful return values; Do not omit `Returns:` for functions that return `None`.
+  - Include a concise, realistic `Examples:` section for public callables. Keep examples executable when practical and ensure they agree with the function signature and behavior.
+  - Rely on Python type annotations instead of repeating types in docstrings. Keep documentation accurate as behavior changes.
+- Example:
+  ```python
+  def calculate_total(price: float, tax_rate: float) -> float:
+      """Calculate the price including tax.
+
+      Args:
+          price: Pre-tax price.
+          tax_rate: Tax rate as a decimal fraction.
+
+      Returns:
+          The price after tax is applied.
+
+      Examples:
+          >>> calculate_total(10.0, 0.1)
+          11.0
+      """
+  ```
 - Only README.md should be used and updated for describing and illustrating what the project is about.
 - It should contains the following section: 
   - Title and Description: Project name with 1 to 2 line summary of what this repository does
