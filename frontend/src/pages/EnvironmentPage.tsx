@@ -101,43 +101,98 @@ export default function EnvironmentPage() {
           >
             <aside className="environment-left-rail">
               {(["zika", "dengue"] as const).map((disease) => {
-                const clusters = (data.clusters ?? []).filter(
-                  (cluster) => cluster.disease === disease,
+                const clusters = (data.clusters ?? [])
+                  .filter((cluster) => cluster.disease === disease)
+                  .sort(
+                    (first, second) =>
+                      (second.cases ?? -1) - (first.cases ?? -1),
+                  );
+                const highestReportedCases = clusters.reduce(
+                  (highest, cluster) =>
+                    Math.max(highest, cluster.cases ?? 0),
+                  0,
                 );
                 return (
                   <DataPanel
                     key={disease}
                     title={`${disease[0].toUpperCase()}${disease.slice(1)} clusters`}
                     eyebrow={`${clusters.length} active areas`}
+                    className={`health-cluster-panel health-cluster-panel--${disease}`}
+                    action={
+                      <span
+                        className={`disease-cluster-marker disease-cluster-marker--${disease}`}
+                        aria-hidden="true"
+                      >
+                        <span>{disease === "zika" ? "Z" : "D"}</span>
+                      </span>
+                    }
                   >
                     {clusters.length ? (
-                      <ul className="cluster-list">
-                        {clusters.map((cluster) => (
-                          <li key={cluster.id}>
-                            <button
-                              className="cluster-list-item"
-                              disabled={
-                                cluster.latitude === undefined
-                                || cluster.longitude === undefined
-                              }
-                              onClick={() => {
-                                setSelectedClusterId(cluster.id);
-                                if (cluster.disease === "zika") {
-                                  setShowZikaClusters(true);
-                                } else {
-                                  setShowDengueClusters(true);
-                                }
-                              }}
-                              type="button"
-                            >
-                              <span>{cluster.location}</span>
-                              {cluster.cases !== undefined && (
-                                <b>{cluster.cases} cases</b>
-                              )}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
+                      <>
+                        <ul className="cluster-list">
+                          {clusters.map((cluster) => {
+                            const isHighestReported =
+                              cluster.cases !== undefined
+                              && cluster.cases > 0
+                              && cluster.cases === highestReportedCases;
+                            const isSelected = selectedClusterId === cluster.id;
+                            return (
+                              <li key={cluster.id}>
+                                <button
+                                  className={[
+                                    "cluster-list-item",
+                                    isHighestReported && "is-highest",
+                                    isSelected && "is-selected",
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" ")}
+                                  disabled={
+                                    cluster.latitude === undefined
+                                    || cluster.longitude === undefined
+                                  }
+                                  onClick={() => {
+                                    setSelectedClusterId(cluster.id);
+                                    if (cluster.disease === "zika") {
+                                      setShowZikaClusters(true);
+                                    } else {
+                                      setShowDengueClusters(true);
+                                    }
+                                  }}
+                                  type="button"
+                                >
+                                  <span className="cluster-card-main">
+                                    <span className="cluster-card-heading">
+                                      <strong>{cluster.location}</strong>
+                                      {isHighestReported && (
+                                        <span className="cluster-attention-label">
+                                          Highest case count
+                                        </span>
+                                      )}
+                                    </span>
+                                    <small className="cluster-card-hint">
+                                      {cluster.latitude === undefined
+                                      || cluster.longitude === undefined
+                                        ? "Map location unavailable"
+                                        : "Select to focus map"}
+                                    </small>
+                                  </span>
+                                  <span
+                                    className={`cluster-case-count${cluster.cases === undefined ? " is-unavailable" : ""}`}
+                                  >
+                                    <strong>{cluster.cases ?? "—"}</strong>
+                                    <small>
+                                      {cluster.cases === 1 ? "case" : "cases"}
+                                    </small>
+                                  </span>
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                        <p className="cluster-ranking-note">
+                          Sorted by reported cases; this is not a severity rating.
+                        </p>
+                      </>
                     ) : (
                       <p className="environment-empty">No active clusters reported.</p>
                     )}
@@ -150,6 +205,23 @@ export default function EnvironmentPage() {
               eyebrow="Air quality"
               className="environment-map-panel"
             >
+                <ul
+                  className="disease-cluster-legend"
+                  aria-label="Disease cluster marker key"
+                >
+                  <li>
+                    <span className="disease-cluster-marker disease-cluster-marker--zika" aria-hidden="true">
+                      <span>Z</span>
+                    </span>
+                    <span>Zika</span>
+                  </li>
+                  <li>
+                    <span className="disease-cluster-marker disease-cluster-marker--dengue" aria-hidden="true">
+                      <span>D</span>
+                    </span>
+                    <span>Dengue</span>
+                  </li>
+                </ul>
                 <div className="dashboard-map-controls" aria-label="Environment layers">
                   <button
                     aria-pressed={showPsiRegions}

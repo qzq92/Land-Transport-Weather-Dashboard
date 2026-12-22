@@ -69,8 +69,6 @@ const categoryColours: Record<string, string> = {
   flood: "#ff6b6b",
   wbgt: "#ff9f43",
   psi: "#f5d76e",
-  zika: "#c69cff",
-  dengue: "#ff6b6b",
   incident: "#ff6b6b",
   camera: "#c69cff",
   "speed-camera": "#ff9f43",
@@ -144,6 +142,21 @@ function busLocationIcon(point: BusLocationMapPoint) {
     iconSize: [68, 34],
     iconAnchor: [34, 17],
     popupAnchor: [0, -17],
+  });
+}
+
+function diseaseClusterIcon(category: "zika" | "dengue") {
+  const label = category === "zika" ? "Z" : "D";
+  return divIcon({
+    className: "disease-cluster-div-icon",
+    html: `
+      <span class="disease-cluster-marker disease-cluster-marker--${category}">
+        <span>${label}</span>
+      </span>
+    `,
+    iconSize: [32, 32],
+    iconAnchor: [16, 16],
+    popupAnchor: [0, -16],
   });
 }
 
@@ -321,6 +334,32 @@ export function MapView({
                       {point.value !== undefined && <p>{point.value}</p>}
                       {point.detail && <p>{point.detail}</p>}
                       <p>{operator.name}</p>
+                    </>
+                  )}
+                </Popup>
+              </Marker>
+            );
+          }
+
+          if (point.category === "zika" || point.category === "dengue") {
+            return (
+              <Marker
+                key={point.id}
+                position={[point.latitude, point.longitude]}
+                icon={diseaseClusterIcon(point.category)}
+                title={`${point.name} · ${point.category} cluster`}
+                eventHandlers={
+                  onSelect
+                    ? { click: () => onSelect(point) }
+                    : undefined
+                }
+              >
+                <Popup>
+                  {popupContent ?? (
+                    <>
+                      <strong>{point.name}</strong>
+                      {point.value !== undefined && <p>{point.value}</p>}
+                      {point.detail && <p>{point.detail}</p>}
                     </>
                   )}
                 </Popup>

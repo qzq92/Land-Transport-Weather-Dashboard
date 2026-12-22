@@ -34,6 +34,14 @@ vi.mock("../api/queries", () => ({
             latitude: 1.33,
             longitude: 103.93,
           },
+          {
+            id: "dengue-2",
+            disease: "dengue",
+            location: "Tampines Avenue 4",
+            cases: 3,
+            latitude: 1.35,
+            longitude: 103.94,
+          },
         ],
       },
     },
@@ -141,6 +149,35 @@ describe("environment cluster lists", () => {
     expect(
       screen.getByRole("button", { name: "Show Dengue clusters" }),
     ).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("explains disease map markers with letters and distinct shapes", () => {
+    render(<EnvironmentPage />);
+
+    const legend = screen.getByRole("list", {
+      name: "Disease cluster marker key",
+    });
+    expect(legend.querySelector(".disease-cluster-marker--zika")).toHaveTextContent(
+      "Z",
+    );
+    expect(legend.querySelector(".disease-cluster-marker--dengue")).toHaveTextContent(
+      "D",
+    );
+    expect(legend).toHaveTextContent("Zika");
+    expect(legend).toHaveTextContent("Dengue");
+  });
+
+  it("highlights the highest reported cluster count without implying severity", () => {
+    const { container } = render(<EnvironmentPage />);
+
+    const dengueCards = container.querySelectorAll(
+      ".health-cluster-panel--dengue .cluster-list-item",
+    );
+    expect(dengueCards[0]).toHaveTextContent("Bedok North");
+    expect(dengueCards[0]).toHaveClass("is-highest");
+    expect(dengueCards[1]).toHaveTextContent("Tampines Avenue 4");
+    expect(dengueCards[1]).not.toHaveClass("is-highest");
+    expect(screen.getAllByText(/not a severity rating/i)).toHaveLength(2);
   });
 
   it("toggles 24-hour PSI regions by their displayed label", async () => {
