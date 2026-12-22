@@ -1,8 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
-import CrowdingPage from "../pages/CrowdingPage";
+import CrowdingPage from "../pages/land-transport/CrowdingPage";
 
 const realtimeReadings = [
   {
@@ -55,22 +54,13 @@ vi.mock("../api/queries", () => ({
   }),
 }));
 
-/** Renders the crowding page under a fixed router path for tests. */
-function renderCrowding(path: string) {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <CrowdingPage />
-    </MemoryRouter>,
-  );
-}
-
 describe("crowding page", () => {
   it.each([
-    ["/transit/crowding", "Realtime", "No crowd readings are currently available."],
-    ["/transit/crowding/forecast", "Forecast", "No crowd forecasts are currently available."],
-  ])("keeps the train line selector in the panel header on %s", async (path, mode, emptyMessage) => {
+    ["Realtime", false, "No crowd readings are currently available."],
+    ["Forecast", true, "No crowd forecasts are currently available."],
+  ] as const)("keeps the %s train line selector in the panel header", async (mode, isForecast, emptyMessage) => {
     const user = userEvent.setup();
-    renderCrowding(path);
+    render(<CrowdingPage isForecast={isForecast} />);
 
     const heading = screen.getByRole("heading", { name: `MRT/LRT Station Crowd ${mode}` });
     const selector = screen.getByRole("combobox", { name: "Select train line" });
@@ -85,7 +75,7 @@ describe("crowding page", () => {
   });
 
   it("shows one colour cell per station and centres the reporting period", () => {
-    renderCrowding("/transit/crowding");
+    render(<CrowdingPage />);
 
     expect(screen.getByText("08:00–08:10").closest(".crowd-realtime-period")).toBeTruthy();
     expect(screen.getByText("CC1 Dhoby Ghaut")).toBeInTheDocument();
@@ -96,7 +86,7 @@ describe("crowding page", () => {
   });
 
   it("shows station names and crowd status on the forecast grid", () => {
-    renderCrowding("/transit/crowding/forecast");
+    render(<CrowdingPage isForecast />);
 
     expect(screen.getByText("CC1 Dhoby Ghaut")).toBeInTheDocument();
     expect(screen.getByText("CC2 Bras Basah")).toBeInTheDocument();

@@ -2,10 +2,12 @@
 
 from functools import lru_cache
 from typing import Annotated
+from urllib.parse import urlsplit
 
 from pydantic import (
     BeforeValidator,
     Field,
+    SecretStr,
     field_validator,
     model_validator,
 )
@@ -31,6 +33,7 @@ class Settings(BaseSettings):
         extra="ignore",
         case_sensitive=False,
         populate_by_name=True,
+        hide_input_in_errors=True,
     )
 
     app_name: str = "Land Transport, Weather and Healthcare Dashboard API"
@@ -57,6 +60,52 @@ class Settings(BaseSettings):
     onemap_api_key: str | None = None
     onemap_email: str | None = None
     onemap_email_password: str | None = None
+
+    assistant_enabled: bool = False
+    llm_base_url: str = ""
+    llm_api_key: SecretStr | None = None
+    llm_model: str = ""
+    rate_limit_per_minute: int = Field(default=20, ge=1, le=600)
+
+    @model_validator(mode="after")
+    def validate_hosted_assistant(self) -> "Settings":
+        """Require complete HTTPS provider configuration when opted in.
+
+        Returns:
+            Settings with the model identifier and base URL normalized.
+
+        Raises:
+            ValueError: If assistant mode is enabled without valid settings.
+
+        Examples:
+            >>> Settings(assistant_enabled=False).assistant_enabled
+            False
+        """
+        if not self.assistant_enabled:
+            return self
+        self.llm_base_url = self.llm_base_url.strip().rstrip("/")
+        self.llm_model = self.llm_model.strip()
+        try:
+            endpoint = urlsplit(self.llm_base_url)
+            valid_url = (
+                endpoint.scheme == "https"
+                and bool(endpoint.hostname)
+                and not any(character.isspace() for character in self.llm_base_url)
+                and endpoint.username is None
+                and endpoint.password is None
+                and "?" not in self.llm_base_url
+                and "#" not in self.llm_base_url
+                and (endpoint.port is None or endpoint.port > 0)
+            )
+        except ValueError:
+            valid_url = False
+        if not valid_url:
+            raise ValueError("llm_base_url must be an HTTPS API base without credentials")
+        if not self.llm_model or not (
+            self.llm_api_key and self.llm_api_key.get_secret_value().strip()
+        ):
+            raise ValueError("llm_model and llm_api_key are required when assistant is enabled")
+        return self
 
     @field_validator("api_prefix")
     @classmethod

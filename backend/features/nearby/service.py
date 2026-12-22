@@ -3,11 +3,11 @@
 from typing import Any
 
 from backend.contracts import ApiResponse
+from backend.features.land_transport.road.service import TransportService
+from backend.features.land_transport.transit.service import TransitService
 from backend.features.locations.service import LocationService
 from backend.features.nearby.presenters import nearby_places, search_places
 from backend.features.shared.aggregation import collect_api_responses
-from backend.features.transit.service import TransitService
-from backend.features.transport.service import TransportService
 
 
 class NearbyService:

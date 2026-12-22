@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
-import BusesPage from "../pages/BusesPage";
+import BusesPage from "../pages/land-transport/BusesPage";
 
 vi.mock("../api/queries", () => ({
   useBusLocations: () => ({

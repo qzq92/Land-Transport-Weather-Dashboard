@@ -9,11 +9,11 @@ from backend.features.environment.presenters import (
     health_clusters_view,
 )
 from backend.features.environment.service import EnvironmentService
+from backend.features.land_transport.road.presenters import cameras_view, transport_view
+from backend.features.land_transport.road.service import TransportService
+from backend.features.land_transport.transit.presenters import rail_status_view
+from backend.features.land_transport.transit.service import TransitService
 from backend.features.shared.aggregation import gather_named
-from backend.features.transit.presenters import rail_status_view
-from backend.features.transit.service import TransitService
-from backend.features.transport.presenters import cameras_view, transport_view
-from backend.features.transport.service import TransportService
 from backend.features.weather.presenters import weather_alerts_view, weather_view
 from backend.features.weather.service import WeatherService
 

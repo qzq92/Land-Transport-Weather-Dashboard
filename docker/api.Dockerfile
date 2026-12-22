@@ -11,10 +11,10 @@ RUN uv venv /opt/mapping-venv \
     && uv pip install --python /opt/mapping-venv/bin/python \
         -r scripts/requirements-camera-mapping.txt
 
-COPY docker/scripts/update_camera_mapping.py ./scripts/update_camera_mapping.py
+COPY backend/features/land_transport/road/update_camera_mapping.py ./backend/features/land_transport/road/update_camera_mapping.py
 COPY data/lta_camera_id_mapping.json ./data/lta_camera_id_mapping.json
 ADD https://datamall.lta.gov.sg/content/dam/datamall/datasets/LTA_DataMall_API_User_Guide.pdf /tmp/LTA_DataMall_API_User_Guide.pdf
-RUN /opt/mapping-venv/bin/python scripts/update_camera_mapping.py \
+RUN /opt/mapping-venv/bin/python backend/features/land_transport/road/update_camera_mapping.py \
     --pdf /tmp/LTA_DataMall_API_User_Guide.pdf \
     --output /mapping/data/lta_camera_id_mapping.json
 

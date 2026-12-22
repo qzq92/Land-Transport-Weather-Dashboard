@@ -80,6 +80,8 @@ def test_all_domain_route_families_use_mocked_providers() -> None:
         )
 
     app = make_app(handler)
+    road = "/api/v1/land-transport/road"
+    transit = "/api/v1/land-transport/transit"
     routes = [
         ("/api/v1/locations/search", {"q": "City Hall"}),
         (
@@ -93,31 +95,29 @@ def test_all_domain_route_families_use_mocked_providers() -> None:
         ("/api/v1/environment/indices/uv", None),
         ("/api/v1/environment/indices/wbgt", None),
         ("/api/v1/environment/clusters/dengue", None),
-        ("/api/v1/transport/cameras", None),
-        ("/api/v1/transport/incidents", None),
-        ("/api/v1/transport/travel-times", None),
-        ("/api/v1/transport/taxis", None),
-        ("/api/v1/transport/carparks", None),
-        ("/api/v1/transport/ev/chargers", {"postal_code": "018956"}),
-        ("/api/v1/transit/bus/stops", None),
-        (
-            "/api/v1/transit/bus/arrivals",
-            {"bus_stop_code": "01012"},
-        ),
-        ("/api/v1/transit/bus/services", None),
-        ("/api/v1/transit/rail/status", None),
-        ("/api/v1/transit/rail/banner", None),
-        ("/api/v1/transit/rail/crowding", {"train_line": "EWL"}),
-        ("/api/v1/transit/rail/forecast", {"train_line": "EWL"}),
+        (road, None),
+        (f"{road}/cameras", None),
+        (f"{road}/incidents", None),
+        (f"{road}/travel-times", None),
+        (f"{road}/taxis", None),
+        (f"{road}/carparks", None),
+        (f"{road}/vms", None),
+        (f"{road}/faulty-lights", None),
+        (f"{road}/ev/chargers", {"postal_code": "018956"}),
+        (f"{transit}/bus/locations", None),
+        (f"{transit}/bus/routes", {"service_no": "36"}),
+        (f"{transit}/bus/stops", None),
+        (f"{transit}/bus/arrivals", {"bus_stop_code": "01012"}),
+        (f"{transit}/bus/services", None),
+        (f"{transit}/rail/status", None),
+        (f"{transit}/rail/banner", None),
+        (f"{transit}/rail/crowding", {"train_line": "EWL"}),
+        (f"{transit}/rail/forecast", {"train_line": "EWL"}),
+        (f"{transit}/crowding", {"train_line": "EWL"}),
+        (f"{transit}/crowding/forecast", {"train_line": "EWL"}),
+        (f"{transit}/buses", {"stop_code": "01012", "service_no": "36"}),
         ("/api/v1/weather/realtime", None),
         ("/api/v1/environment", None),
-        ("/api/v1/transport", None),
-        ("/api/v1/transit/crowding", {"train_line": "EWL"}),
-        ("/api/v1/transit/crowding/forecast", {"train_line": "EWL"}),
-        (
-            "/api/v1/transit/buses",
-            {"stop_code": "01012", "service_no": "36"},
-        ),
         ("/api/v1/nearby/search", {"q": "City Hall"}),
         (
             "/api/v1/nearby",
@@ -126,13 +126,11 @@ def test_all_domain_route_families_use_mocked_providers() -> None:
     ]
 
     with TestClient(app) as client:
-        responses = [
-            client.get(path, params=params)
-            for path, params in routes
-        ]
+        for path, params in routes:
+            response = client.get(path, params=params)
+            assert response.status_code == 200, path
+            assert response.json()["meta"]["state"] == "bypass", path
 
-    assert all(response.status_code == 200 for response in responses)
-    assert all(response.json()["meta"]["state"] == "bypass" for response in responses)
     nearby_request = next(
         item for item in requests if "getNearestBusStops" in item.url.path
     )
@@ -163,6 +161,19 @@ def test_all_domain_route_families_use_mocked_providers() -> None:
     )
     assert float(bicycle_request.url.params["Dist"]) == 2.0
     assert bicycle_request.headers["AccountKey"] == "lta-test"
+
+
+def test_legacy_land_transport_api_routes_are_not_aliased() -> None:
+    """Verify that retired road and transit URLs return 404."""
+    app = make_app(lambda _request: httpx.Response(200, json={}))
+    with TestClient(app) as client:
+        for path in (
+            "/api/v1/transport",
+            "/api/v1/transport/cameras",
+            "/api/v1/transit/crowding",
+            "/api/v1/transit/rail/banner",
+        ):
+            assert client.get(path, follow_redirects=False).status_code == 404, path
 
 
 def test_weather_radar_rejects_malformed_provider_payload() -> None:
@@ -230,7 +241,7 @@ def test_crowding_route_labels_records_with_requested_train_line() -> None:
     app = make_app(handler)
     with TestClient(app) as client:
         response = client.get(
-            "/api/v1/transit/crowding",
+            "/api/v1/land-transport/transit/crowding",
             params={"train_line": "CCL"},
         )
 
@@ -273,7 +284,7 @@ def test_crowding_forecast_route_uses_pcd_forecast() -> None:
     app = make_app(handler)
     with TestClient(app) as client:
         response = client.get(
-            "/api/v1/transit/crowding/forecast",
+            "/api/v1/land-transport/transit/crowding/forecast",
             params={"train_line": "CCL"},
         )
 

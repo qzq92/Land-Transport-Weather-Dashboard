@@ -1,6 +1,6 @@
 """Tests for speed-camera location record normalization."""
 
-from backend.features.transport.speed_camera_locations import (
+from backend.features.land_transport.road.speed_camera_locations import (
     normalize_speed_camera_records,
 )
 

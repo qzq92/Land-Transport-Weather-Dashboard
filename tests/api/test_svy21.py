@@ -2,7 +2,7 @@
 
 import math
 
-from backend.features.transport.svy21 import (
+from backend.features.land_transport.road.svy21 import (
     FALSE_EASTING,
     FALSE_NORTHING,
     svy21_to_wgs84,

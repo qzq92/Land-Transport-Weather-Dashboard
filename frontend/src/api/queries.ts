@@ -1,10 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./client";
 import type {
   ApiEnvelope,
   BusRouteData,
   BusStopLocations,
   BusesData,
+  DatasetSearchRequest,
   HealthcareData,
   NearbyData,
   SearchPlace,
@@ -194,5 +195,70 @@ export function usePlaceSearch(query: string) {
     queryFn: ({ signal }) => api.searchPlaces(query, signal),
     enabled: query.trim().length >= 3,
     staleTime: 10 * 60_000,
+  });
+}
+
+/**
+ * Loads metadata pages for one explicit search submission. A new session isolates old results,
+ * even when the query and mode match. Assisted searches never retry or refetch automatically.
+ * @param session - Unique key for this submission and explorer instance.
+ * @param request - Submitted search input, or null until the user submits.
+ * @returns The paginated query and a function to cancel the current page request.
+ * @example
+ * ```ts
+ * const { search, cancel } = useDatasetSearch("workspace:1", { query: "parks", mode: "keyword" });
+ * ```
+ */
+export function useDatasetSearch(
+  session: string,
+  request: Omit<DatasetSearchRequest, "page"> | null,
+) {
+  const queryClient = useQueryClient();
+  const queryKey = ["datasets", "search", session] as const;
+  const search = useInfiniteQuery({
+    queryKey,
+    enabled: request !== null,
+    queryFn: async ({ signal, pageParam }) => {
+      if (!request) throw new Error("Submit a dataset search first.");
+      return (await api.searchDatasets({ ...request, page: pageParam }, signal)).data;
+    },
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, _pages, lastPageParam) => {
+      const { next_page: nextPage, status } = lastPage;
+      return status === "ok" && nextPage !== null && Number.isInteger(nextPage)
+        && nextPage > lastPageParam ? nextPage : undefined;
+    },
+    staleTime: Infinity,
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+
+  return {
+    search,
+    cancel: () => queryClient.cancelQueries({ queryKey, exact: true }),
+  };
+}
+
+/**
+ * Loads a preview only after the user selects its dataset.
+ * @param datasetId - Selected Data.gov.sg identifier, or null before selection.
+ * @returns The selected dataset's preview query.
+ * @example
+ * ```ts
+ * const preview = useDatasetPreview(selectedDataset?.dataset_id ?? null);
+ * ```
+ */
+export function useDatasetPreview(datasetId: string | null) {
+  return useQuery({
+    queryKey: ["datasets", "preview", datasetId],
+    enabled: datasetId !== null,
+    queryFn: async ({ signal }) => {
+      if (datasetId === null) throw new Error("Select a dataset first.");
+      return (await api.datasetPreview(datasetId, signal)).data;
+    },
+    staleTime: 5 * 60_000,
+    retry: false,
   });
 }

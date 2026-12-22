@@ -11,7 +11,7 @@ from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
 from backend.exceptions import DataSourceError
-from backend.features.transport.service import TransportService
+from backend.features.land_transport.road.service import TransportService
 
 logger = logging.getLogger(__name__)
 STARTUP_SPEED_CAMERA_REFRESH_TIMEOUT_SECONDS = 5.0

@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useRailStatus } from "../api/queries";
 import type { RailStatus } from "../api/schema";
+import { LAND_TRANSPORT_PATH } from "../pages/land-transport/routes";
 import { RailStatusBanner } from "./RailStatusBanner";
 
 const navigation = [
@@ -9,8 +10,7 @@ const navigation = [
   { to: "/weather/realtime", label: "Weather Metrics" },
   { to: "/environment", label: "Daily Health & Environment" },
   { to: "/healthcare", label: "Healthcare Wait Times" },
-  { to: "/transport", label: "Road & Transport" },
-  { to: "/transit/crowding", label: "Transit" },
+  { to: LAND_TRANSPORT_PATH, label: "Land Transport" },
   { to: "/nearby", label: "Nearby Facilities" },
 ] as const;
 

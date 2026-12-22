@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
-import TravelTimesPage from "../pages/TravelTimesPage";
+import TravelTimesPage from "../pages/land-transport/TravelTimesPage";
 
 const travelTimeJourneys = vi.hoisted(() => {
   const directionCases = [

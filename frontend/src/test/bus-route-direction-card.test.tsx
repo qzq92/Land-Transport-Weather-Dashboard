@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { BusRouteDirection } from "../api/schema";
-import { BusRouteDirectionCard } from "../components/BusRouteDirectionCard";
+import { BusRouteDirectionCard } from "../pages/land-transport/BusRouteDirectionCard";
 
 const directions: BusRouteDirection[] = [
   {

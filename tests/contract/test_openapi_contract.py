@@ -21,16 +21,29 @@ def test_openapi_exposes_required_versioned_operations() -> None:
         "/api/v1/environment/indices/{metric}",
         "/api/v1/environment/clusters/{disease}",
         "/api/v1/healthcare/wait-times",
-        "/api/v1/transport/{resource}",
-        "/api/v1/transport/ev/chargers",
-        "/api/v1/transit/bus/stops",
-        "/api/v1/transit/bus/arrivals",
-        "/api/v1/transit/bus/services",
-        "/api/v1/transit/rail/{resource}",
+        "/api/v1/land-transport/road",
+        "/api/v1/land-transport/road/{resource}",
+        "/api/v1/land-transport/road/ev/chargers",
+        "/api/v1/land-transport/transit/bus/arrivals",
+        "/api/v1/land-transport/transit/bus/locations",
+        "/api/v1/land-transport/transit/bus/routes",
+        "/api/v1/land-transport/transit/bus/services",
+        "/api/v1/land-transport/transit/bus/stops",
+        "/api/v1/land-transport/transit/buses",
+        "/api/v1/land-transport/transit/crowding",
+        "/api/v1/land-transport/transit/crowding/forecast",
+        "/api/v1/land-transport/transit/rail/banner",
+        "/api/v1/land-transport/transit/rail/{resource}",
         "/api/v1/dashboard",
+        "/api/v1/datasets/search",
+        "/api/v1/datasets/{dataset_id}/preview",
     }
 
     assert required <= set(paths)
+    assert not any(
+        path.removeprefix("/api/v1/").partition("/")[0] in {"transport", "transit"}
+        for path in paths
+    )
     assert schema["components"]["schemas"]["ApiResponse"][
         "additionalProperties"
     ] is False

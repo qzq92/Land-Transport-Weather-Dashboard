@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
-import TransportPage from "../pages/TransportPage";
+import TransportPage from "../pages/land-transport/TransportPage";
 
 vi.mock("../api/queries", () => ({
   useTransport: () => ({

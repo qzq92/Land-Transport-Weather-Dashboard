@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
+import { landTransportRoutes } from "./pages/land-transport/routes";
 
 const HomePage = lazy(() => import("./pages/HomePage"));
 const DataGovVisualisePage = lazy(
@@ -9,11 +10,6 @@ const DataGovVisualisePage = lazy(
 const WeatherPage = lazy(() => import("./pages/WeatherPage"));
 const EnvironmentPage = lazy(() => import("./pages/EnvironmentPage"));
 const HealthcarePage = lazy(() => import("./pages/HealthcarePage"));
-const TransportPage = lazy(() => import("./pages/TransportPage"));
-const TravelTimesPage = lazy(() => import("./pages/TravelTimesPage"));
-const CamerasPage = lazy(() => import("./pages/CamerasPage"));
-const CrowdingPage = lazy(() => import("./pages/CrowdingPage"));
-const BusesPage = lazy(() => import("./pages/BusesPage"));
 const NearbyPage = lazy(() => import("./pages/NearbyPage"));
 
 /** Fallback shown while a lazy route chunk is loading. */
@@ -52,12 +48,7 @@ export function AppRoutes() {
           <Route path="weather/realtime" element={<WeatherPage />} />
           <Route path="environment" element={<EnvironmentPage />} />
           <Route path="healthcare" element={<HealthcarePage />} />
-          <Route path="transport" element={<TransportPage />} />
-          <Route path="transport/travel-times" element={<TravelTimesPage />} />
-          <Route path="transport/cameras" element={<CamerasPage />} />
-          <Route path="transit/crowding" element={<CrowdingPage />} />
-          <Route path="transit/crowding/forecast" element={<CrowdingPage />} />
-          <Route path="transit/buses" element={<BusesPage />} />
+          {landTransportRoutes}
           <Route path="nearby" element={<NearbyPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

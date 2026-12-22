@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, apiGet } from "../api/client";
+import { ApiError, api, apiGet } from "../api/client";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -15,11 +15,11 @@ describe("typed API client", () => {
     );
     vi.stubGlobal("fetch", fetchMock);
 
-    const result = await apiGet("/api/v1/transport/travel-times");
+    const result = await api.travelTimes();
 
     expect(result.data).toEqual({ journeys: [] });
     expect(fetchMock).toHaveBeenCalledWith(
-      "/api/v1/transport/travel-times",
+      "/api/v1/land-transport/road/travel-times",
       expect.objectContaining({
         headers: { Accept: "application/json" },
       }),
@@ -32,12 +32,37 @@ describe("typed API client", () => {
     );
     vi.stubGlobal("fetch", fetchMock);
 
-    await apiGet("/api/v1/transit/buses", {
-      params: { stop_code: "83139", service_no: undefined },
-    });
+    await api.buses({ stop_code: "83139", service_no: undefined });
 
     expect(fetchMock.mock.calls[0][0]).toBe(
-      "/api/v1/transit/buses?stop_code=83139",
+      "/api/v1/land-transport/transit/buses?stop_code=83139",
+    );
+  });
+
+  it("uses the Land Transport rail status endpoint for the global banner", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ state: "normal" }), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(api.railStatus()).resolves.toMatchObject({ data: { state: "normal" } });
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/v1/land-transport/transit/rail/banner");
+  });
+
+  it("posts a JSON dataset search and normalizes the raw search response", async () => {
+    const body = { status: "ok", results: [], next_page: null, view: null, message: null };
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(body)));
+    vi.stubGlobal("fetch", fetchMock);
+    const search = { query: "parks", mode: "keyword", page: 2 } as const;
+
+    await expect(api.searchDatasets(search)).resolves.toEqual({ data: body });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/v1/datasets/search",
+      expect.objectContaining({
+        method: "POST",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify(search),
+      }),
     );
   });
 

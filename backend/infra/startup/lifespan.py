@@ -98,13 +98,15 @@ def create_lifespan(
 
         # Import services inside the lifespan to defer application wiring until
         # startup, while keeping their shared dependencies explicit below.
+        from backend.agents.orchestrator import DatasetOrchestrator
         from backend.features.dashboard.service import DashboardService
+        from backend.features.datasets.service import DatasetService
         from backend.features.environment.service import EnvironmentService
         from backend.features.healthcare.service import HealthcareService
+        from backend.features.land_transport.road.service import TransportService
+        from backend.features.land_transport.transit.service import TransitService
         from backend.features.locations.service import LocationService
         from backend.features.nearby.service import NearbyService
-        from backend.features.transit.service import TransitService
-        from backend.features.transport.service import TransportService
         from backend.features.weather.service import WeatherService
 
         transport_service = TransportService(upstream, cache, settings)
@@ -113,6 +115,7 @@ def create_lifespan(
         environment_service = EnvironmentService(upstream, cache, settings)
         healthcare_service = HealthcareService(upstream, cache, settings)
         transit_service = TransitService(upstream, cache, settings)
+        dataset_service = DatasetService(upstream, cache, settings)
 
         # Refresh the bundled speed-camera data from its upstream source before
         # requests are served; the check handles timeout/failure fallback.
@@ -129,6 +132,10 @@ def create_lifespan(
             healthcare=healthcare_service,
             transport=transport_service,
             transit=transit_service,
+            datasets=dataset_service,
+            dataset_orchestrator=DatasetOrchestrator(
+                dataset_service, http_client, settings
+            ),
             dashboard=DashboardService(
                 weather_service,
                 environment_service,

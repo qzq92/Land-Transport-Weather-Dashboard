@@ -13,6 +13,7 @@ A React and FastAPI application for Singapore that presents near real-time trans
 - [Data sources](#data-sources)
 - [Cache behavior](#cache-behavior)
 - [Configuration](#configuration)
+  - [Optional hosted dataset assistant](#optional-hosted-dataset-assistant)
 - [Quality and security](#quality-and-security)
 - [How development is structured](#how-development-is-structured)
 - [Known limitations](#known-limitations)
@@ -95,6 +96,7 @@ flowchart LR
 | Web | React, TypeScript, Vite, React Router, TanStack Query | Typed dashboard UI, routing, and browser-side query state |
 | Maps / charts | React Leaflet, Plotly React | Interactive maps and data visualizations |
 | API | Python **≥ 3.12**, FastAPI, Pydantic, HTTPX | Validation, provider access, normalization, and JSON APIs |
+| Dataset assistant | LangGraph, configurable hosted model | Constrained natural-language interpretation and Data.gov.sg lookup |
 | Shared cache | Redis 7 | Shared expiring results, refresh locks, and stale fallback |
 | Package managers | [uv](https://docs.astral.sh/uv/) and npm | Dependency installation and lockfiles |
 | Tests | pytest, Vitest, Testing Library | Backend and frontend automated tests |
@@ -122,10 +124,21 @@ counts, and dengue/Zika cluster counts.
 
 ### Ask and Visualise Data.Gov datasets (`/datasets/visualise`)
 
-UI shell for an open-data exploration workspace, with a Singapore base map,
-dataset search field, and a blank visualisation panel. The search displays a
-notice until catalog retrieval is connected. This tab does not include a
-chatbot.
+Search Data.gov.sg by keyword, dataset ID, or official dataset-page link.
+Search reads metadata only; select a result to load its preview. Keyword
+search matches titles, agencies, and formats against cached catalog pages.
+Use **Load more datasets** to check more pages when a batch is incomplete.
+
+The optional hosted assistant can interpret a request such as “Find a public
+dataset on cycling paths and show it on the map.” It searches Data.gov.sg
+only. Other named catalogs are not searched, and unrelated requests return
+`I am unable to proceed with your request`.
+
+The workspace provides a Singapore map for supported spatial data, bar and
+line charts, and a data table. Filter by text, number, date, or Boolean value,
+and choose count, sum, or average to explore the loaded preview. Results
+identify the original dataset; previews and aggregations may cover only part
+of it.
 
 ### Weather Metrics (`/weather/realtime`)
 
@@ -262,6 +275,7 @@ enabled layers. If they have no mapped facilities, the map displays a notice.
 ```
 backend/
   main.py              # Stable ASGI entry point (uvicorn backend.main:app)
+  agents/              # LangGraph orchestrator and dataset processor
   conf/                # Backend configuration
     data_source_config.yml # Static provider URLs and dataset configuration
     settings.py            # Runtime environment settings
@@ -273,6 +287,7 @@ backend/
     startup/           # FastAPI assembly, service registry, and resource lifecycle
   features/            # Domain packages colocating routes, services, and presenters
     dashboard/          # Cross-domain dashboard aggregation
+    datasets/           # Data.gov.sg catalog and selected-dataset previews
     environment/        # Environmental indices and disease clusters
     health/             # Liveness and readiness endpoints
     healthcare/         # Emergency-department wait times
@@ -490,6 +505,22 @@ The defaults below describe the Compose setup and `.env.example` unless noted.
 | `BACKEND_ONEMAP_EMAIL_PASSWORD` | empty | OneMap account password used with the email above |
 | `BACKEND_ONEMAP_API_KEY` | empty | Pre-issued OneMap token. Used instead of email and password when set |
 | `VITE_API_BASE_URL` | empty | Optional absolute API origin for the frontend. Leave empty so the browser calls same-origin `/api` |
+| `BACKEND_ASSISTANT_ENABLED` | `false` | Enables hosted interpretation for the dataset workspace |
+| `BACKEND_LLM_BASE_URL` | empty | HTTPS base URL for the OpenAI-compatible provider, without `/chat/completions` |
+| `BACKEND_LLM_API_KEY` | empty | Server-only API key for the hosted model provider |
+| `BACKEND_LLM_MODEL` | empty | Model identifier available on the configured provider |
+| `BACKEND_RATE_LIMIT_PER_MINUTE` | `20` | Maximum hosted model calls per API process per minute |
+
+### Optional hosted dataset assistant
+
+Set `BACKEND_LLM_BASE_URL`, `BACKEND_LLM_API_KEY`, and `BACKEND_LLM_MODEL` in
+your local `.env`. For OpenAI, use `https://api.openai.com/v1` as the base URL.
+Then set `BACKEND_ASSISTANT_ENABLED=true` and restart the local API, or run
+`docker compose up -d api` to apply the updated environment to the API
+container. Assisted search can send query text to that provider. Dataset
+records, geometries, and Data.gov.sg credentials are not sent. Manual keyword
+and ID search remain available with the assistant disabled or when the provider
+is unavailable.
 
 ### Display settings
 
@@ -586,8 +617,12 @@ repository CodeQL feature set is enabled for your org.
   and cached for 30 minutes. Hospital coverage and fields vary by page;
   estimates are informational and should not be used to delay emergency
   care.
-- The dataset workspace does not yet query the Data.gov.sg catalog or render
-  charts from selected datasets.
+- A cold catalog lookup searches a bounded set of metadata pages. Continue
+  searching for more results. CSV previews are limited to 200 rows; maps
+  support coordinate columns or bounded GeoJSON previews. Large GeoJSON and
+  unsupported formats link to the original dataset, and charts and filters
+  operate only on the loaded preview. There is no cross-dataset joining,
+  address geocoding, or saved-dashboard builder.
 - Some LTA traffic-camera images may be unavailable as feeds are retired.
   Unmapped camera IDs fall back to the provider ID when
   `data/lta_camera_id_mapping.json` has no name.

@@ -71,7 +71,7 @@ def test_speed_camera_records_refresh_from_datagov_on_startup() -> None:
                 "longitude": 103.8,
             },
         )
-        response = client.get("/api/v1/transport")
+        response = client.get("/api/v1/land-transport/road")
 
     speed_camera = next(
         point
@@ -205,11 +205,11 @@ def test_strict_query_and_path_validation_prevents_provider_calls() -> None:
     client, _app = build_client(handler)
     with client:
         invalid_code = client.get(
-            "/api/v1/transit/bus/arrivals",
+            "/api/v1/land-transport/transit/bus/arrivals",
             params={"bus_stop_code": "1234"},
         )
         invalid_skip = client.get(
-            "/api/v1/transit/bus/stops",
+            "/api/v1/land-transport/transit/bus/stops",
             params={"skip": "501"},
         )
         invalid_metric = client.get(
@@ -235,7 +235,7 @@ def test_provider_error_is_safely_translated() -> None:
 
     client, _app = build_client(handler)
     with client:
-        response = client.get("/api/v1/transport/incidents")
+        response = client.get("/api/v1/land-transport/road/incidents")
 
     assert response.status_code == 503
     assert response.json() == {

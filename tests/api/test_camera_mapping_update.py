@@ -3,15 +3,20 @@
 import importlib.util
 import json
 import sys
+from http.client import HTTPMessage
+from io import BytesIO
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
+from urllib.request import Request
 
 import pytest
 
 UPDATE_SCRIPT = (
     Path(__file__).resolve().parents[2]
-    / "docker"
-    / "scripts"
+    / "backend"
+    / "features"
+    / "land_transport"
+    / "road"
     / "update_camera_mapping.py"
 )
 UPDATE_SCRIPT_SPEC = importlib.util.spec_from_file_location(
@@ -19,7 +24,7 @@ UPDATE_SCRIPT_SPEC = importlib.util.spec_from_file_location(
     UPDATE_SCRIPT,
 )
 if UPDATE_SCRIPT_SPEC is None or UPDATE_SCRIPT_SPEC.loader is None:
-    raise RuntimeError("Could not load the Docker camera mapping refresh script")
+    raise RuntimeError("Could not load the camera mapping refresh script")
 update_camera_mapping = importlib.util.module_from_spec(UPDATE_SCRIPT_SPEC)
 sys.modules[UPDATE_SCRIPT_SPEC.name] = update_camera_mapping
 UPDATE_SCRIPT_SPEC.loader.exec_module(update_camera_mapping)
@@ -62,16 +67,41 @@ def test_download_guide_uses_curl_after_python_tls_error(
 
     monkeypatch.setattr(
         update_camera_mapping,
-        "urlopen",
+        "_download_with_urllib",
         fail_with_tls_error,
     )
-    monkeypatch.setattr(
-        update_camera_mapping.subprocess,
-        "run",
-        lambda *_args, **_kwargs: SimpleNamespace(stdout=b"%PDF-test"),
-    )
 
+    def run_curl(args: list[str], **_kwargs: object) -> SimpleNamespace:
+        assert args[args.index("--proto") + 1] == "=https"
+        assert args[args.index("--proto-redir") + 1] == "=https"
+        return SimpleNamespace(stdout=b"%PDF-test")
+
+    monkeypatch.setattr(update_camera_mapping.subprocess, "run", run_curl)
     assert update_camera_mapping.download_guide() == b"%PDF-test"
+
+
+def test_download_guide_rejects_non_https_urls() -> None:
+    """Reject non-HTTPS URLs before contacting a provider."""
+    with pytest.raises(ValueError, match="must use HTTPS"):
+        update_camera_mapping.download_guide("file:///guide.pdf")
+
+
+def test_guide_redirects_must_also_use_https() -> None:
+    """Allow HTTPS redirects but reject requests to non-HTTPS destinations."""
+    handler = update_camera_mapping._HttpsRedirectHandler()
+    request = Request(update_camera_mapping.GUIDE_URL)
+    target = "https://example.test/guide.pdf"
+    redirected = handler.redirect_request(
+        request, BytesIO(), 302, "Found", HTTPMessage(), target,
+    )
+    assert redirected is not None
+    assert redirected.full_url == target
+
+    with pytest.raises(ValueError, match="must use HTTPS"):
+        handler.redirect_request(
+            request, BytesIO(), 302, "Found", HTTPMessage(),
+            "http://example.test/guide.pdf",
+        )
 
 
 def test_parse_camera_mapping_extracts_annex_table(

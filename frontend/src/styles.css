@@ -378,33 +378,134 @@ h1 {
   font-weight: 700;
 }
 
-.dataset-search-controls {
+.dataset-search-controls,
+.dataset-view-controls,
+.dataset-links {
   display: flex;
+  flex-wrap: wrap;
+  align-items: end;
   gap: 0.5rem;
 }
 
-.dataset-search-controls input {
+.dataset-search-controls input,
+.dataset-field input,
+.dataset-field select {
   min-width: 0;
-  flex: 1;
   border: 1px solid var(--line);
   border-radius: 4px;
   padding: 0.5rem 0.65rem;
   color: var(--text);
   background: #182633;
+  font: inherit;
+}
+
+.dataset-search-controls input {
+  flex: 1 1 12rem;
+}
+
+.dataset-search-form > button {
+  justify-self: start;
+}
+
+.dataset-note,
+.dataset-search-notice,
+.dataset-status {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.dataset-note {
+  color: var(--muted);
 }
 
 .dataset-search-notice {
-  margin: 0;
   color: var(--amber);
-  font-size: 0.75rem;
 }
 
-.dataset-search-map {
+.dataset-status:empty {
+  display: none;
+}
+
+.dataset-results,
+.dataset-view {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
   min-width: 0;
 }
 
-.dataset-search-map .map-frame {
-  height: clamp(340px, 58vh, 560px) !important;
+.dataset-results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dataset-results li {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+
+.dataset-explorer-grid button[aria-pressed="true"] {
+  background: #355886;
+  border-color: var(--text);
+}
+
+.dataset-links a {
+  color: #a7ceff;
+  font-size: 0.8rem;
+}
+
+.dataset-view h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.dataset-field {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 0.85rem;
+}
+
+.dataset-map-frame {
+  height: clamp(300px, 55vh, 480px) !important;
+}
+
+.dataset-plot {
+  min-width: 0;
+  margin: 0;
+}
+
+.dataset-table-scroll {
+  max-height: 28rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.dataset-table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.dataset-table-scroll :is(td, th) {
+  min-width: 7rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.dataset-table-scroll th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
 }
 
 .dataset-visualisation-panel {
@@ -1535,6 +1636,7 @@ h1 {
 
 .subnav {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.35rem;
   width: fit-content;
   margin: 0 0 0.75rem;
@@ -3346,10 +3448,6 @@ footer {
     grid-template-columns: 1fr;
   }
 
-  .dataset-search-map .map-frame {
-    height: clamp(280px, 52vh, 440px) !important;
-  }
-
   .healthcare-status-banner {
     align-items: flex-start;
     flex-direction: column;
@@ -3409,7 +3507,6 @@ footer {
 
   .subnav {
     width: 100%;
-    overflow-x: auto;
   }
 
   .map-frame {

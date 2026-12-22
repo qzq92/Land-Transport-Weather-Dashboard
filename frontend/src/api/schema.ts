@@ -324,24 +324,84 @@ export interface SearchPlace {
   longitude: number;
 }
 
+/** An available visualisation or an assisted-search suggestion. */
+export type DatasetView = "map" | "bar" | "line" | "table";
+
+/** Search input explicitly submitted by the user. */
+export interface DatasetSearchRequest {
+  query: string;
+  mode: "keyword" | "assisted";
+  page?: number;
+}
+
+/** Catalog metadata and links for a single Data.gov.sg dataset. */
+export interface DatasetSummary {
+  dataset_id: string;
+  title: string;
+  agency: string | null;
+  format: string;
+  updated_at: string | null;
+  source_url: string;
+  live_url: string | null;
+}
+
+/** One search page, an optional suggested view, or a terminal search status. */
+export interface DatasetSearchResponse {
+  status: "ok" | "out_of_scope" | "unsupported_source" | "assistant_unavailable";
+  results: DatasetSummary[];
+  next_page: number | null;
+  view: DatasetView | null;
+  message: string | null;
+}
+
+/** A named scalar column in a dataset preview. */
+export interface DatasetField {
+  name: string;
+  label: string;
+  kind: "string" | "number" | "date" | "boolean";
+}
+
+/** A preview row indexed by its field names. */
+export type DatasetRow = Record<string, string | number | boolean | null>;
+
+/** A WGS84 GeoJSON geometry tied to a zero-based preview row index. */
+export interface DatasetGeometry {
+  row_index: number;
+  type: "Point" | "MultiPoint" | "LineString" | "MultiLineString" | "Polygon" | "MultiPolygon";
+  coordinates: unknown[];
+}
+
+/** Bounded preview data and any limits reported by the provider. */
+export interface DatasetPreview {
+  dataset: DatasetSummary;
+  fields: DatasetField[];
+  rows: DatasetRow[];
+  geometries: DatasetGeometry[];
+  total_rows: number | null;
+  truncated: boolean;
+  message: string | null;
+}
+
 /** Maps versioned API paths to their response payload types. */
 export interface paths {
   "/api/v1/dashboard": DashboardData;
   "/api/v1/weather/realtime": WeatherData;
   "/api/v1/weather/radar/70km": WeatherRadarData;
   "/api/v1/environment": EnvironmentData;
-  "/api/v1/transport": TransportData;
-  "/api/v1/transport/travel-times": TravelTimesData;
-  "/api/v1/transport/cameras": CamerasData;
-  "/api/v1/transit/crowding": CrowdingData;
-  "/api/v1/transit/crowding/forecast": CrowdingData;
-  "/api/v1/transit/rail/banner": RailStatus;
-  "/api/v1/transit/buses": BusesData;
-  "/api/v1/transit/bus/locations": BusStopLocations;
-  "/api/v1/transit/bus/routes": BusRouteData;
+  "/api/v1/land-transport/road": TransportData;
+  "/api/v1/land-transport/road/travel-times": TravelTimesData;
+  "/api/v1/land-transport/road/cameras": CamerasData;
+  "/api/v1/land-transport/transit/crowding": CrowdingData;
+  "/api/v1/land-transport/transit/crowding/forecast": CrowdingData;
+  "/api/v1/land-transport/transit/rail/banner": RailStatus;
+  "/api/v1/land-transport/transit/buses": BusesData;
+  "/api/v1/land-transport/transit/bus/locations": BusStopLocations;
+  "/api/v1/land-transport/transit/bus/routes": BusRouteData;
   "/api/v1/healthcare/wait-times": HealthcareData;
   "/api/v1/nearby": NearbyData;
   "/api/v1/nearby/search": SearchPlace[];
+  "/api/v1/datasets/search": DatasetSearchResponse;
+  [path: `/api/v1/datasets/${string}/preview`]: DatasetPreview;
 }
 
 /** A valid path accepted by the typed API client. */

@@ -7,7 +7,7 @@ import {
   crowdReportingPeriod,
   crowdStationCodeSort,
   crowdStationLabel,
-} from "../utils/crowding";
+} from "../pages/land-transport/crowding";
 
 describe("crowd station labels", () => {
   it("joins the station code with the official name", () => {
