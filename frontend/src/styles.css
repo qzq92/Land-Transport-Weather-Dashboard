@@ -799,9 +799,11 @@ h1 {
 }
 
 .transport-incidents-panel .panel-body {
+  display: flex;
   min-height: 0;
   flex: 1;
-  overflow-y: auto;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .road-advisories-scroll {
@@ -3194,6 +3196,12 @@ footer {
 
   .transport-operations-rail {
     grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .road-advisories-scroll {
+    min-height: 0;
+    flex: 1;
+    max-height: none;
   }
 
   .bus-panel.is-route-view {
