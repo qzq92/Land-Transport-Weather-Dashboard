@@ -804,6 +804,11 @@ h1 {
   overflow-y: auto;
 }
 
+.road-advisories-scroll {
+  max-height: 15rem;
+  overflow-y: auto;
+}
+
 .transport-right-rail .data-panel {
   min-height: 0;
 }

@@ -82,7 +82,14 @@ export default function TransportPage() {
                 eyebrow="Current incidents"
                 className="transport-incidents-panel"
               >
-                <AlertList alerts={data.incidents ?? []} />
+                <div
+                  className="road-advisories-scroll"
+                  role="region"
+                  aria-label="Road advisories list"
+                  tabIndex={0}
+                >
+                  <AlertList alerts={data.incidents ?? []} />
+                </div>
               </DataPanel>
             </aside>
             <DataPanel

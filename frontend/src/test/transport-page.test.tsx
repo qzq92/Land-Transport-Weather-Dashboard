@@ -85,6 +85,11 @@ describe("transport page layout", () => {
     expect(roadHeading.closest(".transport-operations-rail")).toBeTruthy();
     expect(screen.getByText("NEL delay")).toBeInTheDocument();
     expect(screen.getByText("PIE slow traffic")).toBeInTheDocument();
+    const roadAdvisoryList = screen.getByRole("region", {
+      name: "Road advisories list",
+    });
+    expect(roadAdvisoryList).toHaveClass("road-advisories-scroll");
+    expect(roadAdvisoryList).toHaveAttribute("tabindex", "0");
     expect(
       screen.getByRole("button", {
         name: "Bridges / Underpasses / Flyovers",
