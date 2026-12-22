@@ -64,6 +64,28 @@ alwaysApply: true
           11.0
       """
   ```
+- Follow [Microsoft's TSDoc specification](https://tsdoc.org/) in TypeScript (`.ts`) files:
+  - Document exported APIs and non-obvious internal declarations with `/** ... */` comments directly above the declaration. Start with an untagged summary and use `@remarks` for additional context.
+  - Use `@param name - Description` for each parameter and `@typeParam T - Description` for generic type parameters. Use `@returns` to describe meaningful results and `@throws` to describe exceptions callers should handle.
+  - Include a realistic `@example` with a fenced TypeScript snippet for exported callables. Use `{@link Symbol}` for references to other APIs.
+  - Rely on TypeScript annotations for types; do not use JSDoc-style `{type}` expressions in tags.
+- TSDoc example:
+  ````typescript
+  /**
+   * Convert a temperature in degrees Celsius to degrees Fahrenheit.
+   *
+   * @param celsius - The temperature in degrees Celsius.
+   * @returns The equivalent temperature in degrees Fahrenheit.
+   *
+   * @example
+   * ```ts
+   * celsiusToFahrenheit(0); // 32
+   * ```
+   */
+  export function celsiusToFahrenheit(celsius: number): number {
+    return celsius * 9 / 5 + 32;
+  }
+  ````
 - Only README.md should be used and updated for describing and illustrating what the project is about.
 - It should contains the following section: 
   - Title and Description: Project name with 1 to 2 line summary of what this repository does
