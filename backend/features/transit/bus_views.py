@@ -6,6 +6,14 @@ from typing import Any
 
 
 def _number(value: Any) -> float | None:
+    """Convert a provider value to a float when possible.
+
+    Args:
+        value: Value to convert.
+
+    Returns:
+        The converted number, or ``None`` for invalid input.
+    """
     try:
         return float(value)
     except (TypeError, ValueError):
@@ -13,12 +21,28 @@ def _number(value: Any) -> float | None:
 
 
 def _text(value: object) -> str | None:
+    """Convert a populated provider value to text.
+
+    Args:
+        value: Value to convert.
+
+    Returns:
+        Its string representation, or ``None`` for an empty value.
+    """
     if value is None or value == "":
         return None
     return str(value)
 
 
 def _bus_position(bus: dict[str, Any]) -> tuple[float | None, float | None]:
+    """Read a valid, non-zero bus position from an LTA arrival record.
+
+    Args:
+        bus: One bus arrival record.
+
+    Returns:
+        Latitude and longitude, or ``(None, None)`` for invalid coordinates.
+    """
     latitude = _number(bus.get("Latitude"))
     longitude = _number(bus.get("Longitude"))
     if (
@@ -35,12 +59,29 @@ def _bus_position(bus: dict[str, Any]) -> tuple[float | None, float | None]:
 
 
 def _bus_stop_record(stops: dict[str, Any], code: object) -> dict[str, Any]:
+    """Look up a bus-stop record and reject non-dictionary entries.
+
+    Args:
+        stops: Stop directory keyed by stop code.
+        code: Code used to select a stop.
+
+    Returns:
+        The matching stop record, or an empty dictionary.
+    """
     record = stops.get(str(code), {})
     return record if isinstance(record, dict) else {}
 
 
 def _bus_visit(bus: dict[str, Any], now: datetime) -> dict[str, Any]:
-    """Normalize one of the next three buses for a service."""
+    """Normalize one of the next three buses for a service.
+
+    Args:
+        bus: LTA arrival data for one bus.
+        now: Reference time used to calculate minutes until arrival.
+
+    Returns:
+        Arrival minutes, load, accessibility, vehicle type, and coordinates.
+    """
     estimated = bus.get("EstimatedArrival")
     minutes = None
     if estimated:
@@ -70,7 +111,20 @@ def buses_view(
     stop_code: str,
     stops: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Normalize LTA BusArrival responses into one row per service."""
+    """Normalize an LTA BusArrival response into one row per service.
+
+    Args:
+        payload: Provider response containing a ``Services`` list.
+        stop_code: Bus-stop code associated with the response.
+        stops: Optional stop directory used for stop names and destinations.
+
+    Returns:
+        Stop details and each service's next three bus arrivals.
+
+    Examples:
+        >>> buses_view({"Services": []}, "12345", {})["arrivals"]
+        []
+    """
     directory = stops or {}
     services = payload.get("Services", []) if isinstance(payload, dict) else []
     arrivals: list[dict[str, Any]] = []
@@ -120,7 +174,18 @@ def buses_view(
 
 
 def bus_stop_locations(stops: dict[str, Any]) -> dict[str, Any]:
-    """Return plottable bus stops for the arrivals map."""
+    """Return bus stops with usable coordinates for the arrivals map.
+
+    Args:
+        stops: Stop directory keyed by bus-stop code.
+
+    Returns:
+        A mapping containing normalized stop locations.
+
+    Examples:
+        >>> bus_stop_locations({})
+        {'stops': []}
+    """
     locations: list[dict[str, Any]] = []
     for code, record in stops.items():
         if not isinstance(record, dict):
@@ -147,7 +212,17 @@ def _route_stop(
     next_arrivals: dict[str, dict[str, Any]],
     reported_buses: dict[str, list[dict[str, Any]]],
 ) -> dict[str, Any]:
-    """Normalize one ordered stop in a bus-service direction."""
+    """Normalize one stop within an ordered bus-service direction.
+
+    Args:
+        row: LTA route-stop record.
+        directory: Stop directory used to resolve display names and coordinates.
+        next_arrivals: Next-arrival data keyed by stop code.
+        reported_buses: Reported bus positions keyed by stop code.
+
+    Returns:
+        A stop record with sequence, location, arrival, and bus details.
+    """
     code = str(row.get("BusStopCode") or "")
     info = _bus_stop_record(directory, code)
     next_arrival = next_arrivals.get(code)
@@ -172,7 +247,22 @@ def bus_service_view(
     next_arrivals: dict[str, dict[str, Any]] | None = None,
     reported_buses: dict[str, list[dict[str, Any]]] | None = None,
 ) -> dict[str, Any]:
-    """Group one service's route stops by direction."""
+    """Group one bus service's route stops by direction.
+
+    Args:
+        records: Route-stop records for the service.
+        service_no: Bus service number used in the response.
+        stops: Optional stop directory for names and coordinates.
+        next_arrivals: Optional next-arrival data keyed by stop code.
+        reported_buses: Optional reported bus positions keyed by stop code.
+
+    Returns:
+        The service number and directions with ordered stops.
+
+    Examples:
+        >>> bus_service_view([], "10")
+        {'service_no': '10', 'directions': []}
+    """
     directory = stops or {}
     arrivals = next_arrivals or {}
     bus_positions = reported_buses or {}

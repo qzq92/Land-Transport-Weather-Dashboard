@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.conf.settings import Settings, get_settings
 from backend.exceptions import register_exception_handlers
 from backend.features import router
-from backend.startup.lifespan import create_lifespan
+from backend.infra.startup.lifespan import create_lifespan
 
 
 def create_app(
@@ -16,7 +16,28 @@ def create_app(
     http_transport: httpx.AsyncBaseTransport | None = None,
     refresh_speed_cameras_on_startup: bool = True,
 ) -> FastAPI:
-    """Build the configured API application."""
+    """Build the FastAPI application and wire its shared infrastructure.
+
+    When settings are omitted, they are loaded from the application's standard
+    environment configuration. The returned app includes the feature router,
+    CORS middleware, exception handlers, and managed resource lifespan.
+
+    Args:
+        settings: Optional application configuration override.
+        http_transport: Optional HTTPX transport override, primarily for tests.
+        refresh_speed_cameras_on_startup: Whether to refresh the bundled
+            speed-camera data before serving requests.
+
+    Returns:
+        The configured FastAPI application.
+
+    Examples:
+        Create the application using environment-backed settings:
+
+        ```python
+        application = create_app()
+        ```
+    """
     resolved_settings = settings or get_settings()
     application = FastAPI(
         title=resolved_settings.app_name,

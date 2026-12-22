@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 import pytest
 from backend.contracts import ApiResponse, CacheMetadata
-from backend.lta_pages import paged_lta_values, secure_batch_link
+from backend.features.shared.lta_pages import paged_lta_values, secure_batch_link
 
 
 def _response(records: list[dict[str, object]]) -> ApiResponse:

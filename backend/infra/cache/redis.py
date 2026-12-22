@@ -1,4 +1,8 @@
-"""Redis-backed asynchronous JSON cache-aside implementation."""
+"""Implement a Redis-backed asynchronous JSON cache with graceful fallback.
+
+Cache entries include freshness metadata, use locks to reduce duplicate
+provider requests, and can serve stale values when refreshes fail.
+"""
 
 import asyncio
 import hashlib
@@ -17,10 +21,31 @@ from backend.contracts import ApiResponse, CacheMetadata, CacheState
 
 
 class AsyncRedis(Protocol):
-    """Subset of the redis.asyncio API used by the cache."""
+    """Describe the Redis commands required by :class:`JsonCache`.
+
+    Implementations may be the production Redis client or a lightweight test
+    double.
+
+    Examples:
+        ```python
+        value = await redis_client.get("cache:weather")
+        ```
+    """
 
     async def get(self, name: str) -> bytes | str | None:
-        """Get one value."""
+        """Read a value by key.
+
+        Args:
+            name: Redis key to read.
+
+        Returns:
+            Stored bytes or text, or ``None`` when the key is absent.
+
+        Examples:
+            ```python
+            value = await redis_client.get("cache:weather")
+            ```
+        """
 
     async def set(
         self,
@@ -30,10 +55,37 @@ class AsyncRedis(Protocol):
         ex: int | None = None,
         nx: bool = False,
     ) -> Any:
-        """Set one value."""
+        """Store a value with optional expiry and set-if-absent behavior.
+
+        Args:
+            name: Redis key to write.
+            value: Text value to store.
+            ex: Optional expiry in seconds.
+            nx: Whether to set the key only if it does not already exist.
+
+        Returns:
+            The Redis client's result for the set operation.
+
+        Examples:
+            ```python
+            stored = await redis_client.set("cache:weather", "{}", ex=60)
+            ```
+        """
 
     async def delete(self, *names: str) -> int:
-        """Delete values."""
+        """Delete one or more keys.
+
+        Args:
+            names: Redis keys to delete.
+
+        Returns:
+            Number of keys removed.
+
+        Examples:
+            ```python
+            removed = await redis_client.delete("cache:weather")
+            ```
+        """
 
     async def eval(
         self,
@@ -41,11 +93,43 @@ class AsyncRedis(Protocol):
         numkeys: int,
         *keys_and_args: str,
     ) -> Any:
-        """Evaluate a Lua script."""
+        """Run a Lua script against the given keys and arguments.
+
+        Args:
+            script: Lua source to evaluate.
+            numkeys: Number of leading values in ``keys_and_args`` that are
+                Redis keys.
+            keys_and_args: Keys followed by script arguments.
+
+        Returns:
+            The result returned by the Lua script.
+
+        Examples:
+            ```python
+            result = await redis_client.eval("return 1", 0)
+            ```
+        """
 
 
 class JsonCache:
-    """Cache JSON values with stampede protection and stale fallback."""
+    """Cache JSON-compatible values with Redis and stale-data fallback.
+
+    When Redis is unavailable, the cache bypasses Redis and calls the fetcher.
+    With Redis enabled, it uses lock keys to reduce duplicate refreshes and
+    serves stale values after a failed refresh when possible.
+
+    Args:
+        redis_client: Optional Redis-compatible client.
+        settings: Cache timing, versioning, and locking configuration.
+        clock: Function providing the current timestamp, injectable for tests.
+
+    Examples:
+        Create the cache with the shared Redis client and settings:
+
+        ```python
+        cache = JsonCache(redis_client, settings)
+        ```
+    """
 
     _UNLOCK_SCRIPT = (
         "if redis.call('get', KEYS[1]) == ARGV[1] then "
@@ -59,6 +143,21 @@ class JsonCache:
         *,
         clock: Callable[[], float] = time.time,
     ) -> None:
+        """Initialize the cache with shared Redis and timing configuration.
+
+        Args:
+            redis_client: Optional Redis-compatible client.
+            settings: Cache timing, versioning, and locking configuration.
+            clock: Function providing the current timestamp.
+
+        Returns:
+            None.
+
+        Examples:
+            ```python
+            cache = JsonCache(redis_client, settings)
+            ```
+        """
         self.redis = redis_client
         self.settings = settings
         self.clock = clock
@@ -69,7 +168,26 @@ class JsonCache:
         namespace: str,
         parameters: Mapping[str, Any] | None = None,
     ) -> str:
-        """Build a deterministic, versioned key without leaking query values."""
+        """Build a deterministic cache key without exposing query values.
+
+        Parameters are serialized canonically and hashed; the namespace and
+        configured cache version remain readable for grouping and invalidation.
+
+        Args:
+            namespace: Logical cache namespace, such as ``weather:current``.
+            parameters: Optional request parameters included in the hash.
+
+        Returns:
+            A versioned Redis key with a digest of the parameters.
+
+        Examples:
+            ```python
+            key = cache.make_key(
+                "weather:current",
+                {"area": "north"},
+            )
+            ```
+        """
         canonical = json.dumps(
             parameters or {},
             sort_keys=True,
@@ -89,7 +207,36 @@ class JsonCache:
         ttl_seconds: int | None = None,
         stale_seconds: int | None = None,
     ) -> ApiResponse:
-        """Return a cached value or fetch, cache, and describe a new value."""
+        """Return a cached response or fetch and cache a new value.
+
+        Uses a Redis lock to limit concurrent refreshes. If refresh fails and a
+        stale record exists, returns that record; otherwise, the fetcher error
+        propagates.
+
+        Args:
+            namespace: Logical cache namespace.
+            parameters: Request parameters used to distinguish cache entries.
+            fetcher: Async function that retrieves the value on a cache miss.
+            ttl_seconds: Optional fresh-entry lifetime override.
+            stale_seconds: Optional extra stale-entry lifetime override.
+
+        Returns:
+            The fetched or cached data with cache metadata.
+
+        Raises:
+            Exception: Any exception raised by ``fetcher`` when no stale value
+                is available.
+
+        Examples:
+            ```python
+            response = await cache.get_or_fetch(
+                "weather:current",
+                {"area": "north"},
+                fetch_weather,
+                ttl_seconds=60,
+            )
+            ```
+        """
         key = self.make_key(namespace, parameters)
         ttl = ttl_seconds or self.settings.cache_ttl_seconds
         stale_ttl = stale_seconds or self.settings.cache_stale_seconds
@@ -164,11 +311,31 @@ class JsonCache:
         return self._response(data, key, self.clock(), "bypass")
 
     def _jittered_ttl(self, ttl: int) -> int:
+        """Apply configured random jitter to a cache lifetime.
+
+        Args:
+            ttl: Base cache lifetime in seconds.
+
+        Returns:
+            A positive lifetime adjusted by the configured jitter ratio.
+        """
         ratio = self.settings.cache_ttl_jitter_ratio
         multiplier = random.uniform(1 - ratio, 1 + ratio)
         return max(1, round(ttl * multiplier))
 
     async def _read(self, key: str) -> dict[str, Any] | None:
+        """Read and validate a serialized cache record.
+
+        Invalid records are deleted where possible. Redis or decoding failures
+        mark the cache as degraded and behave as a cache miss.
+
+        Args:
+            key: Redis key to read.
+
+        Returns:
+            A decoded record containing ``fetched_at``, or ``None`` if it is
+            missing or unusable.
+        """
         if self.redis is None:
             return None
         try:
@@ -192,6 +359,16 @@ class JsonCache:
         record: dict[str, Any],
         ttl: int,
     ) -> None:
+        """Write a serialized record unless Redis has degraded.
+
+        Args:
+            key: Redis key to write.
+            record: Cache record containing data and its fetch timestamp.
+            ttl: Expiry duration in seconds.
+
+        Returns:
+            None.
+        """
         if self.redis is None or self.degraded:
             return
         try:
@@ -204,6 +381,16 @@ class JsonCache:
             self.degraded = True
 
     async def _acquire_lock(self, key: str, token: str) -> bool | None:
+        """Attempt to acquire a refresh lock.
+
+        Args:
+            key: Redis lock key.
+            token: Unique value used to verify lock ownership.
+
+        Returns:
+            ``True`` if acquired, ``False`` if another worker owns it, or
+            ``None`` if Redis is unavailable.
+        """
         if self.redis is None:
             return None
         try:
@@ -219,6 +406,18 @@ class JsonCache:
             return None
 
     async def _release_lock(self, key: str, token: str) -> None:
+        """Release a lock only when its value matches the owner's token.
+
+        Uses a compare-and-delete Lua script and falls back to a guarded read
+        and delete when script evaluation is unsupported.
+
+        Args:
+            key: Redis lock key.
+            token: Value that must match before the lock can be removed.
+
+        Returns:
+            None.
+        """
         if self.redis is None or self.degraded:
             return
         try:
@@ -232,6 +431,15 @@ class JsonCache:
                 self.degraded = True
 
     async def _wait_for_value(self, key: str) -> dict[str, Any] | None:
+        """Wait briefly for another worker to populate a cache key.
+
+        Args:
+            key: Fresh cache key to poll.
+
+        Returns:
+            The record written by another worker, or ``None`` if the wait
+            expires or Redis becomes unavailable.
+        """
         deadline = time.monotonic() + self.settings.cache_lock_wait_seconds
         while time.monotonic() < deadline:
             await asyncio.sleep(0.05)
@@ -250,6 +458,17 @@ class JsonCache:
         *,
         stale: bool = False,
     ) -> ApiResponse:
+        """Convert a stored record into a response with cache metadata.
+
+        Args:
+            record: Decoded cache record.
+            key: Cache key associated with the record.
+            state: Cache state to expose in the response.
+            stale: Whether the returned record is stale.
+
+        Returns:
+            An API response containing the cached data and metadata.
+        """
         return self._response(
             record.get("data"),
             key,
@@ -268,6 +487,19 @@ class JsonCache:
         stale: bool = False,
         redis_degraded: bool = False,
     ) -> ApiResponse:
+        """Build an API response and calculate its cache metadata.
+
+        Args:
+            data: Fetched or cached value.
+            key: Cache key associated with the value.
+            fetched_at: Unix timestamp when the value was fetched.
+            state: Cache state to expose in the response.
+            stale: Whether the value is stale.
+            redis_degraded: Whether Redis was unavailable during the request.
+
+        Returns:
+            An API response containing the value and cache metadata.
+        """
         age = max(0.0, self.clock() - fetched_at)
         metadata = CacheMetadata(
             state=state,

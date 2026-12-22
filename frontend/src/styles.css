@@ -1314,6 +1314,15 @@ h1 {
   width: 100%;
 }
 
+.time-series-empty {
+  display: grid;
+  width: 100%;
+  place-items: center;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
 .state-card {
   display: grid;
   min-height: 260px;

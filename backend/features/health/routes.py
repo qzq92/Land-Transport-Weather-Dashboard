@@ -10,7 +10,16 @@ router = APIRouter()
 
 @router.get("/health/live", tags=["health"])
 async def liveness() -> HealthResponse:
-    """Prove that the process can serve requests."""
+    """Report that the API process can serve requests.
+
+    This liveness check does not inspect downstream dependencies.
+
+    Returns:
+        A health response with the API component marked up.
+
+    Examples:
+        GET /health/live
+    """
     return HealthResponse(
         status="ok",
         components={"api": HealthComponent(status="up")},
@@ -19,7 +28,21 @@ async def liveness() -> HealthResponse:
 
 @router.get("/health/ready", tags=["health"])
 async def readiness(request: Request, response: Response) -> HealthResponse:
-    """Report whether required lifespan-owned dependencies are usable."""
+    """Report whether required lifespan-owned dependencies are usable.
+
+    The response status is set to 503 when the HTTP client is unavailable or
+    a required Redis dependency is not ready.
+
+    Args:
+        request: FastAPI request providing application settings and clients.
+        response: FastAPI response whose status code reflects readiness.
+
+    Returns:
+        Component health details and the overall readiness status.
+
+    Examples:
+        GET /health/ready
+    """
     settings = request.app.state.settings
     http_client = getattr(request.app.state, "http_client", None)
     http_ready = http_client is not None and not http_client.is_closed

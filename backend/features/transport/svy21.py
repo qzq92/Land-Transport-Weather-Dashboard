@@ -16,7 +16,23 @@ def svy21_to_wgs84(
     easting: float,
     northing: float,
 ) -> tuple[float, float] | None:
-    """Convert SVY21 easting/northing to a Singapore WGS84 lat/lon pair."""
+    """Convert SVY21 grid coordinates to Singapore WGS84 latitude/longitude.
+
+    Results outside the configured Singapore coordinate bounds are rejected.
+
+    Args:
+        easting: SVY21 easting in metres.
+        northing: SVY21 northing in metres.
+
+    Returns:
+        A rounded latitude/longitude pair, or ``None`` for invalid or
+        out-of-region coordinates.
+
+    Examples:
+        >>> coordinates = svy21_to_wgs84(28_001.642, 38_744.572)
+        >>> coordinates is not None
+        True
+    """
     if not isfinite(easting) or not isfinite(northing):
         return None
 
@@ -108,7 +124,15 @@ def svy21_to_wgs84(
 
 
 def _meridional_arc(latitude: float, eccentricity_squared: float) -> float:
-    """Return the meridional arc length from the equator to ``latitude``."""
+    """Calculate meridional arc length from the equator.
+
+    Args:
+        latitude: Geodetic latitude in radians.
+        eccentricity_squared: Ellipsoid eccentricity squared.
+
+    Returns:
+        Arc length in metres.
+    """
     return SEMI_MAJOR_AXIS * (
         (
             1
@@ -130,7 +154,15 @@ def _meridional_arc(latitude: float, eccentricity_squared: float) -> float:
 
 
 def _footpoint_latitude(mu: float, third_flattening: float) -> float:
-    """Return the geodetic latitude at the foot of the inverse TM arc."""
+    """Calculate the footpoint latitude for an inverse Transverse Mercator.
+
+    Args:
+        mu: Normalized meridional arc in radians.
+        third_flattening: Ellipsoid third flattening.
+
+    Returns:
+        Footpoint latitude in radians.
+    """
     return (
         mu
         + (3 * third_flattening / 2 - 27 * third_flattening**3 / 32) * sin(2 * mu)
@@ -141,6 +173,15 @@ def _footpoint_latitude(mu: float, third_flattening: float) -> float:
 
 
 def _is_singapore_coordinate(latitude: float, longitude: float) -> bool:
+    """Check that coordinates fall within the configured Singapore bounds.
+
+    Args:
+        latitude: Candidate latitude in decimal degrees.
+        longitude: Candidate longitude in decimal degrees.
+
+    Returns:
+        Whether both coordinates are finite and within the supported bounds.
+    """
     return (
         isfinite(latitude)
         and isfinite(longitude)

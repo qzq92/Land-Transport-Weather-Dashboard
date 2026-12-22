@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Request
 
 from backend.contracts import ApiResponse
-from backend.features._shared import _service
+from backend.features.shared.dependencies import _service
 from backend.features.transport.service import TransportService
 
 router = APIRouter()
@@ -14,6 +14,18 @@ router = APIRouter()
     tags=["transport"],
 )
 async def transport_summary(request: Request) -> ApiResponse:
-    """Combine live road feeds into the React transport view."""
+    """Combine live road feeds into the transport view.
+
+    The route delegates feed aggregation to the transport service.
+
+    Args:
+        request: FastAPI request used to access the transport service.
+
+    Returns:
+        The combined transport data.
+
+    Examples:
+        GET /transport
+    """
     service: TransportService = _service(request, "transport")
     return await service.summary()

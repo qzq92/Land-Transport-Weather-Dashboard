@@ -19,9 +19,31 @@ export function TimeSeriesChart({
   unit = "",
   height = 320,
 }: TimeSeriesChartProps) {
-  const seriesNames = [...new Set(points.map((point) => point.series ?? title))];
+  const plottablePoints = points.filter(
+    (point) =>
+      typeof point.timestamp === "string"
+      && point.timestamp.trim().length > 0
+      && Number.isFinite(point.value),
+  );
+  if (plottablePoints.length === 0) {
+    return (
+      <div
+        className="time-series-empty"
+        role="status"
+        style={{ height }}
+      >
+        Data not available
+      </div>
+    );
+  }
+
+  const seriesNames = [
+    ...new Set(plottablePoints.map((point) => point.series ?? title)),
+  ];
   const data = seriesNames.map((series) => {
-    const values = points.filter((point) => (point.series ?? title) === series);
+    const values = plottablePoints.filter(
+      (point) => (point.series ?? title) === series,
+    );
     return {
       type: "scatter" as const,
       mode: "lines+markers" as const,

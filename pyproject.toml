@@ -42,7 +42,7 @@ dev = [
 [tool.ruff]
 target-version = "py312"
 line-length = 88
-src = ["backend", "conf", "tests"]
+src = ["backend", "tests"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["ARG001", "ARG002"]

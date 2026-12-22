@@ -5,9 +5,9 @@ from typing import Any, ClassVar
 
 from backend.conf.loader import CONFIG
 from backend.contracts import ApiResponse
-from backend.exceptions import UpstreamError
+from backend.exceptions import DataSourceError
+from backend.features.healthcare.presenters import healthcare_view
 from backend.features.shared.provider import ProviderService
-from backend.healthcare import healthcare_view
 
 
 class HealthcareService(ProviderService):
@@ -42,9 +42,34 @@ class HealthcareService(ProviderService):
     }
 
     async def wait_times(self) -> ApiResponse:
-        """Fetch, parse, and cache the official hospital wait pages."""
+        """Fetch and normalize official hospital emergency queue pages.
+
+        Individual hospital failures are included in the partial result when
+        at least one source can be parsed.
+
+        Returns:
+            Facility wait-time data and cache metadata.
+
+        Raises:
+            DataSourceError: If every source fails and no facilities can be
+                returned.
+
+        Examples:
+            >>> response = await service.wait_times()
+            >>> "facilities" in response.data
+            True
+        """
 
         async def fetch() -> dict[str, Any]:
+            """Load and parse all configured hospital pages.
+
+            Returns:
+                Normalized facility data, including any per-source errors.
+
+            Raises:
+                DataSourceError: If no facility data is available and all
+                    configured sources failed.
+            """
             results = await asyncio.gather(
                 *(
                     self.cached_text(
@@ -69,7 +94,7 @@ class HealthcareService(ProviderService):
                     errors[source] = "Provider returned a non-text page"
             view = healthcare_view(pages, self.SOURCES, errors)
             if not view["facilities"] and errors:
-                raise UpstreamError(
+                raise DataSourceError(
                     "Hospital waiting-time sources are unavailable",
                     503,
                 )

@@ -4,20 +4,18 @@ from datetime import UTC, datetime
 from typing import Any
 
 from backend.contracts import DashboardResponse
-from backend.features.environment.service import EnvironmentService
-from backend.features.shared.aggregation import gather_named
-from backend.features.transit.service import TransitService
-from backend.features.transport.service import TransportService
-from backend.features.weather.service import WeatherService
-from backend.presenters import (
-    cameras_view,
+from backend.features.environment.presenters import (
     environment_view,
     health_clusters_view,
-    rail_status_view,
-    transport_view,
-    weather_alerts_view,
-    weather_view,
 )
+from backend.features.environment.service import EnvironmentService
+from backend.features.shared.aggregation import gather_named
+from backend.features.transit.presenters import rail_status_view
+from backend.features.transit.service import TransitService
+from backend.features.transport.presenters import cameras_view, transport_view
+from backend.features.transport.service import TransportService
+from backend.features.weather.presenters import weather_alerts_view, weather_view
+from backend.features.weather.service import WeatherService
 
 
 class DashboardService:
@@ -30,13 +28,39 @@ class DashboardService:
         transport: TransportService,
         transit: TransitService,
     ) -> None:
+        """Store the feature services that supply dashboard data.
+
+        Args:
+            weather: Service providing weather observations and alerts.
+            environment: Service providing environmental and disease data.
+            transport: Service providing road transport data.
+            transit: Service providing bus and rail data.
+
+        Returns:
+            None.
+
+        Examples:
+            >>> service = DashboardService(weather, environment, transport, transit)
+        """
         self.weather = weather
         self.environment = environment
         self.transport = transport
         self.transit = transit
 
     async def get_dashboard(self) -> DashboardResponse:
-        """Return the dashboard view with partial-failure semantics."""
+        """Assemble the dashboard using available feature-service responses.
+
+        Individual provider failures are returned in the response's errors
+        rather than preventing the other dashboard sections from being built.
+
+        Returns:
+            Dashboard data, provider errors, and its generation timestamp.
+
+        Examples:
+            >>> dashboard = await service.get_dashboard()
+            >>> dashboard.generated_at is not None
+            True
+        """
         responses, errors = await gather_named(
             {
                 "temperature": lambda: self.weather.realtime("air-temperature"),
@@ -73,6 +97,16 @@ def _dashboard_data(
     provider_data: dict[str, Any],
     generated_at: datetime,
 ) -> dict[str, Any]:
+    """Normalize collected provider payloads into dashboard sections.
+
+    Args:
+        provider_data: Successful provider payloads keyed by dashboard resource.
+        generated_at: Timestamp attached to the rail-status view.
+
+    Returns:
+        Dictionary containing dashboard metrics, alerts, map points, and
+        operational summaries.
+    """
     weather_data = weather_view(
         {
             "air-temperature": provider_data.get("temperature", {}),
@@ -138,6 +172,15 @@ def _dashboard_data(
 
 
 def _forecast_general(payload: Any) -> Any:
+    """Extract the first forecast record's general outlook when present.
+
+    Args:
+        payload: Raw forecast provider payload.
+
+    Returns:
+        The first record's general forecast, or an empty dictionary when the
+        expected payload shape is unavailable.
+    """
     if not isinstance(payload, dict):
         return {}
     data = payload.get("data", {})
@@ -151,6 +194,14 @@ def _forecast_general(payload: Any) -> Any:
 
 
 def _incident_counts(payload: Any) -> dict[str, int]:
+    """Count transport incidents by provider-reported type.
+
+    Args:
+        payload: Raw transport incident payload.
+
+    Returns:
+        Counts keyed by incident type; malformed records are ignored.
+    """
     incidents = payload.get("value", []) if isinstance(payload, dict) else []
     counts: dict[str, int] = {}
     for incident in incidents if isinstance(incidents, list) else []:
@@ -161,5 +212,13 @@ def _incident_counts(payload: Any) -> dict[str, int]:
 
 
 def _faulty_light_count(payload: Any) -> int:
+    """Count faulty traffic-light records in a provider payload.
+
+    Args:
+        payload: Raw faulty-traffic-light payload.
+
+    Returns:
+        Number of records in its ``value`` list, or zero when unavailable.
+    """
     lights = payload.get("value", []) if isinstance(payload, dict) else []
     return len(lights) if isinstance(lights, list) else 0

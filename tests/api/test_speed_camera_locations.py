@@ -1,6 +1,8 @@
 """Tests for speed-camera location record normalization."""
 
-from backend.speed_camera_locations import normalize_speed_camera_records
+from backend.features.transport.speed_camera_locations import (
+    normalize_speed_camera_records,
+)
 
 
 def test_normalizes_snapshot_and_provider_field_names() -> None:

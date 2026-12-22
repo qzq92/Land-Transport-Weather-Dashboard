@@ -4,10 +4,13 @@ from typing import Any, Literal
 
 from backend.conf.loader import CONFIG
 from backend.contracts import ApiResponse
-from backend.exceptions import UpstreamError
+from backend.exceptions import DataSourceError
+from backend.features.environment.presenters import (
+    environment_view,
+    health_clusters_view,
+)
 from backend.features.shared.aggregation import collect_api_responses
 from backend.features.shared.provider import ProviderService
-from backend.presenters import environment_view, health_clusters_view
 
 
 class EnvironmentService(ProviderService):
@@ -17,7 +20,17 @@ class EnvironmentService(ProviderService):
         self,
         metric: Literal["psi", "uv", "wbgt"],
     ) -> ApiResponse:
-        """Return a cached PSI, UV, or WBGT environmental index."""
+        """Fetch a cached environmental index.
+
+        Args:
+            metric: Index to retrieve: PSI, UV, or WBGT.
+
+        Returns:
+            The provider response for the requested index.
+
+        Examples:
+            >>> response = await service.index("psi")
+        """
         url = {"psi": CONFIG['PSI_URL'], "uv": CONFIG['UV_URL'], "wbgt": CONFIG['WBGT_URL']}[metric]
         return await self.cached_get(
             f"environment:{metric}",
@@ -30,13 +43,38 @@ class EnvironmentService(ProviderService):
         self,
         disease: Literal["dengue", "zika"],
     ) -> ApiResponse:
-        """Download and cache dengue or Zika cluster data."""
+        """Resolve and cache disease-cluster data from its download listing.
+
+        The polling endpoint supplies a temporary download URL, which is
+        validated as HTTPS before the dataset is fetched.
+
+        Args:
+            disease: Disease dataset to retrieve.
+
+        Returns:
+            The cached or newly downloaded cluster response.
+
+        Raises:
+            DataSourceError: If the polling endpoint does not provide a secure
+                download URL.
+
+        Examples:
+            >>> response = await service.clusters("dengue")
+        """
         poll_url = {
             "dengue": CONFIG['DENGUE_POLL_DOWNLOAD_URL'],
             "zika": CONFIG['ZIKA_POLL_DOWNLOAD_URL'],
         }[disease]
 
         async def fetch() -> Any:
+            """Resolve the secure dataset URL and retrieve its JSON payload.
+
+            Returns:
+                The downloaded cluster dataset.
+
+            Raises:
+                DataSourceError: If the polling response has no HTTPS URL.
+            """
             poll = await self.upstream.get_json(
                 poll_url,
                 headers=self.data_gov_headers(),
@@ -49,7 +87,7 @@ class EnvironmentService(ProviderService):
             if not isinstance(download_url, str) or not download_url.startswith(
                 "https://"
             ):
-                raise UpstreamError(
+                raise DataSourceError(
                     "Cluster provider did not return a secure download URL",
                     502,
                 )
@@ -64,7 +102,17 @@ class EnvironmentService(ProviderService):
         )
 
     async def summary(self) -> ApiResponse:
-        """Return the combined environmental indices and disease clusters."""
+        """Combine environmental indices with dengue and Zika clusters.
+
+        Returns:
+            Normalized environmental data, cluster summaries, and provider
+            metadata.
+
+        Examples:
+            >>> summary = await service.summary()
+            >>> "clusters" in summary.data
+            True
+        """
         metrics = ("psi", "uv", "wbgt")
         payloads, metadata = await collect_api_responses(
             {

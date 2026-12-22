@@ -4,10 +4,11 @@ from typing import Any, Literal
 
 from backend.conf.loader import CONFIG
 from backend.contracts import ApiResponse
+from backend.features.environment.presenters import environment_view
 from backend.features.environment.service import EnvironmentService
 from backend.features.shared.aggregation import collect_api_responses
 from backend.features.shared.provider import ProviderService
-from backend.presenters import environment_view, weather_alerts_view, weather_view
+from backend.features.weather.presenters import weather_alerts_view, weather_view
 
 RealtimeMetric = Literal[
     "air-temperature",
@@ -20,7 +21,17 @@ class WeatherService(ProviderService):
     """Realtime weather measurements and forecasts."""
 
     async def realtime(self, metric: RealtimeMetric) -> ApiResponse:
-        """Return a cached realtime weather metric."""
+        """Fetch a cached realtime weather measurement.
+
+        Args:
+            metric: Realtime metric to retrieve.
+
+        Returns:
+            Provider response containing the requested observations.
+
+        Examples:
+            >>> temperature = await service.realtime("air-temperature")
+        """
         return await self.cached_get(
             f"weather:realtime:{metric}",
             f"{CONFIG['DATA_GOV_REALTIME_API_BASE']}/{metric}",
@@ -29,7 +40,14 @@ class WeatherService(ProviderService):
         )
 
     async def radar_70km(self) -> ApiResponse:
-        """Return metadata for the latest cached 70 km weather-radar image."""
+        """Fetch metadata for the latest 70 km weather-radar image.
+
+        Returns:
+            Cached or newly fetched radar-image metadata.
+
+        Examples:
+            >>> radar = await service.radar_70km()
+        """
         return await self.cached_get(
             "weather:radar:70km",
             CONFIG["WEATHER_RADAR_70KM_URL"],
@@ -43,7 +61,17 @@ class WeatherService(ProviderService):
         self,
         period: Literal["2-hour", "24-hour"],
     ) -> ApiResponse:
-        """Return a cached two-hour or twenty-four-hour weather forecast."""
+        """Fetch a cached two-hour or twenty-four-hour weather forecast.
+
+        Args:
+            period: Forecast period to retrieve.
+
+        Returns:
+            Provider response containing the requested forecast.
+
+        Examples:
+            >>> forecast = await service.forecast("24-hour")
+        """
         url = {
             "2-hour": CONFIG['WEATHER_2H_FORECAST_URL'],
             "24-hour": CONFIG['WEATHER_24H_FORECAST_URL'],
@@ -56,7 +84,17 @@ class WeatherService(ProviderService):
         )
 
     async def alert(self, resource: WeatherAlertResource) -> ApiResponse:
-        """Return a cached lightning observation or flood-alert feed."""
+        """Fetch a cached lightning-observation or flood-alert feed.
+
+        Args:
+            resource: Weather alert resource to retrieve.
+
+        Returns:
+            Provider response containing the requested alert feed.
+
+        Examples:
+            >>> alerts = await service.alert("flood")
+        """
         url = {
             "lightning": CONFIG['LIGHTNING_URL'],
             "flood": CONFIG['FLOOD_ALERTS_URL'],
@@ -72,7 +110,22 @@ class WeatherService(ProviderService):
         self,
         environment: EnvironmentService,
     ) -> ApiResponse:
-        """Compose weather observations, alerts, and WBGT for the Weather UI."""
+        """Compose weather observations, alerts, and WBGT for the Weather UI.
+
+        Provider failures are reflected in response metadata while available
+        measurements and alerts are returned.
+
+        Args:
+            environment: Service used to retrieve the WBGT index.
+
+        Returns:
+            Normalized weather readings, alerts, metrics, and provider metadata.
+
+        Examples:
+            >>> view = await service.realtime_view(environment)
+            >>> "readings" in view.data
+            True
+        """
         metrics = (
             "air-temperature",
             "rainfall",
@@ -128,6 +181,16 @@ class WeatherService(ProviderService):
 
 
 def _alert_readings(alerts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Convert geolocated alerts into weather reading records.
+
+    Alerts without both coordinates are omitted.
+
+    Args:
+        alerts: Normalized weather alert records.
+
+    Returns:
+        Reading records for alerts that can be placed on the map.
+    """
     return [
         {
             "id": alert["id"],

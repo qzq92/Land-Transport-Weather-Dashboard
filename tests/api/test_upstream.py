@@ -2,8 +2,8 @@
 
 import httpx
 import pytest
-from backend.exceptions import UpstreamError
-from backend.upstream import UpstreamClient
+from backend.exceptions import DataSourceError
+from backend.infra.http.http_client import HttpClient
 
 
 @pytest.mark.asyncio
@@ -33,8 +33,8 @@ async def test_provider_http_errors_map_consistently(
     async with httpx.AsyncClient(
         transport=httpx.MockTransport(handler),
     ) as client:
-        upstream = UpstreamClient(client)
-        with pytest.raises(UpstreamError) as caught:
+        upstream = HttpClient(client)
+        with pytest.raises(DataSourceError) as caught:
             if response_type == "json":
                 await upstream.get_json("https://provider.example/resource")
             else:
@@ -54,8 +54,8 @@ async def test_provider_timeout_maps_to_gateway_timeout() -> None:
     async with httpx.AsyncClient(
         transport=httpx.MockTransport(handler),
     ) as client:
-        upstream = UpstreamClient(client)
-        with pytest.raises(UpstreamError) as caught:
+        upstream = HttpClient(client)
+        with pytest.raises(DataSourceError) as caught:
             await upstream.get_json("https://provider.example/resource")
 
     assert caught.value.status_code == 504
@@ -70,8 +70,8 @@ async def test_invalid_provider_json_maps_to_bad_gateway() -> None:
     async with httpx.AsyncClient(
         transport=httpx.MockTransport(handler),
     ) as client:
-        upstream = UpstreamClient(client)
-        with pytest.raises(UpstreamError) as caught:
+        upstream = HttpClient(client)
+        with pytest.raises(DataSourceError) as caught:
             await upstream.get_json("https://provider.example/resource")
 
     assert caught.value.status_code == 502

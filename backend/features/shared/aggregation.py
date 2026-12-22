@@ -5,13 +5,36 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from backend.contracts import ApiResponse, CacheMetadata
-from backend.exceptions import UpstreamError
+from backend.exceptions import DataSourceError
 
 
 async def gather_named(
     calls: dict[str, Callable[[], Awaitable[ApiResponse]]],
 ) -> tuple[dict[str, Any], dict[str, str]]:
-    """Run aggregate calls concurrently while retaining partial successes."""
+    """Run named provider calls concurrently and retain partial successes.
+
+    Args:
+        calls: Provider names mapped to zero-argument asynchronous callables.
+
+    Returns:
+        JSON-ready successful responses and error messages, each keyed by name.
+
+    Examples:
+        >>> from datetime import UTC, datetime
+        >>> async def fetch_weather():
+        ...     metadata = CacheMetadata(
+        ...         state="miss",
+        ...         key="weather",
+        ...         fetched_at=datetime.now(UTC),
+        ...         age_seconds=0,
+        ...     )
+        ...     return ApiResponse(data={"rainfall": 0}, meta=metadata)
+        >>> data, errors = asyncio.run(
+        ...     gather_named({"weather": fetch_weather})
+        ... )
+        >>> data["weather"]["data"]
+        {'rainfall': 0}
+    """
     names = list(calls)
     results = await asyncio.gather(
         *(calls[name]() for name in names),
@@ -30,7 +53,33 @@ async def gather_named(
 async def collect_api_responses(
     calls: dict[str, Callable[[], Awaitable[ApiResponse]]],
 ) -> tuple[dict[str, Any], CacheMetadata]:
-    """Collect available payloads and retain partial-failure semantics."""
+    """Collect successful provider payloads and their cache metadata.
+
+    Args:
+        calls: Provider names mapped to zero-argument asynchronous callables.
+
+    Returns:
+        Available payloads keyed by provider and metadata from the first success.
+
+    Raises:
+        DataSourceError: No provider returns an :class:`ApiResponse`.
+
+    Examples:
+        >>> from datetime import UTC, datetime
+        >>> async def fetch_weather():
+        ...     metadata = CacheMetadata(
+        ...         state="miss",
+        ...         key="weather",
+        ...         fetched_at=datetime.now(UTC),
+        ...         age_seconds=0,
+        ...     )
+        ...     return ApiResponse(data={"rainfall": 0}, meta=metadata)
+        >>> payloads, metadata = asyncio.run(
+        ...     collect_api_responses({"weather": fetch_weather})
+        ... )
+        >>> payloads["weather"]
+        {'rainfall': 0}
+    """
     names = list(calls)
     results = await asyncio.gather(
         *(calls[name]() for name in names),
@@ -42,7 +91,7 @@ async def collect_api_responses(
         if isinstance(result, ApiResponse)
     }
     if not responses:
-        raise UpstreamError(
+        raise DataSourceError(
             "No upstream provider data is currently available",
             503,
         )

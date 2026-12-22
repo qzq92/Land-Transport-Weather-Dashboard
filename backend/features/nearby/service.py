@@ -4,10 +4,10 @@ from typing import Any
 
 from backend.contracts import ApiResponse
 from backend.features.locations.service import LocationService
+from backend.features.nearby.presenters import nearby_places, search_places
 from backend.features.shared.aggregation import collect_api_responses
 from backend.features.transit.service import TransitService
 from backend.features.transport.service import TransportService
-from backend.presenters import nearby_places, search_places
 
 
 class NearbyService:
@@ -19,12 +19,39 @@ class NearbyService:
         transit: TransitService,
         transport: TransportService,
     ) -> None:
+        """Store the providers that supply nearby-place data.
+
+        Args:
+            locations: Service for address searches and amenity datasets.
+            transit: Service for bus-stop and live-arrival data.
+            transport: Service for road and parking facilities.
+
+        Returns:
+            None.
+
+        Examples:
+            >>> service = NearbyService(locations, transit, transport)
+        """
         self.locations = locations
         self.transit = transit
         self.transport = transport
 
     async def search(self, query: str) -> ApiResponse:
-        """Return address-search results in the Nearby UI representation."""
+        """Search for an address and normalize it for the Nearby UI.
+
+        Args:
+            query: Address or place text to search for.
+
+        Returns:
+            Address results in the Nearby feature's response representation.
+
+        Raises:
+            DataSourceError: If OneMap credentials are unavailable or token
+                retrieval fails.
+
+        Examples:
+            >>> results = await service.search("Marina Bay")
+        """
         response = await self.locations.search(query, 1, True)
         return response.model_copy(update={"data": search_places(response.data)})
 
@@ -34,7 +61,22 @@ class NearbyService:
         longitude: float,
         radius_m: int,
     ) -> ApiResponse:
-        """Aggregate nearby facilities and attach live bus arrivals."""
+        """Aggregate nearby facilities and attach live bus arrivals.
+
+        Provider failures are reported through response metadata while
+        available facility data is retained.
+
+        Args:
+            latitude: Search center latitude.
+            longitude: Search center longitude.
+            radius_m: Search radius in meters.
+
+        Returns:
+            Nearby facilities, bus arrivals, and provider metadata.
+
+        Examples:
+            >>> places = await service.nearby(1.283, 103.851, 500)
+        """
         payloads, metadata = await collect_api_responses(
             {
                 "bus-stops": self.transit.all_bus_stops,

@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 from backend.conf.settings import Settings
-from backend.redis.cache import JsonCache
+from backend.infra.cache.redis import JsonCache
 from redis.exceptions import ConnectionError as RedisConnectionError
 
 

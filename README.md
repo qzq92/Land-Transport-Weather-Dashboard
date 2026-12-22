@@ -67,9 +67,8 @@ flowchart LR
    Concurrent requests wait for the cached result rather than duplicating the
    upstream call.
 5. Feature routes delegate domain and cross-domain orchestration to colocated
-   services. Shared presenters, including `backend/presenters.py` and
-   `backend/bus_views.py`, transform results into stable view models that the
-   API returns with cache metadata.
+   services. Feature-owned presenters transform provider payloads into stable
+   view models that the API returns with cache metadata.
 6. React renders the result. Live-data panels can show loading, refresh,
    stale, empty, or error states.
 
@@ -261,11 +260,18 @@ enabled layers. If they have no mapped facilities, the map displays a notice.
 ## Project structure
 
 ```
-backend/               # FastAPI features, provider clients, Redis cache
-  conf/
-    data_source_config.yml  # Static provider URLs and dataset configuration
-    settings.py             # Runtime environment settings
-  features/            # Domain packages colocating routes and services
+backend/
+  main.py              # Stable ASGI entry point (uvicorn backend.main:app)
+  conf/                # Backend configuration
+    data_source_config.yml # Static provider URLs and dataset configuration
+    settings.py            # Runtime environment settings
+  contracts/           # Shared API responses and provider data shapes
+  exceptions/          # Shared error types and handlers
+  infra/               # Runtime infrastructure
+    cache/             # Redis-backed JSON cache
+    http/              # Shared HTTP client for upstream providers
+    startup/           # FastAPI assembly, service registry, and resource lifecycle
+  features/            # Domain packages colocating routes, services, and presenters
     dashboard/          # Cross-domain dashboard aggregation
     environment/        # Environmental indices and disease clusters
     health/             # Liveness and readiness endpoints
@@ -275,13 +281,7 @@ backend/               # FastAPI features, provider clients, Redis cache
     transport/          # Road transport, cameras, travel times
     transit/            # Buses, rail status, and crowding
     weather/            # Weather observations, forecasts, and radar
-    shared/             # Provider base behavior and aggregation helpers
-  services_container.py # Lifespan-owned feature service registry
-  startup/             # Lifespan resource setup and startup checks
-  contracts/           # API response, provider payload, and transport data contracts
-    providers.py       # External-provider payload contracts
-    responses.py       # API response models and cache metadata
-    transport.py       # Transport-domain data shapes
+    shared/             # Cross-feature provider, paging, and presenter helpers
 frontend/              # Strict TypeScript React application
 docker/                # API/web images, Nginx, and build-only data utilities
   scripts/             # Camera mapping refresh utility and parser dependency
@@ -444,8 +444,8 @@ provides the named cache volume.
 ```bash
 uv sync --all-groups
 uv run pytest
-uv run ruff check backend conf tests
-uv run mypy backend conf
+uv run ruff check backend tests
+uv run mypy backend
 uv run bandit -r backend -c pyproject.toml -ll
 uv run pip-audit --skip-editable
 cd frontend
@@ -499,9 +499,9 @@ These settings do not affect the load colours used for arrival times.
 
 ### Provider URLs
 
-Each key in `backend/conf/data_source_config.yml` is a public endpoint. Update
-it there when a provider moves a feed; do not hardcode the URL in a route or
-client.
+Each key in `backend/conf/data_source_config.yml` is a public endpoint.
+Update it there when a provider moves a feed; do not hardcode the URL in a
+route or client.
 
 | Key | Purpose |
 | --- | --- |

@@ -11,6 +11,11 @@ class _PageParser(HTMLParser):
     """Extract visible text and table rows from a hospital page."""
 
     def __init__(self) -> None:
+        """Initialize buffers for visible page text and table rows.
+
+        Returns:
+            ``None``.
+        """
         super().__init__()
         self.text_parts: list[str] = []
         self.tables: list[list[list[str]]] = []
@@ -20,6 +25,15 @@ class _PageParser(HTMLParser):
         self._ignored_depth = 0
 
     def handle_starttag(self, tag: str, _attrs: list[tuple[str, str | None]]) -> None:
+        """Track table elements and ignore non-visible page sections.
+
+        Args:
+            tag: HTML tag name reported by :class:`HTMLParser`.
+            _attrs: Tag attributes, which this parser does not use.
+
+        Returns:
+            ``None``. Parser state is updated in place.
+        """
         if tag in {"script", "style", "noscript"}:
             self._ignored_depth += 1
         if self._ignored_depth:
@@ -32,6 +46,14 @@ class _PageParser(HTMLParser):
             self._cell = []
 
     def handle_endtag(self, tag: str) -> None:
+        """Close the current cell, row, table, or ignored section.
+
+        Args:
+            tag: Closing HTML tag name reported by :class:`HTMLParser`.
+
+        Returns:
+            ``None``. Completed text and rows are stored on the parser.
+        """
         if tag in {"script", "style", "noscript"} and self._ignored_depth:
             self._ignored_depth -= 1
             return
@@ -49,6 +71,14 @@ class _PageParser(HTMLParser):
             self._table = None
 
     def handle_data(self, data: str) -> None:
+        """Collect visible text and append it to the active table cell.
+
+        Args:
+            data: Text fragment reported by :class:`HTMLParser`.
+
+        Returns:
+            ``None``. Text buffers are updated in place.
+        """
         if self._ignored_depth:
             return
         value = _clean(data)
@@ -68,6 +98,11 @@ class _QueueCardParser(HTMLParser):
     }
 
     def __init__(self) -> None:
+        """Initialize state for extracting emergency queue cards.
+
+        Returns:
+            ``None``.
+        """
         super().__init__()
         self.blocks: list[str] = []
         self._block: list[str] | None = None
@@ -79,6 +114,15 @@ class _QueueCardParser(HTMLParser):
         tag: str,
         attrs: list[tuple[str, str | None]],
     ) -> None:
+        """Start tracking a recognized card and its matching nested tags.
+
+        Args:
+            tag: HTML tag name reported by :class:`HTMLParser`.
+            attrs: Attributes used to identify supported card classes.
+
+        Returns:
+            ``None``. Card-tracking state is updated in place.
+        """
         class_name = dict(attrs).get("class") or ""
         classes = set(class_name.split())
         if self._block is None and classes & self._CARD_CLASSES:
@@ -89,6 +133,14 @@ class _QueueCardParser(HTMLParser):
             self._depth += 1
 
     def handle_endtag(self, tag: str) -> None:
+        """Finish a card when its outer tag closes.
+
+        Args:
+            tag: Closing HTML tag name reported by :class:`HTMLParser`.
+
+        Returns:
+            ``None``. Completed card text is appended to ``blocks``.
+        """
         if self._block is None or tag != self._tag:
             return
         self._depth -= 1
@@ -98,6 +150,14 @@ class _QueueCardParser(HTMLParser):
             self._tag = ""
 
     def handle_data(self, data: str) -> None:
+        """Collect non-empty text while inside a recognized card.
+
+        Args:
+            data: Text fragment reported by :class:`HTMLParser`.
+
+        Returns:
+            ``None``. The active card buffer is updated in place.
+        """
         if self._block is not None:
             value = _clean(data)
             if value:
@@ -105,10 +165,26 @@ class _QueueCardParser(HTMLParser):
 
 
 def _clean(value: str) -> str:
+    """Collapse whitespace and trim a text fragment.
+
+    Args:
+        value: Text to normalize.
+
+    Returns:
+        The normalized text.
+    """
     return re.sub(r"\s+", " ", value).strip()
 
 
 def _minutes(value: str) -> int | None:
+    """Convert a recognized hour or minute duration to minutes.
+
+    Args:
+        value: Display text containing a duration.
+
+    Returns:
+        Duration in minutes, or ``None`` when no duration is recognized.
+    """
     if re.search(r"<\s*1\s*(?:hour|hr)", value, re.IGNORECASE):
         return 60
     match = re.search(
@@ -124,6 +200,14 @@ def _minutes(value: str) -> int | None:
 
 
 def _duration(value: str) -> str | None:
+    """Extract a display-friendly hour or minute duration.
+
+    Args:
+        value: Text that may contain a wait duration.
+
+    Returns:
+        The matched duration with ``mis`` normalized to ``mins``, or ``None``.
+    """
     match = re.search(
         r"<\s*1\s*(?:hour|hr)s?|\d+\s*(?:hours?|hrs?|minutes?|mins?|mis)",
         value,
@@ -136,6 +220,14 @@ def _duration(value: str) -> str | None:
 
 
 def _patients(value: str) -> int | None:
+    """Parse the first integer from a patient-count label.
+
+    Args:
+        value: Text that may contain a comma-separated count.
+
+    Returns:
+        The parsed patient count, or ``None`` when no digits are present.
+    """
     match = re.search(r"\d+", value.replace(",", ""))
     return int(match.group()) if match else None
 
@@ -152,6 +244,22 @@ def _facility(
     bed_wait_minutes: int | None = None,
     updated_at: str | None = None,
 ) -> dict[str, Any]:
+    """Build the normalized record for one hospital queue category.
+
+    Args:
+        hospital: Display name of the hospital.
+        cluster: Hospital group name.
+        category: Queue category, such as adult or children.
+        patients_waiting: Parsed patient count, if reported.
+        wait_display: Display text for doctor wait time.
+        wait_minutes: Numeric doctor wait time in minutes.
+        bed_wait_display: Display text for bed wait time, if reported.
+        bed_wait_minutes: Numeric bed wait time in minutes, if reported.
+        updated_at: Source page update timestamp, if available.
+
+    Returns:
+        A facility dictionary with a stable identifier and queue fields.
+    """
     return {
         "id": re.sub(r"[^a-z0-9]+", "-", f"{cluster}-{hospital}-{category}".lower()).strip("-"),
         "hospital": hospital,
@@ -224,6 +332,16 @@ def _value_after_label(
     label: re.Pattern[str],
     value: re.Pattern[str],
 ) -> str | None:
+    """Find a value following a label before the next recognized label.
+
+    Args:
+        text: Page or card text to search.
+        label: Pattern identifying the target label.
+        value: Pattern identifying a value after the label.
+
+    Returns:
+        The matched value text, or ``None`` when the label or value is absent.
+    """
     match = label.search(text)
     if not match:
         return None
@@ -235,6 +353,14 @@ def _value_after_label(
 
 
 def _is_patient_card(text: str) -> bool:
+    """Determine whether a queue-card fragment describes waiting patients.
+
+    Args:
+        text: Extracted card text.
+
+    Returns:
+        Whether it contains a patient label without a wait-time value.
+    """
     return bool(
         re.search(
             r"patients awaiting consultation|"
@@ -248,6 +374,14 @@ def _is_patient_card(text: str) -> bool:
 
 
 def _is_wait_card(text: str) -> bool:
+    """Determine whether a queue-card fragment describes a wait duration.
+
+    Args:
+        text: Extracted card text.
+
+    Returns:
+        Whether it contains a recognized wait-time label or unit.
+    """
     return bool(
         re.search(
             r"average consult wait time|"
@@ -260,6 +394,14 @@ def _is_wait_card(text: str) -> bool:
 
 
 def _usable_timestamp(value: str | None) -> str | None:
+    """Clean a timestamp and reject empty or unresolved CMS placeholders.
+
+    Args:
+        value: Candidate timestamp text.
+
+    Returns:
+        Clean timestamp text, or ``None`` when it is unusable.
+    """
     if not value:
         return None
     cleaned = _clean(re.sub(r"<[^>]+>", " ", value)).rstrip(" .")
@@ -269,25 +411,55 @@ def _usable_timestamp(value: str | None) -> str | None:
 
 
 def _token_value(html: str, pattern: re.Pattern[str]) -> str | None:
+    """Extract and clean the first captured value matching a token pattern.
+
+    Args:
+        html: Source markup or embedded page data.
+        pattern: Compiled pattern whose first group contains the value.
+
+    Returns:
+        The cleaned captured value, or ``None`` when there is no match.
+    """
     match = pattern.search(html)
     return _usable_timestamp(match.group(1)) if match else None
 
 
 def _datetime_from_text(text: str) -> str | None:
-    """Return the first date-and-time stamp in ``text``, if present."""
+    """Return the first date-and-time stamp in a text fragment.
+
+    Args:
+        text: Page text that may contain a timestamp.
+
+    Returns:
+        The cleaned first timestamp, or ``None`` when none is recognized.
+    """
     found = _DATETIME_VALUE.search(text)
     return _usable_timestamp(found.group(0)) if found else None
 
 
 def _cms_tokens(html: str) -> tuple[str | None, str | None]:
-    """Read CMS date and time tokens from markup or Sitecore JSON."""
+    """Read CMS date and time values from markup or Sitecore JSON.
+
+    Args:
+        html: Source markup or embedded page data.
+
+    Returns:
+        A pair containing the date and time values when available.
+    """
     date = _token_value(html, _TOKEN_DATE) or _token_value(html, _TOKEN_JSON_DATE)
     time = _token_value(html, _TOKEN_TIME) or _token_value(html, _TOKEN_JSON_TIME)
     return date, time
 
 
 def _labelled_update_window(text: str) -> str | None:
-    """Return the short sentence after "last updated at", before Refresh."""
+    """Extract the short text following the page's update label.
+
+    Args:
+        text: Flattened page text.
+
+    Returns:
+        Text after ``last updated at`` and before a refresh label, or ``None``.
+    """
     labelled = _LAST_UPDATED.search(text)
     if not labelled:
         return None
@@ -305,6 +477,12 @@ def _updated_at(html: str) -> str | None:
     "Refresh." or NUHS disclaimer text, is discarded. When the labelled
     sentence still contains CMS placeholders, those tokens are filled from
     Sitecore date/time fields on the same page.
+
+    Args:
+        html: Hospital page markup.
+
+    Returns:
+        The page update date/time, or ``None`` when it cannot be determined.
     """
     text = _clean(re.sub(r"<[^>]+>", " ", html))
     window = _labelled_update_window(text)
@@ -326,7 +504,15 @@ def _updated_at(html: str) -> str | None:
 
 
 def _parse_nhg_queue_cards(html: str, *, hospital: str) -> list[dict[str, Any]]:
-    """Parse NHG queue cards first, then labelled page text."""
+    """Parse NHG queue cards first, then fall back to labelled page text.
+
+    Args:
+        html: Hospital page markup.
+        hospital: Hospital display name for the normalized facility.
+
+    Returns:
+        A list containing the parsed adult queue, or an empty list.
+    """
     queue_parser = _QueueCardParser()
     queue_parser.feed(html)
     patient_source = next(
@@ -370,22 +556,51 @@ def _parse_nhg_queue_cards(html: str, *, hospital: str) -> list[dict[str, Any]]:
 
 
 def _parse_ttsh(html: str) -> list[dict[str, Any]]:
-    """Parse the TTSH emergency queue labels."""
+    """Parse Tan Tock Seng Hospital emergency queue labels.
+
+    Args:
+        html: Hospital page markup.
+
+    Returns:
+        Parsed facility queue records.
+    """
     return _parse_nhg_queue_cards(html, hospital="Tan Tock Seng Hospital")
 
 
 def _parse_woodlands(html: str) -> list[dict[str, Any]]:
-    """Parse the Woodlands Health emergency queue labels."""
+    """Parse Woodlands Health emergency queue labels.
+
+    Args:
+        html: Hospital page markup.
+
+    Returns:
+        Parsed facility queue records.
+    """
     return _parse_nhg_queue_cards(html, hospital="Woodlands Health")
 
 
 def _parse_ktph(html: str) -> list[dict[str, Any]]:
-    """Parse the Khoo Teck Puat Hospital A&E queue labels."""
+    """Parse Khoo Teck Puat Hospital A&E queue labels.
+
+    Args:
+        html: Hospital page markup.
+
+    Returns:
+        Parsed facility queue records.
+    """
     return _parse_nhg_queue_cards(html, hospital="Khoo Teck Puat Hospital")
 
 
 def _parse_nuhs(page: _PageParser, html: str) -> list[dict[str, Any]]:
-    """Parse NUHS tables, which contain hospitals as columns."""
+    """Parse NUHS tables, which contain hospitals as columns.
+
+    Args:
+        page: Parsed page containing visible table rows.
+        html: Original markup, used to read the page update time.
+
+    Returns:
+        Parsed adult and children queue records for recognized hospitals.
+    """
     updated_at = _updated_at(html)
     hospitals = {
         "Alexandra Hospital",
@@ -448,7 +663,19 @@ def _parse_nuhs(page: _PageParser, html: str) -> list[dict[str, Any]]:
 
 
 def parse_wait_page(html: str, source: str) -> list[dict[str, Any]]:
-    """Parse one official hospital page by its configured source name."""
+    """Parse one official hospital page using its configured source key.
+
+    Args:
+        html: Hospital page markup.
+        source: Configured source identifier such as ``"nuhs"`` or ``"ttsh"``.
+
+    Returns:
+        Parsed facility queues, or an empty list for an unsupported source.
+
+    Examples:
+        >>> parse_wait_page("<p>Unavailable</p>", "unknown")
+        []
+    """
     page = _PageParser()
     page.feed(html)
     if source == "ttsh":
@@ -467,7 +694,23 @@ def healthcare_view(
     sources: dict[str, dict[str, str]],
     errors: dict[str, str] | None = None,
 ) -> dict[str, Any]:
-    """Combine source pages into the stable healthcare response shape."""
+    """Combine parsed hospital pages and source errors into a response.
+
+    Args:
+        pages: Available source identifiers mapped to page markup.
+        sources: Source metadata keyed by identifier, including name and URL.
+        errors: Optional unavailable sources mapped to error descriptions.
+
+    Returns:
+        Facility records and availability details for each source.
+
+    Raises:
+        KeyError: A page or error references a source missing from ``sources``.
+
+    Examples:
+        >>> healthcare_view({}, {})
+        {'facilities': [], 'sources': []}
+    """
     facilities: list[dict[str, Any]] = []
     source_status: list[dict[str, Any]] = []
     for source, html in pages.items():
