@@ -18,6 +18,8 @@ from backend.features.transit.bus_views import (
 )
 from backend.features.transit.presenters import crowding_view, rail_status_view
 
+PAGINATION_SKIP_PARAM = "$skip"
+
 
 class TransitService(ProviderService):
     """Bus and rail transit data, including live nearby bus arrivals."""
@@ -78,7 +80,7 @@ class TransitService(ProviderService):
         return await self.cached_get(
             "transit:bus-stops",
             CONFIG['BUS_STOPS_URL'],
-            params={"$skip": skip},
+            params={PAGINATION_SKIP_PARAM: skip},
             headers=self.lta_headers(),
             ttl=86400,
         )
@@ -255,7 +257,7 @@ class TransitService(ProviderService):
         return await self.cached_get(
             "transit:bus-services",
             CONFIG['BUS_SERVICES_URL'],
-            params={"$skip": skip},
+            params={PAGINATION_SKIP_PARAM: skip},
             headers=self.lta_headers(),
             ttl=86400,
         )
@@ -278,7 +280,7 @@ class TransitService(ProviderService):
         return await self.cached_get(
             "transit:bus-routes",
             CONFIG['BUS_ROUTES_URL'],
-            params={"$skip": skip},
+            params={PAGINATION_SKIP_PARAM: skip},
             headers=self.lta_headers(),
             ttl=86400,
         )

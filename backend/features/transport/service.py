@@ -21,6 +21,8 @@ from backend.features.transport.speed_camera_locations import (
 from backend.infra.cache.redis import JsonCache
 from backend.infra.http.http_client import HttpClient
 
+SPEED_CAMERA_RESPONSE_ERROR = "Data.gov.sg speed-camera response was invalid"
+
 
 class TransportService(ProviderService):
     """Road transport, taxi, carpark, and EV data."""
@@ -68,19 +70,19 @@ class TransportService(ProviderService):
         )
         if not isinstance(payload, dict) or payload.get("success") is not True:
             raise DataSourceError(
-                "Data.gov.sg speed-camera response was invalid",
+                SPEED_CAMERA_RESPONSE_ERROR,
                 502,
             )
         result = payload.get("result")
         if not isinstance(result, dict):
             raise DataSourceError(
-                "Data.gov.sg speed-camera response was invalid",
+                SPEED_CAMERA_RESPONSE_ERROR,
                 502,
             )
         records = result.get("records")
         if not isinstance(records, list):
             raise DataSourceError(
-                "Data.gov.sg speed-camera response was invalid",
+                SPEED_CAMERA_RESPONSE_ERROR,
                 502,
             )
 
