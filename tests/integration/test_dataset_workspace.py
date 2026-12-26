@@ -16,6 +16,17 @@ METADATA_PATH = f"{CATALOG_PATH}/{DATASET_ID}/metadata"
 ROWS_PATH = "/api/action/datastore_search"
 SEARCH_PATH = "/api/v1/datasets/search"
 PREVIEW_PATH = f"/api/v1/datasets/{DATASET_ID}/preview"
+OPENAI_KEY = "test-openai-key"
+
+
+def _decision_answer(name: str, choice: str) -> dict[str, object]:
+    return {
+        "type": "choice",
+        "name": name,
+        "choice": choice,
+        "confidence": 1.0,
+        "probabilities": [{"value": choice, "probability": 1.0}],
+    }
 
 
 def test_search_loads_no_payloads_until_preview_is_selected() -> None:
@@ -78,62 +89,51 @@ def test_search_loads_no_payloads_until_preview_is_selected() -> None:
         assert visited == [CATALOG_PATH, METADATA_PATH, ROWS_PATH]
 
 
-@pytest.mark.parametrize(
-    "endpoint",
-    ["http://models.example/v1", "https://models.example/v1?token=value"],
-)
-def test_enabled_assistant_rejects_invalid_endpoints(endpoint: str) -> None:
-    """Prevent enabling a hosted endpoint that cannot safely receive requests."""
-    with pytest.raises(ValidationError, match="llm_base_url must be an HTTPS"):
-        Settings(
-            _env_file=None,
-            assistant_enabled=True,
-            llm_base_url=endpoint,
-            llm_model="test-model",
-            llm_api_key="test-key",
-        )
+def test_enabled_assistant_requires_openai_credentials() -> None:
+    """Require the OpenAI key when hosted classification is enabled."""
+    with pytest.raises(ValidationError, match="decision_model and openai_api_key"):
+        Settings(_env_file=None, assistant_enabled=True)
 
 
-def test_llm_settings_configure_the_openai_compatible_host() -> None:
-    """Use the common LLM settings for OpenAI and compatible providers."""
-    settings = Settings(
-        _env_file=None,
-        assistant_enabled=True,
-        llm_base_url="https://api.openai.com/v1",
-        llm_api_key="test-key",
-        llm_model="test-model",
-    )
-    assert settings.llm_base_url == "https://api.openai.com/v1"
-    assert settings.llm_model == "test-model"
+def test_decisions_settings_read_backend_environment(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Load hosted model configuration from the documented environment names."""
+    monkeypatch.setenv("BACKEND_ASSISTANT_ENABLED", "true")
+    monkeypatch.setenv("BACKEND_OPENAI_API_KEY", OPENAI_KEY)
+    monkeypatch.setenv("BACKEND_DECISION_MODEL", "gpt-6-luna")
 
-    with pytest.raises(ValidationError, match="llm_model and llm_api_key"):
-        Settings(
-            _env_file=None,
-            assistant_enabled=True,
-            llm_base_url="https://models.example/v1",
-            llm_model="test-model",
-        )
+    settings = Settings(_env_file=None)
+
+    assert settings.assistant_enabled is True
+    assert settings.decision_model == "gpt-6-luna"
+    assert settings.openai_api_key is not None
+    assert settings.openai_api_key.get_secret_value() == OPENAI_KEY
 
 
 def test_hosted_scope_decision_routes_only_dataset_queries() -> None:
-    """Run the actual LangGraph graph and verify calls through the API boundary."""
+    """Classify first, then search the original text directly."""
     visited: list[str] = []
 
     def upstream(request: httpx.Request) -> httpx.Response:
-        visited.append(request.url.path)
-        if request.url.host == "models.example":
+        visited.append(f"{request.url.host}{request.url.path}")
+        if request.url.host == "api.openai.com":
             payload = json.loads(request.content)
-            assert [item["role"] for item in payload["messages"]] == ["system", "user"]
-            query = payload["messages"][1]["content"]
+            query = payload["input"]
             is_dataset = query == "Suggest a chart for school enrolment data"
-            intent = {
-                "scope": "dataset_search" if is_dataset else "out_of_scope",
-                "query": "school enrolment" if is_dataset else None,
-                "format": "csv" if is_dataset else None,
-                "view": "line" if is_dataset else None,
-            }
+            answers = [
+                _decision_answer(
+                    "scope", "dataset_search" if is_dataset else "out_of_scope"
+                ),
+                _decision_answer(
+                    "format", "csv" if is_dataset else "not_requested"
+                ),
+                _decision_answer(
+                    "view", "line" if is_dataset else "not_requested"
+                ),
+            ]
             return httpx.Response(
-                200, json={"choices": [{"message": {"content": json.dumps(intent)}}]}
+                200, json={"model": "gpt-6-luna", "answers": answers, "usage": {}}
             )
         if request.url.path == CATALOG_PATH:
             pages = {
@@ -149,9 +149,7 @@ def test_hosted_scope_decision_routes_only_dataset_queries() -> None:
         Settings(
             _env_file=None,
             assistant_enabled=True,
-            llm_base_url="https://models.example/v1",
-            llm_model="test-model",
-            llm_api_key="test-key",
+            openai_api_key=OPENAI_KEY,
             rate_limit_per_minute=600,
         ),
         http_transport=httpx.MockTransport(upstream),
@@ -164,7 +162,7 @@ def test_hosted_scope_decision_routes_only_dataset_queries() -> None:
         )
         assert unrelated.status_code == 200
         assert unrelated.json()["message"] == "I am unable to proceed with your request"
-        assert visited == ["/v1/chat/completions"]
+        assert visited == ["api.openai.com/v1/decisions"]
 
         supported = client.post(
             SEARCH_PATH,
@@ -174,6 +172,11 @@ def test_hosted_scope_decision_routes_only_dataset_queries() -> None:
             },
         )
         assert supported.status_code == 200
+        assert supported.json()["status"] == "ok"
         assert supported.json()["view"] == "line"
-        assert supported.json()["results"][0]["dataset_id"] == DATASET_ID
-        assert visited == ["/v1/chat/completions", "/v1/chat/completions", CATALOG_PATH]
+        assert supported.json()["results"] == []
+        assert visited == [
+            "api.openai.com/v1/decisions",
+            "api.openai.com/v1/decisions",
+            f"api-production.data.gov.sg{CATALOG_PATH}",
+        ]
