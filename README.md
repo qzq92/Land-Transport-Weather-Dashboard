@@ -96,7 +96,7 @@ flowchart LR
 | Web | React, TypeScript, Vite, React Router, TanStack Query | Typed dashboard UI, routing, and browser-side query state |
 | Maps / charts | React Leaflet, Plotly React | Interactive maps and data visualizations |
 | API | Python **≥ 3.12**, FastAPI, Pydantic, HTTPX | Validation, provider access, normalization, and JSON APIs |
-| Dataset assistant | LangGraph, configurable hosted model | Constrained natural-language interpretation and Data.gov.sg lookup |
+| Dataset assistant | LangGraph, OpenAI Decisions API | Typed intent classification and Data.gov.sg lookup |
 | Shared cache | Redis 7 | Shared expiring results, refresh locks, and stale fallback |
 | Package managers | [uv](https://docs.astral.sh/uv/) and npm | Dependency installation and lockfiles |
 | Tests | pytest, Vitest, Testing Library | Backend and frontend automated tests |
@@ -129,9 +129,9 @@ Search reads metadata only; select a result to load its preview. Keyword
 search matches titles, agencies, and formats against cached catalog pages.
 Use **Load more datasets** to check more pages when a batch is incomplete.
 
-The optional hosted assistant can interpret a request such as “Find a public
-dataset on cycling paths and show it on the map.” It searches Data.gov.sg
-only. Other named catalogs are not searched, and unrelated requests return
+The optional hosted assistant uses the OpenAI Decisions API to classify requests such as
+“Find a public dataset on cycling paths and show it on the map.” It searches
+Data.gov.sg only. Other named catalogs are not searched, and unrelated requests return
 `I am unable to proceed with your request`.
 
 The workspace provides a Singapore map for supported spatial data, bar and
@@ -362,14 +362,12 @@ BACKEND_DATA_GOV_API_KEY=your_data_gov_api_key_here
 BACKEND_LTA_API_KEY=your_lta_api_key_here
 BACKEND_ONEMAP_EMAIL=your_onemap_email_here
 BACKEND_ONEMAP_EMAIL_PASSWORD=your_onemap_password_here
-# Alternatively: BACKEND_ONEMAP_API_KEY=your_onemap_token_here
 ```
 
 | Variable | Where to get it | Used for |
 | --- | --- | --- |
 | `BACKEND_DATA_GOV_API_KEY` | [Request a key](https://guide.data.gov.sg/developer-guide/api-overview/how-to-request-an-api-key) | Weather, environment, taxis, cameras, and datasets |
 | `BACKEND_ONEMAP_EMAIL` / `BACKEND_ONEMAP_EMAIL_PASSWORD` | [OneMap register](https://www.onemap.gov.sg/apidocs/register) | Address search |
-| `BACKEND_ONEMAP_API_KEY` | [OneMap authentication](https://www.onemap.gov.sg/apidocs/authentication) | Optional pre-issued token instead of email/password |
 | `BACKEND_LTA_API_KEY` | [DataMall request form](https://datamall.lta.gov.sg/content/datamall/en/request-for-api.html) | Road, bus, and rail feeds |
 | `BACKEND_REDIS_URL` | Local or managed Redis | Shared expiring query cache |
 
@@ -506,21 +504,21 @@ The defaults below describe the Compose setup and `.env.example` unless noted.
 | `BACKEND_ONEMAP_API_KEY` | empty | Pre-issued OneMap token. Used instead of email and password when set |
 | `VITE_API_BASE_URL` | empty | Optional absolute API origin for the frontend. Leave empty so the browser calls same-origin `/api` |
 | `BACKEND_ASSISTANT_ENABLED` | `false` | Enables hosted interpretation for the dataset workspace |
-| `BACKEND_LLM_BASE_URL` | empty | HTTPS base URL for the OpenAI-compatible provider, without `/chat/completions` |
-| `BACKEND_LLM_API_KEY` | empty | Server-only API key for the hosted model provider |
-| `BACKEND_LLM_MODEL` | empty | Model identifier available on the configured provider |
-| `BACKEND_RATE_LIMIT_PER_MINUTE` | `20` | Maximum hosted model calls per API process per minute |
+| `BACKEND_OPENAI_API_KEY` | empty | Server-only API key required for Decisions API classification when the assistant is enabled |
+| `BACKEND_DECISION_MODEL` | `gpt-6-luna` | OpenAI Decisions model used for scope and view classification |
+| `BACKEND_RATE_LIMIT_PER_MINUTE` | `20` | Maximum Decisions API calls per process per minute |
 
 ### Optional hosted dataset assistant
 
-Set `BACKEND_LLM_BASE_URL`, `BACKEND_LLM_API_KEY`, and `BACKEND_LLM_MODEL` in
-your local `.env`. For OpenAI, use `https://api.openai.com/v1` as the base URL.
-Then set `BACKEND_ASSISTANT_ENABLED=true` and restart the local API, or run
+Set `BACKEND_OPENAI_API_KEY` in your local `.env`, then set
+`BACKEND_ASSISTANT_ENABLED=true` and restart the local API, or run
 `docker compose up -d api` to apply the updated environment to the API
-container. Assisted search can send query text to that provider. Dataset
-records, geometries, and Data.gov.sg credentials are not sent. Manual keyword
-and ID search remain available with the assistant disabled or when the provider
-is unavailable.
+container. The Decisions API classifies the original query and the catalog is searched with
+that query directly. If it finds no matches, the assistant returns that result
+without making a second model request. Assisted search sends the query text to
+the Decisions API; dataset records, geometries, and Data.gov.sg credentials are
+not sent. Manual keyword and ID search remain available with the assistant
+disabled or when a hosted model is unavailable.
 
 ### Display settings
 
