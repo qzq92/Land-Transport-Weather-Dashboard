@@ -2,7 +2,6 @@
 
 from functools import lru_cache
 from typing import Annotated
-from urllib.parse import urlsplit
 
 from pydantic import (
     BeforeValidator,
@@ -62,22 +61,19 @@ class Settings(BaseSettings):
     onemap_email_password: str | None = None
 
     assistant_enabled: bool = False
-    typesafe_api_key: SecretStr | None = None
-    jev_model: str = Field(default="jev-latest", min_length=1, max_length=80)
-    llm_base_url: str = ""
-    llm_api_key: SecretStr | None = None
-    llm_model: str = ""
+    openai_api_key: SecretStr | None = None
+    decision_model: str = Field(default="gpt-6-luna", min_length=1, max_length=80)
     rate_limit_per_minute: int = Field(default=20, ge=1, le=600)
 
     @model_validator(mode="after")
     def validate_hosted_assistant(self) -> "Settings":
-        """Validate Jev credentials and any configured rewrite provider.
+        """Validate OpenAI Decisions credentials when the assistant is enabled.
 
         Returns:
-            Settings with hosted model identifiers and URLs normalized.
+            Settings with the decision model identifier normalized.
 
         Raises:
-            ValueError: If enabled Jev settings or optional rewrite settings are invalid.
+            ValueError: If decision model credentials are missing or invalid.
 
         Examples:
             >>> Settings(assistant_enabled=False).assistant_enabled
@@ -85,43 +81,13 @@ class Settings(BaseSettings):
         """
         if not self.assistant_enabled:
             return self
-        self.jev_model = self.jev_model.strip()
-        if not self.jev_model or not (
-            self.typesafe_api_key
-            and self.typesafe_api_key.get_secret_value().strip()
+        self.decision_model = self.decision_model.strip()
+        if not self.decision_model or not (
+            self.openai_api_key
+            and self.openai_api_key.get_secret_value().strip()
         ):
-            raise ValueError("jev_model and typesafe_api_key are required")
+            raise ValueError("decision_model and openai_api_key are required")
 
-        rewrite_configured = bool(
-            self.llm_base_url or self.llm_model or self.llm_api_key
-        )
-        if not rewrite_configured:
-            return self
-
-        self.llm_base_url = self.llm_base_url.strip().rstrip("/")
-        self.llm_model = self.llm_model.strip()
-        try:
-            endpoint = urlsplit(self.llm_base_url)
-            valid_url = (
-                endpoint.scheme == "https"
-                and bool(endpoint.hostname)
-                and not any(character.isspace() for character in self.llm_base_url)
-                and endpoint.username is None
-                and endpoint.password is None
-                and "?" not in self.llm_base_url
-                and "#" not in self.llm_base_url
-                and (endpoint.port is None or endpoint.port > 0)
-            )
-        except ValueError:
-            valid_url = False
-        if not valid_url:
-            raise ValueError("llm_base_url must be an HTTPS API base without credentials")
-        if not self.llm_model or not (
-            self.llm_api_key and self.llm_api_key.get_secret_value().strip()
-        ):
-            raise ValueError(
-                "llm_model and llm_api_key are required when query rewrite is configured"
-            )
         return self
 
     @field_validator("api_prefix")

@@ -19,7 +19,7 @@ from backend.features.nearby.service import NearbyService
 from backend.features.weather.service import WeatherService
 
 if TYPE_CHECKING:
-    from backend.agents.orchestrator import DatasetOrchestrator
+    from backend.agents.Agent import DatasetOrchestrator
     from backend.features.datasets.service import DatasetService
 
 

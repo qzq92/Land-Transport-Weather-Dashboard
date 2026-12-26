@@ -98,7 +98,7 @@ def create_lifespan(
 
         # Import services inside the lifespan to defer application wiring until
         # startup, while keeping their shared dependencies explicit below.
-        from backend.agents.orchestrator import DatasetOrchestrator
+        from backend.agents.Agent import DatasetOrchestrator
         from backend.features.dashboard.service import DashboardService
         from backend.features.datasets.service import DatasetService
         from backend.features.environment.service import EnvironmentService

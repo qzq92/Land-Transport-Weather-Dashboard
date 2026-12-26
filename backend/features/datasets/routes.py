@@ -12,7 +12,7 @@ from backend.features.shared.dependencies import _service
 from fastapi import APIRouter, Path, Request
 
 if TYPE_CHECKING:
-    from backend.agents.orchestrator import DatasetOrchestrator
+    from backend.agents.Agent import DatasetOrchestrator
     from backend.features.datasets.service import DatasetService
 
 router = APIRouter(prefix="/datasets", tags=["datasets"])
