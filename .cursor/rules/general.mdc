@@ -17,6 +17,14 @@ alwaysApply: true
 - Use PEP 8 Style Guide for Python.
 - Use `pnpm test` and `pnpm run build` to run after making edits in frontend.
 
+### Agent development
+- Use `agents/Agent.py` as the main entry point for agent orchestration; keep tool implementation and prompt text separate from orchestration.
+- Store the system prompt in `prompts/system_prompt.py`. Add `prompts/user_prompt.py` only when the agent needs a separately maintained user prompt or dynamic user-prompt builder.
+- Keep `config/` for explicit agent runtime settings. Do not put catalog-name lists, phrase lists, or regex rules there to infer user intent or source; use the LLM and a clear prompt to interpret intent. Retain deterministic validation for input bounds and safety requirements.
+- Define model-callable tools as focused, stateless functions with type hints and descriptive docstrings. Document when and how each tool should be used so frameworks can generate useful tool schemas from their signatures and descriptions.
+- Have tools return clean strings or JSON-serializable values such as dictionaries. Keep each tool limited to one task and avoid hidden mutable state.
+- A small toolset may live in one `tools.py` module. As the toolset grows to roughly 10–15 functions, organize tools by domain in a `tools/` package and export the public tools through `tools/__init__.py`.
+
 ## Security and logging
 
 - Never log or expose PII, tokens, credentials, secrets, or certificates.
