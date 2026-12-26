@@ -62,6 +62,8 @@ class Settings(BaseSettings):
     onemap_email_password: str | None = None
 
     assistant_enabled: bool = False
+    typesafe_api_key: SecretStr | None = None
+    jev_model: str = Field(default="jev-latest", min_length=1, max_length=80)
     llm_base_url: str = ""
     llm_api_key: SecretStr | None = None
     llm_model: str = ""
@@ -69,13 +71,13 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_hosted_assistant(self) -> "Settings":
-        """Require complete HTTPS provider configuration when opted in.
+        """Validate Jev credentials and any configured rewrite provider.
 
         Returns:
-            Settings with the model identifier and base URL normalized.
+            Settings with hosted model identifiers and URLs normalized.
 
         Raises:
-            ValueError: If assistant mode is enabled without valid settings.
+            ValueError: If enabled Jev settings or optional rewrite settings are invalid.
 
         Examples:
             >>> Settings(assistant_enabled=False).assistant_enabled
@@ -83,6 +85,19 @@ class Settings(BaseSettings):
         """
         if not self.assistant_enabled:
             return self
+        self.jev_model = self.jev_model.strip()
+        if not self.jev_model or not (
+            self.typesafe_api_key
+            and self.typesafe_api_key.get_secret_value().strip()
+        ):
+            raise ValueError("jev_model and typesafe_api_key are required")
+
+        rewrite_configured = bool(
+            self.llm_base_url or self.llm_model or self.llm_api_key
+        )
+        if not rewrite_configured:
+            return self
+
         self.llm_base_url = self.llm_base_url.strip().rstrip("/")
         self.llm_model = self.llm_model.strip()
         try:
@@ -104,7 +119,9 @@ class Settings(BaseSettings):
         if not self.llm_model or not (
             self.llm_api_key and self.llm_api_key.get_secret_value().strip()
         ):
-            raise ValueError("llm_model and llm_api_key are required when assistant is enabled")
+            raise ValueError(
+                "llm_model and llm_api_key are required when query rewrite is configured"
+            )
         return self
 
     @field_validator("api_prefix")
