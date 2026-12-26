@@ -126,9 +126,6 @@ def test_hosted_scope_decision_routes_only_dataset_queries() -> None:
                     "scope", "dataset_search" if is_dataset else "out_of_scope"
                 ),
                 _decision_answer(
-                    "format", "csv" if is_dataset else "not_requested"
-                ),
-                _decision_answer(
                     "view", "line" if is_dataset else "not_requested"
                 ),
             ]

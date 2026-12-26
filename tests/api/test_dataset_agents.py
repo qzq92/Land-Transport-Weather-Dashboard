@@ -58,13 +58,11 @@ def _decision_answer(name: str, choice: str) -> dict[str, object]:
 def _decision_response(
     *,
     scope: str = "dataset_search",
-    format_choice: str = "geojson",
     view: str = "map",
     answer_overrides: dict[str, object] | None = None,
 ) -> httpx.Response:
     answers: dict[str, object] = {
         "scope": _decision_answer("scope", scope),
-        "format": _decision_answer("format", format_choice),
         "view": _decision_answer("view", view),
     }
     answers.update(answer_overrides or {})
@@ -133,9 +131,7 @@ async def test_supported_search_calls_decisions_api_and_catalog_once(
     assert result.results == [_DATASET]
     assert result.view == "map"
     assert result.next_page == 5
-    datasets.lookup.assert_awaited_once_with(
-        query, page=2, format_filter="geojson"
-    )
+    datasets.lookup.assert_awaited_once_with(query, page=2)
     (request,) = model_requests
     assert request.method == "POST"
     assert str(request.url) == _DECISIONS_URL
@@ -143,11 +139,7 @@ async def test_supported_search_calls_decisions_api_and_catalog_once(
     payload = json.loads(request.content)
     assert payload["model"] == "gpt-6-luna"
     assert payload["input"] == query
-    assert [question["name"] for question in payload["questions"]] == [
-        "scope",
-        "format",
-        "view",
-    ]
+    assert [question["name"] for question in payload["questions"]] == ["scope", "view"]
     assert all(question["type"] == "choice" for question in payload["questions"])
     assert _DATASET.dataset_id not in request.content.decode()
 
@@ -172,9 +164,7 @@ async def test_empty_original_lookup_does_not_retry_or_call_another_model() -> N
     assert result.next_page == 4
     assert len(requests) == 1
     assert str(requests[0].url) == _DECISIONS_URL
-    datasets.lookup.assert_awaited_once_with(
-        query, page=1, format_filter="geojson"
-    )
+    datasets.lookup.assert_awaited_once_with(query, page=1)
 
 
 @pytest.mark.asyncio
@@ -251,7 +241,6 @@ async def test_model_can_end_ambiguous_requests(
     "answer_overrides",
     [
         {"scope": _decision_answer("scope", "unknown")},
-        {"format": _decision_answer("format", "html")},
         {"view": _decision_answer("view", "chart")},
         {"view": None},
         {"scope": {"type": "refusal", "name": "scope"}},
