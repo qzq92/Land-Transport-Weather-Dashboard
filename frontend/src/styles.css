@@ -1536,9 +1536,40 @@ h1 {
   font-size: 0.73rem;
 }
 
+.forecast-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  max-width: 35rem;
+  padding: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+
+.forecast-tabs button {
+  min-height: 44px;
+  padding: 0.45rem 0.25rem;
+  border-color: transparent;
+  color: var(--muted);
+  background: transparent;
+}
+
+.forecast-tabs button:hover {
+  color: var(--text);
+  background: var(--bg);
+  transform: none;
+}
+
+.forecast-tabs button[aria-selected="true"] {
+  border-color: var(--cyan);
+  color: var(--text);
+  background: var(--surface);
+}
+
 .forecast-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
   gap: 0.7rem;
 }
 
@@ -1571,7 +1602,6 @@ h1 {
 .forecast-area-list,
 .forecast-region-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 0.5rem;
   margin: 0;
   padding: 0;
@@ -1579,6 +1609,7 @@ h1 {
 }
 
 .forecast-area-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
   max-height: 34rem;
   overflow: auto;
 }
@@ -1597,13 +1628,6 @@ h1 {
 .forecast-area-list strong,
 .forecast-region-list strong {
   text-align: right;
-}
-
-.forecast-source-warning {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 0.8rem 1rem;
-  color: var(--muted);
 }
 
 .forecast-grid article {

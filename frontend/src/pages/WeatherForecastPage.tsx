@@ -1,29 +1,48 @@
+import { useId, useRef, useState } from "react";
+import type { ComponentType, KeyboardEvent } from "react";
 import { useWeatherForecasts } from "../api/queries";
 import type { WeatherForecastFeed, WeatherForecastPeriod } from "../api/schema";
 import { DataPanel } from "../components/DataPanel";
 import { EmptyState, QueryState } from "../components/QueryState";
 
-const FORECAST_PERIODS: Array<{
-  id: WeatherForecastPeriod;
-  label: string;
-  description: string;
-}> = [
+const FORECAST_PERIODS = [
   {
     id: "2-hour",
     label: "Next 2 hours",
     description: "Area forecasts across Singapore",
+    Forecast: TwoHourForecast,
   },
   {
     id: "24-hour",
     label: "Next 24 hours",
     description: "Singapore-wide outlook and regional periods",
+    Forecast: TwentyFourHourForecast,
   },
   {
     id: "4-day",
     label: "Next 4 days",
     description: "Daily outlook and weather ranges",
+    Forecast: FourDayForecast,
   },
-];
+] as const satisfies readonly {
+  id: WeatherForecastPeriod;
+  label: string;
+  description: string;
+  Forecast: ComponentType<{ feed: WeatherForecastFeed }>;
+}[];
+
+const CARDINAL_DIRECTIONS = new Map([
+  ["n", "North"],
+  ["e", "East"],
+  ["s", "South"],
+  ["w", "West"],
+]);
+
+const FORECAST_DAY = new Intl.DateTimeFormat("en-SG", {
+  timeZone: "Asia/Singapore",
+  day: "numeric",
+  month: "short",
+});
 
 type JsonObject = Record<string, unknown>;
 
@@ -47,6 +66,22 @@ function scalarText(value: unknown): string | undefined {
   return typeof value === "string" || typeof value === "number"
     ? String(value)
     : undefined;
+}
+
+/** Expands main compass abbreviations and formats names such as North and Central. */
+function directionLabel(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const direction = value.trim().toLowerCase();
+  if (!direction) return undefined;
+  if (/^[nsew]{2,3}$/.test(direction)) return direction.toUpperCase();
+  return CARDINAL_DIRECTIONS.get(direction)
+    ?? `${direction[0].toUpperCase()}${direction.slice(1)}`;
+}
+
+/** Displays the local calendar date without implying a midnight forecast. */
+function formatForecastDay(timestamp: string): string | undefined {
+  const date = new Date(timestamp);
+  return Number.isNaN(date.getTime()) ? undefined : FORECAST_DAY.format(date);
 }
 
 /** Formats timestamps in Singapore time and retains unparseable source text. */
@@ -126,6 +161,7 @@ function TwentyFourHourForecast({ feed }: { feed: WeatherForecastFeed }) {
   const humidity = asObject(general.relativeHumidity);
   const wind = asObject(general.wind);
   const windSpeed = asObject(wind?.speed);
+  const windDirection = directionLabel(wind?.direction);
   const generalForecast = asObject(general.forecast);
   const validPeriod = asObject(general.validPeriod);
 
@@ -149,10 +185,10 @@ function TwentyFourHourForecast({ feed }: { feed: WeatherForecastFeed }) {
             <span>Wind speed</span>
             <strong>{formatRange(windSpeed, "km/h")}</strong>
           </li>
-          {scalarText(wind?.direction) && (
+          {windDirection && (
             <li>
               <span>Wind direction</span>
-              <strong>{scalarText(wind?.direction)}</strong>
+              <strong>{windDirection}</strong>
             </li>
           )}
         </ul>
@@ -171,7 +207,7 @@ function TwentyFourHourForecast({ feed }: { feed: WeatherForecastFeed }) {
                 <ul className="forecast-region-list">
                   {regionEntries.map(([region, value]) => (
                     <li key={region}>
-                      <span>{region}</span>
+                      <span>{directionLabel(region)}</span>
                       <strong>
                         {scalarText(asObject(value)?.text) ?? "Unavailable"}
                       </strong>
@@ -204,11 +240,15 @@ function FourDayForecast({ feed }: { feed: WeatherForecastFeed }) {
         const humidity = asObject(day.relativeHumidity);
         const wind = asObject(day.wind);
         const windSpeed = asObject(wind?.speed);
+        const windDirection = directionLabel(wind?.direction);
         const timestamp = scalarText(day.timestamp);
+        const dateLabel = timestamp && formatForecastDay(timestamp);
         return (
           <article key={`${timestamp ?? "day"}-${index}`}>
             <h3>{scalarText(day.day) ?? "Daily outlook"}</h3>
-            {timestamp && <small>{formatSingaporeTime(timestamp)}</small>}
+            {dateLabel && (
+              <small><time dateTime={timestamp}>{dateLabel}</time></small>
+            )}
             <p>{scalarText(outlook?.text) ?? "Forecast unavailable"}</p>
             {scalarText(outlook?.summary) && (
               <p>{scalarText(outlook?.summary)}</p>
@@ -226,10 +266,10 @@ function FourDayForecast({ feed }: { feed: WeatherForecastFeed }) {
                 <span>Wind speed</span>
                 <strong>{formatRange(windSpeed, "km/h")}</strong>
               </li>
-              {scalarText(wind?.direction) && (
+              {windDirection && (
                 <li>
                   <span>Wind direction</span>
-                  <strong>{scalarText(wind?.direction)}</strong>
+                  <strong>{windDirection}</strong>
                 </li>
               )}
             </ul>
@@ -253,7 +293,7 @@ function updatedLabel(value: string | undefined): string | undefined {
 }
 
 /**
- * Presents the 2-hour, 24-hour, and 4-day Singapore forecasts together.
+ * Presents one Singapore forecast horizon at a time.
  * @returns The unified weather forecast page.
  * @example
  * ```tsx
@@ -262,66 +302,97 @@ function updatedLabel(value: string | undefined): string | undefined {
  */
 export default function WeatherForecastPage() {
   const query = useWeatherForecasts();
-  const feeds = query.data?.data;
-  const errors = query.data?.errors ?? {};
-  const unavailable = FORECAST_PERIODS.filter((period) => errors[period.id]);
+  const [selectedPeriod, setSelectedPeriod] = useState<WeatherForecastPeriod>(
+    FORECAST_PERIODS[0].id,
+  );
+  const tabGroupId = useId();
+  const tabButtons = useRef<Array<HTMLButtonElement | null>>([]);
+
+  /** Moves focus and selection together because switching uses already loaded data. */
+  function navigateTabs(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const last = FORECAST_PERIODS.length - 1;
+    let next: number;
+    switch (event.key) {
+      case "ArrowLeft": next = index === 0 ? last : index - 1; break;
+      case "ArrowRight": next = index === last ? 0 : index + 1; break;
+      case "Home": next = 0; break;
+      case "End": next = last; break;
+      default: return;
+    }
+    event.preventDefault();
+    setSelectedPeriod(FORECAST_PERIODS[next].id);
+    tabButtons.current[next]?.focus();
+  }
 
   return (
-    <QueryState
-      loading={query.isPending}
-      error={query.error}
-      fetching={query.isFetching}
-      onRetry={() => void query.refetch()}
-    >
-      {query.data && (
-        <div className="page-stack">
-          <header className="page-header">
-            <p className="eyebrow">NEA · Data.gov.sg</p>
-            <h1>Weather Forecast</h1>
-            <p>Compare the next 2 hours, 24 hours, and 4 days in one view.</p>
-          </header>
-          {unavailable.length > 0 && (
-            <p className="forecast-source-warning" role="status">
-              Some forecast sources are temporarily unavailable. Available
-              forecasts are still shown.
-            </p>
-          )}
-          {FORECAST_PERIODS.map((period) => {
-            const feed = feeds?.[period.id];
-            const message = errors[period.id];
-            return (
-              <DataPanel
-                key={period.id}
-                title={period.label}
-                eyebrow={period.description}
-                action={
-                  feed?.meta.fetched_at ? (
-                    <small className="forecast-cache-time">
-                      {updatedLabel(feed.meta.fetched_at)}
-                    </small>
-                  ) : undefined
-                }
-              >
-                {feed ? (
-                  period.id === "2-hour" ? (
-                    <TwoHourForecast feed={feed} />
-                  ) : period.id === "24-hour" ? (
-                    <TwentyFourHourForecast feed={feed} />
-                  ) : (
-                    <FourDayForecast feed={feed} />
-                  )
-                ) : (
-                  <EmptyState>
-                    {message
-                      ? "This forecast source is temporarily unavailable."
-                      : "No forecast data is currently available."}
-                  </EmptyState>
-                )}
-              </DataPanel>
-            );
-          })}
-        </div>
-      )}
-    </QueryState>
+    <div className="page-stack">
+      <header className="page-header">
+        <p className="eyebrow">NEA · Data.gov.sg</p>
+        <h1>Weather Forecast</h1>
+        <p>Choose a time range to see the forecast for Singapore.</p>
+      </header>
+      <QueryState
+        loading={query.isPending}
+        error={query.error}
+        fetching={query.isFetching}
+        onRetry={() => void query.refetch()}
+      >
+        {query.data && (
+          <>
+            <div className="forecast-tabs" role="tablist" aria-label="Forecast time range">
+              {FORECAST_PERIODS.map(({ id, label }, index) => (
+                <button
+                  key={id}
+                  ref={(button) => { tabButtons.current[index] = button; }}
+                  id={`${tabGroupId}-tab-${id}`}
+                  aria-controls={`${tabGroupId}-panel-${id}`}
+                  aria-selected={selectedPeriod === id}
+                  tabIndex={selectedPeriod === id ? 0 : -1}
+                  onClick={() => setSelectedPeriod(id)}
+                  onKeyDown={(event) => navigateTabs(event, index)}
+                  role="tab"
+                  type="button"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {FORECAST_PERIODS.map(({ id, label, description, Forecast }) => {
+              const isSelected = selectedPeriod === id;
+              const feed = query.data?.data[id];
+              const cacheLabel = updatedLabel(feed?.meta.fetched_at);
+              return (
+                <div
+                  key={id}
+                  id={`${tabGroupId}-panel-${id}`}
+                  aria-labelledby={`${tabGroupId}-tab-${id}`}
+                  hidden={!isSelected}
+                  role="tabpanel"
+                  tabIndex={0}
+                >
+                  {isSelected && (
+                    <DataPanel
+                      title={label}
+                      eyebrow={description}
+                      action={cacheLabel && (
+                        <small className="forecast-cache-time">{cacheLabel}</small>
+                      )}
+                    >
+                      {feed ? <Forecast feed={feed} /> : (
+                        <EmptyState>
+                          {query.data?.errors?.[id]
+                            ? "This forecast source is temporarily unavailable."
+                            : "No forecast data is currently available."}
+                        </EmptyState>
+                      )}
+                    </DataPanel>
+                  )}
+                </div>
+              );
+            })}
+          </>
+        )}
+      </QueryState>
+    </div>
   );
 }
