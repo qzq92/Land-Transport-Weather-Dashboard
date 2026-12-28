@@ -130,8 +130,11 @@ show it on the map.” Results come from Data.gov.sg, ranked within each batch
 by matching terms in titles, agencies, and formats. Use **Load more datasets**
 to check more catalog pages.
 
-The optional hosted assistant classifies the request and suggests a view. If
-classification is unavailable, the same search automatically shows keyword
+The badge beside **Search datasets** shows whether the backend has the hosted
+assistant enabled, not whether the provider is reachable. When disabled, the
+button says **Search datasets** and uses keyword search without contacting a
+hosted model. When enabled, the assistant classifies the request and suggests a
+view. If classification is unavailable, search automatically shows keyword
 results with a notice. When the assistant identifies an unrelated request or an
 unsupported source, it stops without searching. Search only reads catalog
 metadata; select a result to load a preview into the Visualisation dashboard.
