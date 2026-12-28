@@ -9,6 +9,19 @@ JsonScalar = str | int | float | bool | None
 DatasetView = Literal["map", "bar", "line", "table"]
 
 
+class DatasetAssistantStatus(BaseModel):
+    """Expose whether hosted classification is configured to run.
+
+    Examples:
+        >>> DatasetAssistantStatus(enabled=False).model_dump()
+        {'enabled': False}
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    enabled: bool
+
+
 class DatasetSearchRequest(BaseModel):
     """Choose keyword search or explicitly opt in to hosted interpretation."""
 

@@ -4,18 +4,39 @@ from typing import TYPE_CHECKING, Annotated
 
 from backend.features.datasets.models import (
     DATASET_ID_PATTERN,
+    DatasetAssistantStatus,
     DatasetPreview,
     DatasetSearchRequest,
     DatasetSearchResponse,
 )
 from backend.features.shared.dependencies import _service
-from fastapi import APIRouter, Path, Request
+from fastapi import APIRouter, Path, Request, Response
 
 if TYPE_CHECKING:
     from backend.agents.Agent import DatasetOrchestrator
     from backend.features.datasets.service import DatasetService
 
 router = APIRouter(prefix="/datasets", tags=["datasets"])
+
+
+@router.get("/assistant/status")
+async def dataset_assistant_status(
+    request: Request, response: Response
+) -> DatasetAssistantStatus:
+    """Report the current assistant setting without contacting the model.
+
+    Args:
+        request: FastAPI request providing application settings.
+        response: FastAPI response used to prevent caching this setting.
+
+    Returns:
+        Whether hosted classification is enabled, not whether it is reachable.
+
+    Examples:
+        GET /api/v1/datasets/assistant/status
+    """
+    response.headers["Cache-Control"] = "no-store"
+    return DatasetAssistantStatus(enabled=request.app.state.settings.assistant_enabled)
 
 
 @router.post("/search")
