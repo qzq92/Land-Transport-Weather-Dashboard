@@ -1546,6 +1546,66 @@ h1 {
   grid-template-columns: 1fr;
 }
 
+.weather-forecast-content {
+  display: grid;
+  gap: 1rem;
+}
+
+.forecast-summary {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.forecast-summary h3,
+.forecast-grid h3 {
+  margin: 0;
+}
+
+.forecast-window,
+.forecast-cache-time {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.forecast-area-list,
+.forecast-region-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.forecast-area-list {
+  max-height: 34rem;
+  overflow: auto;
+}
+
+.forecast-area-list li,
+.forecast-region-list li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+}
+
+.forecast-area-list strong,
+.forecast-region-list strong {
+  text-align: right;
+}
+
+.forecast-source-warning {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.8rem 1rem;
+  color: var(--muted);
+}
+
 .forecast-grid article {
   display: grid;
   gap: 0.35rem;

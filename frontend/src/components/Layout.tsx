@@ -8,6 +8,7 @@ const navigation = [
   { to: "/", label: "Main Dashboard", end: true },
   { to: "/datasets/visualise", label: "Ask and Visualise Data.Gov datasets" },
   { to: "/weather/realtime", label: "Weather Metrics" },
+  { to: "/weather/forecast", label: "Weather Forecast" },
   { to: "/environment", label: "Daily Health & Environment" },
   { to: "/healthcare", label: "Healthcare Wait Times" },
   { to: LAND_TRANSPORT_PATH, label: "Land Transport" },

@@ -8,6 +8,7 @@ const DataGovVisualisePage = lazy(
   () => import("./pages/DataGovVisualisePage"),
 );
 const WeatherPage = lazy(() => import("./pages/WeatherPage"));
+const WeatherForecastPage = lazy(() => import("./pages/WeatherForecastPage"));
 const EnvironmentPage = lazy(() => import("./pages/EnvironmentPage"));
 const HealthcarePage = lazy(() => import("./pages/HealthcarePage"));
 const NearbyPage = lazy(() => import("./pages/NearbyPage"));
@@ -46,6 +47,7 @@ export function AppRoutes() {
             element={<DataGovVisualisePage />}
           />
           <Route path="weather/realtime" element={<WeatherPage />} />
+          <Route path="weather/forecast" element={<WeatherForecastPage />} />
           <Route path="environment" element={<EnvironmentPage />} />
           <Route path="healthcare" element={<HealthcarePage />} />
           {landTransportRoutes}

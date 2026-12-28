@@ -129,6 +129,17 @@ export const api = {
   /** Fetches realtime weather metrics, readings, and alerts. */
   weather: (signal?: AbortSignal) =>
     apiGet("/api/v1/weather/realtime", { signal }),
+  /**
+   * Fetches the 2-hour, 24-hour, and 4-day forecasts together.
+   * @param signal - Optional request cancellation signal.
+   * @returns Forecast horizons, cache metadata, and per-period errors.
+   * @example
+   * ```ts
+   * const bundle = await api.weatherForecasts();
+   * ```
+   */
+  weatherForecasts: (signal?: AbortSignal) =>
+    apiGet("/api/v1/weather/forecasts", { signal }),
   /** Fetches the latest georeferenced 70 km weather-radar image. */
   weatherRadar: (signal?: AbortSignal) =>
     apiGet("/api/v1/weather/radar/70km", { signal }),

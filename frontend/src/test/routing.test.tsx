@@ -26,6 +26,9 @@ vi.mock("../pages/DataGovVisualisePage", () => ({
 vi.mock("../pages/WeatherPage", () => ({
   default: () => <h1>Weather route</h1>,
 }));
+vi.mock("../pages/WeatherForecastPage", () => ({
+  default: () => <h1>Weather forecast route</h1>,
+}));
 vi.mock("../pages/EnvironmentPage", () => ({
   default: () => <h1>Environment route</h1>,
 }));
@@ -79,6 +82,7 @@ describe("application routing", () => {
     ["/", "Overview route"],
     ["/datasets/visualise", "Data visualisation route"],
     ["/weather/realtime", "Weather route"],
+    ["/weather/forecast", "Weather forecast route"],
     ["/environment", "Environment route"],
     ["/healthcare", "Healthcare route"],
     ["/nearby", "Nearby route"],
@@ -98,6 +102,9 @@ describe("application routing", () => {
     expect(
       screen.getByRole("link", { name: "Ask and Visualise Data.Gov datasets" }),
     ).toHaveAttribute("href", "/datasets/visualise");
+    expect(
+      screen.getByRole("link", { name: "Weather Forecast" }),
+    ).toHaveAttribute("href", "/weather/forecast");
   });
 
   it.each(landTransportViews)(

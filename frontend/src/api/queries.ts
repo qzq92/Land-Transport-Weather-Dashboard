@@ -33,6 +33,23 @@ export const useWeather = () =>
     ...LIVE_QUERY_OPTIONS,
   });
 
+/**
+ * Loads all supported weather forecast horizons with per-period status.
+ * @returns The query state for the combined forecast response.
+ * @example
+ * ```ts
+ * const { data } = useWeatherForecasts();
+ * ```
+ */
+export const useWeatherForecasts = () =>
+  useQuery({
+    queryKey: ["weather", "forecasts"],
+    queryFn: ({ signal }) => api.weatherForecasts(signal),
+    staleTime: 5 * 60_000,
+    refetchInterval: 10 * 60_000,
+    retry: 2,
+  });
+
 /** Loads the latest 70 km weather-radar image only when its view is selected. */
 export const useWeatherRadar = (enabled: boolean) =>
   useQuery({

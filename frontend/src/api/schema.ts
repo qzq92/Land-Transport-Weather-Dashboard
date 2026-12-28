@@ -97,6 +97,20 @@ export interface WeatherData {
   alerts: Alert[];
 }
 
+/** A forecast horizon supported by the weather forecast API. */
+export type WeatherForecastPeriod = "2-hour" | "24-hour" | "4-day";
+
+/** One successful provider forecast, including its original payload and cache metadata. */
+export interface WeatherForecastFeed {
+  data: unknown;
+  meta: ApiMeta;
+}
+
+/** Available forecast feeds keyed by their horizon. */
+export type WeatherForecasts = Partial<
+  Record<WeatherForecastPeriod, WeatherForecastFeed>
+>;
+
 /** Geographic coordinate used to position a weather-radar image. */
 export interface RadarCoordinate {
   longitude: number;
@@ -387,6 +401,7 @@ export interface paths {
   "/api/v1/dashboard": DashboardData;
   "/api/v1/weather/realtime": WeatherData;
   "/api/v1/weather/radar/70km": WeatherRadarData;
+  "/api/v1/weather/forecasts": WeatherForecasts;
   "/api/v1/environment": EnvironmentData;
   "/api/v1/land-transport/road": TransportData;
   "/api/v1/land-transport/road/travel-times": TravelTimesData;
