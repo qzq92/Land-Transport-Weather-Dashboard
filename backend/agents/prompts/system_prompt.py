@@ -13,7 +13,8 @@ DATASET_SEARCH_QUESTIONS: list[dict[str, object]] = [
                 "value": "dataset_search",
                 "description": (
                     "Find or explore a public dataset without explicitly "
-                    "requesting a different catalog."
+                    "requesting a different catalog. Includes bare topic keywords, "
+                    "Data.gov.sg dataset IDs, and official Data.gov.sg dataset links."
                 ),
             },
             {

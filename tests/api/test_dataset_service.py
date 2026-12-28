@@ -135,6 +135,44 @@ async def test_lookup_reuses_pages_across_queries_and_only_fetches_metadata() ->
 
 
 @pytest.mark.asyncio
+async def test_lookup_ranks_distinct_terms_across_a_bounded_batch() -> None:
+    """Rank the strongest match first and keep ties in upstream order."""
+    pages = []
+    records = {
+        1: [
+            _entry(_PDF_ID, "School Locations", "PDF"),
+            _entry(_GEO_ID, "School Sites", "GEOJSON"),
+        ],
+        2: [_entry(_MISSING_ID, "Household Expenditure Data", "CSV")],
+        3: [_entry(_CSV_ID, "School Enrolment by Year", "CSV")],
+        4: [_entry("d_" + "2" * 32, "School Enrolment Trends", "CSV")],
+    }
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        page = int(request.url.params["page"])
+        pages.append(page)
+        return httpx.Response(
+            200, json={"code": 0, "data": {"datasets": records[page], "pages": 4}}
+        )
+
+    query = "Please show me school enrolment data"
+    async with _service(respond) as service:
+        first = await service.lookup(query)
+        assert [dataset.dataset_id for dataset in first.results] == [
+            _CSV_ID,
+            _PDF_ID,
+            _GEO_ID,
+        ]
+        assert pages == [1, 2, 3]
+        assert first.next_page == 4
+        continued = await service.lookup(query, page=first.next_page)
+        assert [dataset.title for dataset in continued.results] == [
+            "School Enrolment Trends"
+        ]
+        assert continued.next_page is None
+
+
+@pytest.mark.asyncio
 async def test_exact_lookup_and_unsupported_preview_share_metadata() -> None:
     """Lookup accepts canonical locators but does not touch payload endpoints."""
     requests = []

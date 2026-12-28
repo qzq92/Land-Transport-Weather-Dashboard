@@ -81,8 +81,9 @@ describe("data.gov.sg visualisation workspace", () => {
     expect(screen.getByRole("heading", { name: "Visualisation dashboard" })).toBeVisible();
     expect(screen.getByRole("region", { name: "Singapore base map for data.gov.sg dataset exploration" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Search with assistant" })).toHaveAccessibleDescription(
-      /sends your query to a hosted AI provider/,
+      /your query may be sent to a hosted AI provider/i,
     );
+    expect(screen.queryByRole("button", { name: "Search keywords" })).not.toBeInTheDocument();
     await user.type(searchbox(), "parks");
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -99,13 +100,15 @@ describe("data.gov.sg visualisation workspace", () => {
     expect(screen.getByRole("link", { name: "Data.gov.sg source" })).toHaveAttribute("href", parks.source_url);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
-      query: parks.source_url, mode: "keyword", page: 1,
+      query: parks.source_url, mode: "assisted", page: 1,
     });
 
     await user.click(screen.getByRole("button", { name: "Load more datasets" }));
     expect(await screen.findByRole("button", { name: trails.title })).toBeVisible();
     expect(screen.getAllByRole("button", { name: parks.title })).toHaveLength(1);
-    expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body))).toMatchObject({ page: 2 });
+    expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body))).toMatchObject({
+      mode: "assisted", page: 2,
+    });
     expect(fetchMock).toHaveBeenCalledTimes(2);
 
     await user.click(screen.getByRole("button", { name: parks.title }));
@@ -192,16 +195,32 @@ describe("data.gov.sg visualisation workspace", () => {
   it.each([
     ["out_of_scope", /^I am unable to proceed with your request$/],
     ["unsupported_source", /source is not supported/],
-    ["assistant_unavailable", /Assisted search is unavailable/],
-  ] as const)("shows %s assistance without blocking a keyword fallback", async (status, message) => {
+    ["assistant_unavailable", /Dataset search is temporarily unavailable/],
+  ] as const)("shows the %s status without submitting another request", async (status, message) => {
     const { fetchMock, user } = renderWorkspace();
-    fetchMock.mockResolvedValueOnce(response(page([], { status }))).mockResolvedValueOnce(response(page([])));
+    fetchMock.mockResolvedValueOnce(response(page([], { status })));
     await user.type(searchbox(), "Ask a question");
     await user.click(screen.getByRole("button", { name: "Search with assistant" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    await user.click(screen.getByRole("button", { name: "Search keywords" }));
-    expect(await screen.findByText(/No datasets found/)).toBeVisible();
+    expect(screen.queryByRole("list", { name: "Dataset search results" })).not.toBeInTheDocument();
+  });
+
+  it("announces automatic keyword fallback and previews only the selected result", async () => {
+    const { fetchMock, user } = renderWorkspace();
+    const fallbackNotice = "Assistant unavailable for this batch. Showing Data.gov.sg keyword results.";
+    fetchMock.mockResolvedValueOnce(response(page([parks], { message: fallbackNotice })))
+      .mockResolvedValueOnce(response(preview));
+
+    await user.type(searchbox(), "Show me public parks{Enter}");
+    const result = await screen.findByRole("button", { name: parks.title });
+    expect(screen.getByRole("status")).toHaveTextContent(fallbackNotice);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("table", { name: "Dataset preview rows" })).not.toBeInTheDocument();
+
+    await user.click(result);
+    expect(await screen.findByRole("table", { name: "Dataset preview rows" })).toBeVisible();
+    expect(fetchMock.mock.calls[1][0]).toBe(`/api/v1/datasets/${parks.dataset_id}/preview`);
   });
 
   it("shows preview transport failures, can retry, and keeps links for an unsupported format", async () => {

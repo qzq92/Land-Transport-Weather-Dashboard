@@ -247,13 +247,12 @@ async def test_model_can_end_ambiguous_requests(
         {"unexpected": _decision_answer("unexpected", "anything")},
     ],
 )
-async def test_invalid_model_decisions_do_not_call_processor(
-    answer_overrides: dict[str, object], monkeypatch: pytest.MonkeyPatch
+async def test_invalid_model_decisions_fall_back_without_a_view(
+    answer_overrides: dict[str, object],
 ) -> None:
-    """Fail closed on malformed Decisions answers and unexpected response fields."""
-    processor = AsyncMock()
-    monkeypatch.setattr(DatasetLookupTool, "lookup", processor)
+    """Ignore invalid decisions and use only grounded keyword results."""
     datasets = create_autospec(DatasetService, instance=True)
+    datasets.lookup.return_value = CatalogResults(results=[_DATASET], next_page=4)
 
     def handler(request: httpx.Request) -> httpx.Response:
         return _decision_response(answer_overrides=answer_overrides)
@@ -263,15 +262,17 @@ async def test_invalid_model_decisions_do_not_call_processor(
             "parks"
         )
 
-    assert result.status == "assistant_unavailable"
-    assert result.results == []
-    processor.assert_not_awaited()
-    datasets.lookup.assert_not_awaited()
+    assert result.status == "ok"
+    assert result.results == [_DATASET]
+    assert result.next_page == 4
+    assert result.view is None
+    assert "Showing Data.gov.sg keyword results" in (result.message or "")
+    datasets.lookup.assert_awaited_once_with("parks", page=1)
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("failure", ["http", "redirect", "timeout", "json", "size"])
-async def test_provider_failure_has_no_retry_or_catalog_lookup(
+async def test_provider_failure_falls_back_without_model_retry(
     failure: str, caplog: pytest.LogCaptureFixture
 ) -> None:
     """Return the fallback without retrying, logging details, or forwarding the key."""
@@ -293,6 +294,7 @@ async def test_provider_failure_has_no_retry_or_catalog_lookup(
         return httpx.Response(200, text=provider_details)
 
     datasets = create_autospec(DatasetService, instance=True)
+    datasets.lookup.return_value = CatalogResults(results=[_DATASET])
     query = "find public park dataset with a private query detail"
     with caplog.at_level(logging.INFO):
         async with httpx.AsyncClient(
@@ -302,12 +304,13 @@ async def test_provider_failure_has_no_retry_or_catalog_lookup(
                 query
             )
 
-    assert result.status == "assistant_unavailable"
-    assert result.message == "The dataset assistant is unavailable. Try keyword search."
-    assert result.results == []
+    assert result.status == "ok"
+    assert result.view is None
+    assert result.results == [_DATASET]
+    assert "Showing Data.gov.sg keyword results" in (result.message or "")
     (request,) = calls
     assert request.url.host == "api.openai.com"
-    datasets.lookup.assert_not_awaited()
+    datasets.lookup.assert_awaited_once_with(query, page=1)
     assert all(
         value not in caplog.text for value in (query, _OPENAI_KEY, provider_details)
     )
@@ -325,20 +328,22 @@ async def test_model_has_a_total_timeout(monkeypatch: pytest.MonkeyPatch) -> Non
         return _decision_response()
 
     datasets = create_autospec(DatasetService, instance=True)
+    datasets.lookup.return_value = CatalogResults()
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
         async with asyncio.timeout(1):
             result = await DatasetOrchestrator(datasets, client, _settings()).search(
                 "parks"
             )
 
-    assert result.status == "assistant_unavailable"
+    assert result.status == "ok"
+    assert "Showing Data.gov.sg keyword results" in (result.message or "")
     assert len(calls) == 1
-    datasets.lookup.assert_not_awaited()
+    datasets.lookup.assert_awaited_once_with("parks", page=1)
 
 
 @pytest.mark.asyncio
-async def test_disabled_assistant_makes_no_calls() -> None:
-    """Do not contact a hosted model when assisted search is disabled."""
+async def test_disabled_assistant_uses_catalog_without_a_model_call() -> None:
+    """Return grounded keyword results without contacting a hosted model."""
     calls = []
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -347,17 +352,22 @@ async def test_disabled_assistant_makes_no_calls() -> None:
 
     settings = Settings(_env_file=None, assistant_enabled=False)
     datasets = create_autospec(DatasetService, instance=True)
+    datasets.lookup.return_value = CatalogResults(results=[_DATASET])
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
         result = await DatasetOrchestrator(datasets, client, settings).search("parks")
 
-    assert result.status == "assistant_unavailable"
+    assert result.status == "ok"
+    assert result.results == [_DATASET]
+    assert result.view is None
     assert calls == []
-    datasets.lookup.assert_not_awaited()
+    datasets.lookup.assert_awaited_once_with("parks", page=1)
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("model_available", [True, False])
 async def test_lookup_failure_degrades_without_logging_details(
     caplog: pytest.LogCaptureFixture,
+    model_available: bool,
 ) -> None:
     """Keep graph failures out of the response and redact error details from logs."""
     datasets = create_autospec(DatasetService, instance=True)
@@ -365,13 +375,14 @@ async def test_lookup_failure_degrades_without_logging_details(
     datasets.lookup.side_effect = DataSourceError(failure_details)
 
     def handler(request: httpx.Request) -> httpx.Response:
-        return _decision_response()
+        return _decision_response() if model_available else httpx.Response(503)
 
     query = "Find public parks with private query detail"
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
         result = await DatasetOrchestrator(datasets, client, _settings()).search(query)
 
     assert result.status == "assistant_unavailable"
+    assert result.message == "Dataset search is temporarily unavailable. Please try again."
     datasets.lookup.assert_awaited_once()
     assert "Dataset assistant workflow failed" in caplog.text
     assert failure_details not in caplog.text
@@ -399,11 +410,12 @@ async def test_model_rate_limit_is_process_wide_and_expires(
         second = DatasetOrchestrator(datasets, client, settings)
         assert (await first.search("parks", client_key="first")).status == "ok"
         now[0] += 59
-        assert (await second.search("parks", client_key="different")).status == (
-            "assistant_unavailable"
-        )
+        fallback = await second.search("parks", client_key="different")
+        assert fallback.status == "ok"
+        assert fallback.view is None
+        assert "Showing Data.gov.sg keyword results" in (fallback.message or "")
         now[0] += 1
         assert (await second.search("parks", client_key="another")).status == "ok"
 
     assert len(calls) == 2
-    assert datasets.lookup.await_count == 2
+    assert datasets.lookup.await_count == 3

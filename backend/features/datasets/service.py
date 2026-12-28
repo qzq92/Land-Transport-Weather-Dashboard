@@ -37,6 +37,15 @@ _DATASET_PATH = re.compile(
 _PAGES_PER_SEARCH = 3
 _CSV_ROW_LIMIT = 200
 _CATALOG_TTL_SECONDS = 3600
+_CATALOG_TOKEN = re.compile(r"[^\W_]+")
+_CATALOG_STOP_WORDS = frozenset(
+    {
+        "a", "an", "and", "are", "as", "at", "be", "by", "can", "could",
+        "data", "dataset", "datasets", "display", "find", "for", "from",
+        "get", "i", "in", "is", "it", "me", "of", "on", "or", "please",
+        "search", "show", "that", "the", "to", "use", "want", "with", "would", "you",
+    }
+)
 _LIVE_ROUTES = {
     "d_983804de2bc016f53e44031d85d1ec8a": "/land-transport/road",
     "d_dbfabf16158d1b0e1c420627c0819168": "/environment",
@@ -64,8 +73,8 @@ class DatasetService(ProviderService):
             format_filter: Optional case-insensitive exact format filter.
 
         Returns:
-            Matching summaries and the next unscanned page, even if the current
-            batch has no matches.
+            Summaries ranked within the scanned pages, and the next unscanned
+            page when more catalog pages are available.
 
         Raises:
             DataSourceError: If the provider cannot supply usable metadata.
@@ -79,7 +88,7 @@ class DatasetService(ProviderService):
         if dataset_id is not None:
             return await self._exact_lookup(dataset_id, selected_format)
 
-        terms = re.findall(r"[^\W_]+", query.casefold())
+        terms = _catalog_tokens(query) - _CATALOG_STOP_WORDS
         if not terms or "://" in query:
             return CatalogResults()
         return await self._search_pages(terms, max(page, 1), selected_format)
@@ -133,9 +142,10 @@ class DatasetService(ProviderService):
         return CatalogResults(results=[dataset])
 
     async def _search_pages(
-        self, terms: list[str], page: int, selected_format: str
+        self, terms: set[str], page: int, selected_format: str
     ) -> CatalogResults:
-        results: dict[str, DatasetSummary] = {}
+        matches: dict[str, tuple[tuple[int, int, int], DatasetSummary]] = {}
+        next_page = page + _PAGES_PER_SEARCH
         for current in range(page, page + _PAGES_PER_SEARCH):
             cached = await self.cache.get_or_fetch(
                 "datasets:catalog-page",
@@ -145,12 +155,13 @@ class DatasetService(ProviderService):
             )
             for record in cached.data["datasets"]:
                 dataset = self._summary(record)
-                if _matches(dataset, terms, selected_format):
-                    results.setdefault(dataset.dataset_id, dataset)
+                score = _catalog_score(dataset, terms, selected_format)
+                if score[0]:
+                    matches.setdefault(dataset.dataset_id, (score, dataset))
             if current >= cached.data["pages"]:
-                return CatalogResults(results=list(results.values()))
+                return CatalogResults(results=_ranked_datasets(matches))
         return CatalogResults(
-            results=list(results.values()), next_page=page + _PAGES_PER_SEARCH
+            results=_ranked_datasets(matches), next_page=next_page
         )
 
     async def _catalog_page(self, page: int) -> dict[str, Any]:
@@ -300,10 +311,30 @@ def _optional_text(value: Any) -> str | None:
     return value.strip() or None if isinstance(value, str) else None
 
 
-def _matches(dataset: DatasetSummary, terms: list[str], selected_format: str) -> bool:
-    """Match case-insensitive terms across title, agency, and format."""
+def _catalog_tokens(text: str) -> set[str]:
+    """Extract unique case-insensitive words for lexical matching."""
+    return set(_CATALOG_TOKEN.findall(text.casefold()))
+
+
+def _catalog_score(
+    dataset: DatasetSummary, terms: set[str], selected_format: str
+) -> tuple[int, int, int]:
+    """Rank by distinct overlap, preferring exact words and title matches on ties."""
     dataset_format = dataset.format.casefold()
     if selected_format and dataset_format != selected_format:
-        return False
-    text = " ".join((dataset.title, dataset.agency or "", dataset.format)).casefold()
-    return all(term in text for term in terms)
+        return 0, 0, 0
+    title = dataset.title.casefold()
+    metadata = " ".join((title, (dataset.agency or "").casefold(), dataset_format))
+    return (
+        sum(term in metadata for term in terms),
+        len(terms & _catalog_tokens(metadata)),
+        sum(term in title for term in terms),
+    )
+
+
+def _ranked_datasets(
+    matches: dict[str, tuple[tuple[int, int, int], DatasetSummary]],
+) -> list[DatasetSummary]:
+    """Sort a catalog batch by relevance while preserving provider order on ties."""
+    ranked = sorted(matches.values(), key=lambda match: match[0], reverse=True)
+    return [dataset for _, dataset in ranked]

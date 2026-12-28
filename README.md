@@ -124,15 +124,17 @@ counts, and dengue/Zika cluster counts.
 
 ### Ask and Visualise Data.Gov datasets (`/datasets/visualise`)
 
-Search Data.gov.sg by keyword, dataset ID, or official dataset-page link.
-Search reads metadata only; select a result to load its preview. Keyword
-search matches titles, agencies, and formats against cached catalog pages.
-Use **Load more datasets** to check more pages when a batch is incomplete.
+Use **Search with assistant** (or press Enter) with a topic, dataset ID, official
+dataset link, or a request such as “Find a public dataset on cycling paths and
+show it on the map.” Results come from Data.gov.sg, ranked within each batch
+by matching terms in titles, agencies, and formats. Use **Load more datasets**
+to check more catalog pages.
 
-The optional hosted assistant uses the OpenAI Decisions API to classify requests such as
-“Find a public dataset on cycling paths and show it on the map.” It searches
-Data.gov.sg only. Other named catalogs are not searched, and unrelated requests return
-`I am unable to proceed with your request`.
+The optional hosted assistant classifies the request and suggests a view. If
+classification is unavailable, the same search automatically shows keyword
+results with a notice. When the assistant identifies an unrelated request or an
+unsupported source, it stops without searching. Search only reads catalog
+metadata; select a result to load a preview into the Visualisation dashboard.
 
 The workspace provides a Singapore map for supported spatial data, bar and
 line charts, and a data table. Filter by text, number, date, or Boolean value,
@@ -525,12 +527,12 @@ The defaults below describe the Compose setup and `.env.example` unless noted.
 Set `BACKEND_OPENAI_API_KEY` in your local `.env`, then set
 `BACKEND_ASSISTANT_ENABLED=true` and restart the local API, or run
 `docker compose up -d api` to apply the updated environment to the API
-container. The Decisions API classifies the original query and the catalog is searched with
-that query directly. If it finds no matches, the assistant returns that result
-without making a second model request. Assisted search sends the query text to
-the Decisions API; dataset records, geometries, and Data.gov.sg credentials are
-not sent. Manual keyword and ID search remain available with the assistant
-disabled or when a hosted model is unavailable.
+container. The Decisions API classifies the original query; the workflow then
+uses the Data.gov.sg lookup tool to search that query directly. If no datasets
+match, there is no second model request. Only the query text is sent to the
+Decisions API; dataset records, geometries, and Data.gov.sg credentials are
+not sent. The same workspace action still supports ranked keyword and exact
+ID/link lookup when the hosted assistant is disabled or unavailable.
 
 ### Display settings
 

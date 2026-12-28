@@ -16,7 +16,7 @@ const MAX_QUERY_LENGTH = 200;
 const SEARCH_STATUS = {
   out_of_scope: "I am unable to proceed with your request",
   unsupported_source: "That source is not supported. Use a Data.gov.sg dataset link or ID.",
-  assistant_unavailable: "Assisted search is unavailable. Try keyword search with a topic, dataset link or ID.",
+  assistant_unavailable: "Dataset search is temporarily unavailable. Please try again.",
 } satisfies Record<Exclude<DatasetSearchResponse["status"], "ok">, string>;
 
 /** Performs explicit metadata search and reports a dataset only when the user selects it. */
@@ -42,12 +42,13 @@ export function DatasetSearch({
     if (page.status !== "ok") continue;
     for (const dataset of page.results) {
       if (!results.has(dataset.dataset_id)) {
-        results.set(dataset.dataset_id, { dataset, view: page.view ?? pages[0]?.view ?? null });
+        results.set(dataset.dataset_id, { dataset, view: page.view });
       }
     }
   }
 
-  function submit(mode: SearchSubmission["mode"]) {
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     const text = query.trim();
     if (text.length < MIN_QUERY_LENGTH) {
       setNotice(`Enter at least ${MIN_QUERY_LENGTH} characters.`);
@@ -56,13 +57,8 @@ export function DatasetSearch({
     void cancel();
     setNotice("");
     setRevision((value) => value + 1);
-    setSubmission({ query: text, mode });
+    setSubmission({ query: text, mode: "assisted" });
     onSelect(null, null);
-  }
-
-  function submitKeyword(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    submit("keyword");
   }
 
   function cancelSearch() {
@@ -84,10 +80,11 @@ export function DatasetSearch({
       ? `${results.size} ${results.size === 1 ? "dataset" : "datasets"} loaded.`
       : "No datasets found on the pages searched.";
   }
+  const searchMessage = lastPage?.status === "ok" ? lastPage.message : null;
 
   return (
     <DataPanel title="Search datasets" eyebrow="Data.gov.sg catalog" className="dataset-search-panel">
-      <form className="dataset-search-form" onSubmit={submitKeyword}>
+      <form className="dataset-search-form" onSubmit={submit}>
         <label htmlFor={`${instance}-query`}>Search Data.gov.sg datasets</label>
         <div className="dataset-search-controls">
           <input
@@ -95,28 +92,30 @@ export function DatasetSearch({
             type="search"
             value={query}
             maxLength={MAX_QUERY_LENGTH}
-            placeholder="Topic, dataset link or ID"
-            aria-describedby={`${instance}-keyword`}
+            placeholder="e.g. Show school enrolment over time"
+            aria-describedby={`${instance}-search-help ${instance}-assisted`}
             onChange={(event) => {
               setQuery(event.target.value);
               setNotice("");
             }}
           />
-          <button type="submit">Search keywords</button>
+          <button type="submit" aria-describedby={`${instance}-assisted`}>
+            Search with assistant
+          </button>
         </div>
-        <p id={`${instance}-keyword`} className="dataset-note">
-          Search by topic or paste a Data.gov.sg dataset link or ID.
+        <p id={`${instance}-search-help`} className="dataset-note">
+          Ask for a public dataset, search by topic, or paste a Data.gov.sg dataset link or ID.
         </p>
-        <button type="button" aria-describedby={`${instance}-assisted`} onClick={() => submit("assisted")}>
-          Search with assistant
-        </button>
         <p id={`${instance}-assisted`} className="dataset-note">
-          Assisted search sends your query to a hosted AI provider, including when you load more assisted results.
-          Keyword search does not.
+          Your query may be sent to a hosted AI provider when searching or loading more results.
+          If the assistant is unavailable, the catalog is searched by keyword.
         </p>
       </form>
 
-      <div className="dataset-status" role="status">{statusMessage}</div>
+      <div className="dataset-status" role="status">
+        {statusMessage}
+        {searchMessage && <p className="dataset-note">{searchMessage}</p>}
+      </div>
       {search.isFetching && (
         <button type="button" onClick={cancelSearch}>Cancel search</button>
       )}
@@ -131,9 +130,6 @@ export function DatasetSearch({
         <p className="dataset-search-notice" role="alert">
           {lastPage.message ?? SEARCH_STATUS[lastPage.status]}
         </p>
-      )}
-      {lastPage?.status === "ok" && lastPage.message && (
-        <p className="dataset-note">{lastPage.message}</p>
       )}
       {results.size > 0 && (
         <ul className="dataset-results" aria-label="Dataset search results">

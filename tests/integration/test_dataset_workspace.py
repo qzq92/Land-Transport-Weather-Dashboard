@@ -30,7 +30,7 @@ def _decision_answer(name: str, choice: str) -> dict[str, object]:
 
 
 def test_search_loads_no_payloads_until_preview_is_selected() -> None:
-    """Keep disabled assistance and keyword search separate from downloads."""
+    """Fall back to keyword metadata without loading any rows before selection."""
     catalog_dataset = {
         "datasetId": DATASET_ID,
         "name": DATASET_NAME,
@@ -66,12 +66,16 @@ def test_search_loads_no_payloads_until_preview_is_selected() -> None:
     with TestClient(app) as client:
         assert visited == []
         assisted = client.post(
-            SEARCH_PATH, json={"query": "school enrolment", "mode": "assisted"}
+            SEARCH_PATH,
+            json={"query": "Show school enrolment as a line chart", "mode": "assisted"},
         )
         assert assisted.status_code == 200
-        assert assisted.json()["status"] == "assistant_unavailable"
+        assert assisted.json()["status"] == "ok"
+        assert assisted.json()["view"] is None
+        assert "Showing Data.gov.sg keyword results" in assisted.json()["message"]
+        assert [row["dataset_id"] for row in assisted.json()["results"]] == [DATASET_ID]
         assert client.get("/api/v1/datasets/invalid/preview").status_code == 422
-        assert visited == []
+        assert visited == [CATALOG_PATH]
 
         search = client.post(
             SEARCH_PATH, json={"query": "school enrolment", "mode": "keyword"}
@@ -79,14 +83,14 @@ def test_search_loads_no_payloads_until_preview_is_selected() -> None:
         assert search.status_code == 200
         assert search.json()["status"] == "ok"
         assert [row["dataset_id"] for row in search.json()["results"]] == [DATASET_ID]
-        assert visited == [CATALOG_PATH]
+        assert visited == [CATALOG_PATH, CATALOG_PATH]
 
         preview = client.get(PREVIEW_PATH)
         assert preview.status_code == 200
         assert preview.json()["rows"] == [{"enrolment": 120}]
         assert preview.json()["total_rows"] == 400
         assert preview.json()["truncated"] is True
-        assert visited == [CATALOG_PATH, METADATA_PATH, ROWS_PATH]
+        assert visited == [CATALOG_PATH, CATALOG_PATH, METADATA_PATH, ROWS_PATH]
 
 
 def test_enabled_assistant_requires_openai_credentials() -> None:
@@ -112,7 +116,7 @@ def test_decisions_settings_read_backend_environment(
 
 
 def test_hosted_scope_decision_routes_only_dataset_queries() -> None:
-    """Classify first, then search the original text directly."""
+    """Apply a view hint to genuine catalog metadata without fetching any rows."""
     visited: list[str] = []
 
     def upstream(request: httpx.Request) -> httpx.Response:
@@ -171,7 +175,10 @@ def test_hosted_scope_decision_routes_only_dataset_queries() -> None:
         assert supported.status_code == 200
         assert supported.json()["status"] == "ok"
         assert supported.json()["view"] == "line"
-        assert supported.json()["results"] == []
+        (dataset,) = supported.json()["results"]
+        assert dataset["dataset_id"] == DATASET_ID
+        assert dataset["title"] == DATASET_NAME
+        assert dataset["source_url"] == f"https://data.gov.sg/datasets/{DATASET_ID}/view"
         assert visited == [
             "api.openai.com/v1/decisions",
             "api.openai.com/v1/decisions",

@@ -12,15 +12,14 @@ from langgraph.graph import END, START, StateGraph
 from langsmith import tracing_context
 
 from backend.agents.config.dataset_search import (
+    KEYWORD_FALLBACK_MESSAGE,
     MAX_QUERY_LENGTH,
     OUT_OF_SCOPE_MESSAGE,
     UNAVAILABLE_MESSAGE,
     UNSUPPORTED_SOURCE_MESSAGE,
 )
-from backend.agents.decisions_client import (
-    DatasetClassification,
-    DatasetDecisionsClient,
-)
+from backend.agents.contracts import DatasetClassification
+from backend.agents.decisions_client import DatasetDecisionsClient
 from backend.agents.tools.dataset_lookup import DatasetLookupTool
 from backend.conf.settings import Settings
 from backend.features.datasets.models import DatasetSearchResponse
@@ -36,7 +35,7 @@ _END_NODE = cast(Literal["__end__"], END)
 class _SearchState(TypedDict, total=False):
     query: str
     page: int
-    decision: DatasetClassification
+    decision: DatasetClassification | None
     response: DatasetSearchResponse
 
 
@@ -60,7 +59,7 @@ class DatasetOrchestrator:
             >>> orchestrator = DatasetOrchestrator(datasets, client, settings)  # doctest: +SKIP
         """
         self._model = DatasetDecisionsClient(client, settings)
-        self._processor = DatasetLookupTool(datasets)
+        self._lookup_tool = DatasetLookupTool(datasets)
         graph = StateGraph(_SearchState)
         graph.add_node("gate", self._gate)
         graph.add_node("classify", self._classify)
@@ -106,7 +105,7 @@ class DatasetOrchestrator:
     async def _classify(self, state: _SearchState) -> _SearchState:
         decision = await self._model.classify(state["query"])
         if decision is None:
-            return {"response": _unavailable()}
+            return {"decision": None}
         if decision.scope == "out_of_scope":
             return {"response": _out_of_scope()}
         if decision.scope == "unsupported_source":
@@ -114,12 +113,15 @@ class DatasetOrchestrator:
         return {"decision": decision}
 
     async def _lookup(self, state: _SearchState) -> _SearchState:
+        """Use only the original query and a validated view hint for lookup."""
         decision = state["decision"]
-        response = await self._processor.lookup(
+        response = await self._lookup_tool.lookup(
             state["query"],
             page=state["page"],
-            view=decision.view,
+            view=decision.view if decision is not None else None,
         )
+        if decision is None:
+            response.message = KEYWORD_FALLBACK_MESSAGE
         return {"response": response}
 
 
@@ -128,7 +130,7 @@ def _after_gate(state: _SearchState) -> Literal["classify", "__end__"]:
 
 
 def _after_classification(state: _SearchState) -> Literal["lookup", "__end__"]:
-    return "lookup" if "decision" in state else _END_NODE
+    return _END_NODE if "response" in state else "lookup"
 
 
 def _out_of_scope() -> DatasetSearchResponse:
