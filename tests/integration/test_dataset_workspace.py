@@ -15,6 +15,7 @@ CATALOG_PATH = "/v2/public/api/datasets"
 METADATA_PATH = f"{CATALOG_PATH}/{DATASET_ID}/metadata"
 ROWS_PATH = "/api/action/datastore_search"
 SEARCH_PATH = "/api/v1/datasets/search"
+ASSISTANT_STATUS_PATH = "/api/v1/datasets/assistant/status"
 PREVIEW_PATH = f"/api/v1/datasets/{DATASET_ID}/preview"
 OPENAI_KEY = "test-openai-key"
 
@@ -27,6 +28,43 @@ def _decision_answer(name: str, choice: str) -> dict[str, object]:
         "confidence": 1.0,
         "probabilities": [{"value": choice, "probability": 1.0}],
     }
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+def test_assistant_status_reports_configuration_without_upstream_calls(
+    enabled: bool,
+) -> None:
+    """Expose only the configured flag, even when an API key is present.
+
+    Args:
+        enabled: The app's configured assistant state.
+
+    Returns:
+        None.
+
+    Examples:
+        >>> test_assistant_status_reports_configuration_without_upstream_calls(False)
+    """
+
+    def upstream(request: httpx.Request) -> httpx.Response:
+        pytest.fail(f"Status made an unexpected upstream request: {request.url.host}")
+
+    app = create_app(
+        Settings(
+            _env_file=None,
+            assistant_enabled=enabled,
+            openai_api_key=OPENAI_KEY,
+            redis_url=None,
+        ),
+        http_transport=httpx.MockTransport(upstream),
+        refresh_speed_cameras_on_startup=False,
+    )
+    with TestClient(app) as client:
+        status = client.get(ASSISTANT_STATUS_PATH)
+
+    assert status.status_code == 200
+    assert status.json() == {"enabled": enabled}
+    assert status.headers["Cache-Control"] == "no-store"
 
 
 def test_search_loads_no_payloads_until_preview_is_selected() -> None:

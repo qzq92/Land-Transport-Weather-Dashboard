@@ -36,11 +36,16 @@ def test_openapi_exposes_required_versioned_operations() -> None:
         "/api/v1/land-transport/transit/rail/banner",
         "/api/v1/land-transport/transit/rail/{resource}",
         "/api/v1/dashboard",
+        "/api/v1/datasets/assistant/status",
         "/api/v1/datasets/search",
         "/api/v1/datasets/{dataset_id}/preview",
     }
 
     assert required <= set(paths)
+    assistant_status = paths["/api/v1/datasets/assistant/status"]["get"]
+    assert assistant_status["responses"]["200"]["content"]["application/json"][
+        "schema"
+    ] == {"$ref": "#/components/schemas/DatasetAssistantStatus"}
     assert not any(
         path.removeprefix("/api/v1/").partition("/")[0] in {"transport", "transit"}
         for path in paths
