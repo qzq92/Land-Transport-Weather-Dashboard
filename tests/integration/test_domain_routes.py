@@ -1,6 +1,7 @@
 """Integration tests across routers, services, cache, and mocked HTTP."""
 
 import httpx
+import pytest
 from backend.conf.settings import Settings
 from backend.main import create_app
 from fastapi.testclient import TestClient
@@ -91,6 +92,7 @@ def test_all_domain_route_families_use_mocked_providers() -> None:
         ("/api/v1/weather/realtime/rainfall", None),
         ("/api/v1/weather/radar/70km", None),
         ("/api/v1/weather/forecasts/2-hour", None),
+        ("/api/v1/weather/forecasts/4-day", None),
         ("/api/v1/environment/indices/psi", None),
         ("/api/v1/environment/indices/uv", None),
         ("/api/v1/environment/indices/wbgt", None),
@@ -161,6 +163,118 @@ def test_all_domain_route_families_use_mocked_providers() -> None:
     )
     assert float(bicycle_request.url.params["Dist"]) == 2.0
     assert bicycle_request.headers["AccountKey"] == "lta-test"
+
+
+_FORECAST_PATHS = {
+    "2-hour": "/v1/environment/2-hour-weather-forecast",
+    "24-hour": "/v2/real-time/api/twenty-four-hr-forecast",
+    "4-day": "/v2/real-time/api/four-day-outlook",
+}
+_FORECAST_ROUTE = "/api/v1/weather/forecasts"
+
+
+def test_weather_forecasts_aggregate_all_display_payloads() -> None:
+    """Return each provider's display data and cache metadata under its period.
+
+    Returns:
+        None.
+
+    Examples:
+        Run with ``pytest -k aggregate_all_display_payloads``.
+    """
+    payloads = {
+        "2-hour": {
+            "items": [
+                {"forecasts": [{"area": "Bedok", "forecast": "Light Rain"}]}
+            ]
+        },
+        "24-hour": {
+            "code": 0,
+            "data": {
+                "records": [
+                    {
+                        "general": {
+                            "forecast": {"text": "Thundery Showers"},
+                            "temperature": {"low": 24, "high": 33},
+                        },
+                        "periods": [
+                            {
+                                "timePeriod": {"text": "Evening"},
+                                "regions": {"east": {"text": "Light Rain"}},
+                            }
+                        ],
+                    }
+                ]
+            },
+        },
+        "4-day": {
+            "code": 0,
+            "data": {
+                "records": [
+                    {
+                        "forecasts": [
+                            {"day": day, "forecast": {"text": "Cloudy"}}
+                            for day in ("Tuesday", "Wednesday", "Thursday", "Friday")
+                        ]
+                    }
+                ]
+            },
+        },
+    }
+    upstream = {path: payloads[period] for period, path in _FORECAST_PATHS.items()}
+    requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(200, json=upstream[request.url.path])
+
+    app = make_app(handler)
+    with TestClient(app) as client:
+        response = client.get(_FORECAST_ROUTE)
+
+    body = response.json()
+    assert response.status_code == 200
+    assert {period: feed["data"] for period, feed in body["data"].items()} == payloads
+    assert body["errors"] == {}
+    assert body["generated_at"]
+    assert sorted(request.url.path for request in requests) == sorted(
+        _FORECAST_PATHS.values()
+    )
+    metadata = [feed["meta"] for feed in body["data"].values()]
+    assert all(meta["state"] == "bypass" for meta in metadata)
+    assert len({meta["key"] for meta in metadata}) == len(_FORECAST_PATHS)
+
+
+@pytest.mark.parametrize("failed_period", _FORECAST_PATHS)
+def test_weather_forecasts_keep_successes_when_one_feed_fails(
+    failed_period: str,
+) -> None:
+    """Preserve the other two horizons when any one provider fails.
+
+    Args:
+        failed_period: Horizon whose provider returns an HTTP 503.
+
+    Returns:
+        None.
+
+    Examples:
+        Run with ``pytest -k forecasts_keep_successes``.
+    """
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == _FORECAST_PATHS[failed_period]:
+            return httpx.Response(503, json={"message": "provider unavailable"})
+        return httpx.Response(200, json={"source": request.url.path})
+
+    app = make_app(handler)
+    with TestClient(app) as client:
+        response = client.get(_FORECAST_ROUTE)
+
+    body = response.json()
+    assert response.status_code == 200
+    assert set(body["data"]) == set(_FORECAST_PATHS) - {failed_period}
+    assert set(body["errors"]) == {failed_period}
+    assert "503" in body["errors"][failed_period]
 
 
 def test_legacy_land_transport_api_routes_are_not_aliased() -> None:
