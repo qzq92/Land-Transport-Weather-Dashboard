@@ -216,6 +216,22 @@ export function usePlaceSearch(query: string) {
 }
 
 /**
+ * Loads the dataset assistant setting without performing a search.
+ * @returns The query state for the assistant setting.
+ * @example
+ * ```ts
+ * const { data } = useDatasetAssistantStatus();
+ * ```
+ */
+export function useDatasetAssistantStatus() {
+  return useQuery({
+    queryKey: ["datasets", "assistant-status"],
+    queryFn: ({ signal }) => api.datasetAssistantStatus(signal),
+    retry: false,
+  });
+}
+
+/**
  * Loads metadata pages for one explicit search submission. A new session isolates old results,
  * even when the query and mode match. Assisted searches never retry or refetch automatically.
  * @param session - Unique key for this submission and explorer instance.

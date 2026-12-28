@@ -207,6 +207,17 @@ export const api = {
   /** Searches OneMap for address suggestions. */
   searchPlaces: (query: string, signal?: AbortSignal) =>
     apiGet("/api/v1/nearby/search", { params: { q: query }, signal }),
+  /**
+   * Reads the backend's dataset assistant setting without invoking the model.
+   * @param signal - Optional request cancellation signal.
+   * @returns The server's assistant setting.
+   * @example
+   * ```ts
+   * const { data } = await api.datasetAssistantStatus();
+   * ```
+   */
+  datasetAssistantStatus: (signal?: AbortSignal) =>
+    apiGet("/api/v1/datasets/assistant/status", { signal }),
   /** Searches Data.gov.sg metadata in the explicitly requested mode. */
   searchDatasets: (payload: DatasetSearchRequest, signal?: AbortSignal) =>
     apiRequest("/api/v1/datasets/search", { signal, timeoutMs: DATASET_TIMEOUT_MS }, payload),

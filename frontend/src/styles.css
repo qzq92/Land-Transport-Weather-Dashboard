@@ -367,6 +367,19 @@ h1 {
   gap: 0.75rem;
 }
 
+.dataset-assistant-badge {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.dataset-assistant-badge[data-state="enabled"] {
+  color: var(--green);
+}
+
 .dataset-search-form {
   display: grid;
   gap: 0.45rem;

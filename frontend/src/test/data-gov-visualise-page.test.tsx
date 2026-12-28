@@ -3,7 +3,7 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { DatasetPreview, DatasetSearchResponse, DatasetSummary } from "../api/schema";
+import type { DatasetAssistantStatus, DatasetPreview, DatasetSearchResponse, DatasetSummary } from "../api/schema";
 import DataGovVisualisePage from "../pages/DataGovVisualisePage";
 
 vi.mock("../features/datasets/DatasetMapCanvas", () => ({
@@ -43,7 +43,7 @@ const preview: DatasetPreview = {
   message: null,
 };
 
-function response(data: DatasetSearchResponse | DatasetPreview, status = 200) {
+function response(data: DatasetAssistantStatus | DatasetSearchResponse | DatasetPreview, status = 200) {
   return new Response(JSON.stringify(data), { status });
 }
 
@@ -57,15 +57,21 @@ function pendingResponse() {
   return { promise, resolve };
 }
 
-function renderWorkspace(fetchMock = vi.fn<(input: string, init?: RequestInit) => Promise<Response>>()) {
-  vi.stubGlobal("fetch", fetchMock);
+function renderWorkspace(assistantStatus = Promise.resolve(response({ enabled: true }))) {
+  const fetchMock = vi.fn<(input: string, init?: RequestInit) => Promise<Response>>();
+  const statusMock = vi.fn(() => assistantStatus);
+  vi.stubGlobal("fetch", (input: string, init?: RequestInit) =>
+    input === "/api/v1/datasets/assistant/status" && (init?.method ?? "GET") === "GET"
+      ? statusMock()
+      : fetchMock(input, init),
+  );
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter><DataGovVisualisePage /></MemoryRouter>
     </QueryClientProvider>,
   );
-  return { fetchMock, user: userEvent.setup() };
+  return { fetchMock, statusMock, user: userEvent.setup() };
 }
 
 function searchbox() {
@@ -75,17 +81,54 @@ function searchbox() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("data.gov.sg visualisation workspace", () => {
-  it("shows the OneMap base map and makes no requests before explicit submission", async () => {
-    const { fetchMock, user } = renderWorkspace();
+  it("shows the OneMap base map and checks assistant status without starting a search", async () => {
+    const status = pendingResponse();
+    const { fetchMock, statusMock, user } = renderWorkspace(status.promise);
     expect(screen.getByRole("heading", { name: "Ask and Visualise Data.Gov datasets" })).toBeVisible();
     expect(screen.getByRole("heading", { name: "Visualisation dashboard" })).toBeVisible();
     expect(screen.getByRole("region", { name: "Singapore base map for data.gov.sg dataset exploration" })).toBeVisible();
+    expect(screen.getByText("Checking assistant status…")).toHaveAttribute("aria-live", "polite");
+    await act(async () => status.resolve(response({ enabled: true })));
+    expect(await screen.findByText("Assistant enabled")).toBeVisible();
+    expect(statusMock).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("button", { name: "Search with assistant" })).toHaveAccessibleDescription(
       /your query may be sent to a hosted AI provider/i,
     );
     expect(screen.queryByRole("button", { name: "Search keywords" })).not.toBeInTheDocument();
     await user.type(searchbox(), "parks");
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("uses explicit keyword search and keeps previews opt-in when the assistant is disabled", async () => {
+    const { fetchMock, user } = renderWorkspace(Promise.resolve(response({ enabled: false })));
+    fetchMock.mockResolvedValueOnce(response(page([parks], { next_page: 2 })))
+      .mockResolvedValueOnce(response(page([trails])));
+    expect(await screen.findByText("Assistant disabled")).toBeVisible();
+    const submit = screen.getByRole("button", { name: "Search datasets" });
+    expect(submit).toHaveAccessibleDescription(/without sending your query to a hosted AI provider/);
+    await user.type(searchbox(), "parks");
+    await user.click(submit);
+    expect(await screen.findByRole("button", { name: parks.title })).toBeVisible();
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
+      query: "parks", mode: "keyword", page: 1,
+    });
+
+    await user.click(screen.getByRole("button", { name: "Load more datasets" }));
+    expect(await screen.findByRole("button", { name: trails.title })).toBeVisible();
+    expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body))).toMatchObject({
+      mode: "keyword", page: 2,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("table", { name: "Dataset preview rows" })).not.toBeInTheDocument();
+  });
+
+  it("reports an unknown status and allows search when the status endpoint fails", async () => {
+    const { fetchMock, user } = renderWorkspace(Promise.resolve(response({ enabled: false }, 503)));
+    fetchMock.mockResolvedValueOnce(response(page()));
+    expect(await screen.findByText("Assistant status unknown")).toBeVisible();
+    await user.type(searchbox(), "parks{Enter}");
+    expect(await screen.findByRole("button", { name: parks.title })).toBeVisible();
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toMatchObject({ mode: "assisted" });
   });
 
   it("appends and deduplicates results without previewing a dataset until selected", async () => {

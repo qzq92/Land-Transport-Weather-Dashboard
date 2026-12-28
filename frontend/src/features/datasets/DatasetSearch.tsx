@@ -1,5 +1,5 @@
 import { type FormEvent, type ReactNode, useId, useState } from "react";
-import { useDatasetSearch } from "../../api/queries";
+import { useDatasetAssistantStatus, useDatasetSearch } from "../../api/queries";
 import type {
   DatasetSearchRequest,
   DatasetSearchResponse,
@@ -18,6 +18,21 @@ const SEARCH_STATUS = {
   unsupported_source: "That source is not supported. Use a Data.gov.sg dataset link or ID.",
   assistant_unavailable: "Dataset search is temporarily unavailable. Please try again.",
 } satisfies Record<Exclude<DatasetSearchResponse["status"], "ok">, string>;
+const ASSISTANT_STATUS_LABEL = {
+  enabled: "Assistant enabled",
+  disabled: "Assistant disabled",
+  checking: "Checking assistant status…",
+  unknown: "Assistant status unknown",
+} as const;
+
+function getAssistantStatus(
+  enabled: boolean | undefined,
+  isFetching: boolean,
+): keyof typeof ASSISTANT_STATUS_LABEL {
+  if (enabled === true) return "enabled";
+  if (enabled === false) return "disabled";
+  return isFetching ? "checking" : "unknown";
+}
 
 /** Performs explicit metadata search and reports a dataset only when the user selects it. */
 export function DatasetSearch({
@@ -34,6 +49,12 @@ export function DatasetSearch({
   const [submission, setSubmission] = useState<SearchSubmission | null>(null);
   const [revision, setRevision] = useState(0);
   const [notice, setNotice] = useState("");
+  const assistant = useDatasetAssistantStatus();
+  const assistantStatus = getAssistantStatus(
+    assistant.isError ? undefined : assistant.data?.data?.enabled,
+    assistant.isFetching,
+  );
+  const assistantDisabled = assistantStatus === "disabled";
   const { search, cancel } = useDatasetSearch(`${instance}:${revision}`, submission);
   const pages = search.data?.pages ?? [];
   const lastPage = pages.at(-1);
@@ -57,7 +78,7 @@ export function DatasetSearch({
     void cancel();
     setNotice("");
     setRevision((value) => value + 1);
-    setSubmission({ query: text, mode: "assisted" });
+    setSubmission({ query: text, mode: assistantDisabled ? "keyword" : "assisted" });
     onSelect(null, null);
   }
 
@@ -83,7 +104,16 @@ export function DatasetSearch({
   const searchMessage = lastPage?.status === "ok" ? lastPage.message : null;
 
   return (
-    <DataPanel title="Search datasets" eyebrow="Data.gov.sg catalog" className="dataset-search-panel">
+    <DataPanel
+      title="Search datasets"
+      eyebrow="Data.gov.sg catalog"
+      className="dataset-search-panel"
+      action={
+        <span className="dataset-assistant-badge" data-state={assistantStatus} aria-live="polite">
+          {ASSISTANT_STATUS_LABEL[assistantStatus]}
+        </span>
+      }
+    >
       <form className="dataset-search-form" onSubmit={submit}>
         <label htmlFor={`${instance}-query`}>Search Data.gov.sg datasets</label>
         <div className="dataset-search-controls">
@@ -100,15 +130,21 @@ export function DatasetSearch({
             }}
           />
           <button type="submit" aria-describedby={`${instance}-assisted`}>
-            Search with assistant
+            {assistantDisabled ? "Search datasets" : "Search with assistant"}
           </button>
         </div>
         <p id={`${instance}-search-help`} className="dataset-note">
           Ask for a public dataset, search by topic, or paste a Data.gov.sg dataset link or ID.
         </p>
         <p id={`${instance}-assisted`} className="dataset-note">
-          Your query may be sent to a hosted AI provider when searching or loading more results.
-          If the assistant is unavailable, the catalog is searched by keyword.
+          {assistantDisabled
+            ? "Search uses the Data.gov.sg catalog without sending your query to a hosted AI provider."
+            : (
+                <>
+                  Your query may be sent to a hosted AI provider when searching or loading more results.
+                  If the assistant is unavailable, the catalog is searched by keyword.
+                </>
+              )}
         </p>
       </form>
 

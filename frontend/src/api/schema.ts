@@ -348,6 +348,11 @@ export interface DatasetSearchRequest {
   page?: number;
 }
 
+/** Whether the backend is configured to run hosted dataset classification. */
+export interface DatasetAssistantStatus {
+  enabled: boolean;
+}
+
 /** Catalog metadata and links for a single Data.gov.sg dataset. */
 export interface DatasetSummary {
   dataset_id: string;
@@ -415,6 +420,7 @@ export interface paths {
   "/api/v1/healthcare/wait-times": HealthcareData;
   "/api/v1/nearby": NearbyData;
   "/api/v1/nearby/search": SearchPlace[];
+  "/api/v1/datasets/assistant/status": DatasetAssistantStatus;
   "/api/v1/datasets/search": DatasetSearchResponse;
   [path: `/api/v1/datasets/${string}/preview`]: DatasetPreview;
 }
