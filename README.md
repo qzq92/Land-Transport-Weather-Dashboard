@@ -152,8 +152,9 @@ map to the latest georeferenced 70 km weather-radar image.
 
 ### Weather Forecast (`/weather/forecast`)
 
-Shows the Data.gov.sg/NEA forecasts for the next 2 hours, 24 hours, and 4 days
-together. The 4-day outlook comes from NEA's
+Shows one Data.gov.sg/NEA forecast at a time in this tab order: **Next 2 hours**,
+**Next 24 hours**, and **Next 4 days**. Use Left/Right Arrow, Home, or End to
+switch tabs with the keyboard. The 4-day outlook comes from NEA's
 [Data.gov.sg forecast dataset](https://data.gov.sg/datasets/d_f131f6e343bf8168e4057a04c4326a0a/view).
 `GET /api/v1/weather/forecasts` returns all available horizons,
 their individual cache metadata, and per-period errors; the existing
