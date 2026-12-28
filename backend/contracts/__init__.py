@@ -10,6 +10,8 @@ from backend.contracts.responses import (
     HealthResponse,
     RadarBoundary,
     RadarCoordinate,
+    WeatherForecastBundleResponse,
+    WeatherForecastPeriod,
     WeatherRadarData,
     WeatherRadarResponse,
 )
@@ -27,6 +29,8 @@ __all__ = [
     "RadarBoundary",
     "RadarCoordinate",
     "SpeedCameraLocation",
+    "WeatherForecastBundleResponse",
+    "WeatherForecastPeriod",
     "WeatherRadarData",
     "WeatherRadarResponse",
 ]

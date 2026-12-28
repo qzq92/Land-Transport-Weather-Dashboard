@@ -13,6 +13,7 @@ CacheState = Literal[
     "stale-if-error",
     "stale-while-locked",
 ]
+WeatherForecastPeriod = Literal["2-hour", "24-hour", "4-day"]
 
 
 class CacheMetadata(BaseModel):
@@ -58,6 +59,28 @@ class DashboardResponse(BaseModel):
 
     data: dict[str, Any]
     errors: dict[str, str] = Field(default_factory=dict)
+    generated_at: datetime
+
+
+class WeatherForecastBundleResponse(BaseModel):
+    """Return available forecast feeds and per-period failure details.
+
+    Each successful period contains its original provider payload and its
+    own cache metadata.
+
+    Examples:
+        >>> from datetime import UTC, datetime
+        >>> bundle = WeatherForecastBundleResponse(
+        ...     data={}, generated_at=datetime.now(UTC)
+        ... )
+        >>> bundle.errors
+        {}
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    data: dict[WeatherForecastPeriod, ApiResponse]
+    errors: dict[WeatherForecastPeriod, str] = Field(default_factory=dict)
     generated_at: datetime
 
 

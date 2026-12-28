@@ -1,12 +1,18 @@
 """Weather provider operations."""
 
+from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime
 from typing import Any, Literal
 
 from backend.conf.loader import CONFIG
-from backend.contracts import ApiResponse
+from backend.contracts import (
+    ApiResponse,
+    WeatherForecastBundleResponse,
+    WeatherForecastPeriod,
+)
 from backend.features.environment.presenters import environment_view
 from backend.features.environment.service import EnvironmentService
-from backend.features.shared.aggregation import collect_api_responses
+from backend.features.shared.aggregation import collect_api_responses, gather_named
 from backend.features.shared.provider import ProviderService
 from backend.features.weather.presenters import weather_alerts_view, weather_view
 
@@ -17,6 +23,9 @@ RealtimeMetric = Literal[
     "wind-speed",
 ]
 WeatherAlertResource = Literal["lightning", "flood"]
+_FORECAST_PERIODS: tuple[WeatherForecastPeriod, ...] = ("2-hour", "24-hour", "4-day")
+
+
 class WeatherService(ProviderService):
     """Realtime weather measurements and forecasts."""
 
@@ -59,9 +68,9 @@ class WeatherService(ProviderService):
 
     async def forecast(
         self,
-        period: Literal["2-hour", "24-hour"],
+        period: WeatherForecastPeriod,
     ) -> ApiResponse:
-        """Fetch a cached two-hour or twenty-four-hour weather forecast.
+        """Fetch a cached weather forecast for one supported period.
 
         Args:
             period: Forecast period to retrieve.
@@ -73,8 +82,9 @@ class WeatherService(ProviderService):
             >>> forecast = await service.forecast("24-hour")
         """
         url = {
-            "2-hour": CONFIG['WEATHER_2H_FORECAST_URL'],
-            "24-hour": CONFIG['WEATHER_24H_FORECAST_URL'],
+            "2-hour": CONFIG["WEATHER_2H_FORECAST_URL"],
+            "24-hour": CONFIG["WEATHER_24H_FORECAST_URL"],
+            "4-day": CONFIG["WEATHER_4D_FORECAST_URL"],
         }[period]
         return await self.cached_get(
             f"weather:forecast:{period}",
@@ -82,6 +92,53 @@ class WeatherService(ProviderService):
             headers=self.data_gov_headers(),
             ttl=600,
         )
+
+    async def forecasts(self) -> WeatherForecastBundleResponse:
+        """Fetch all supported forecasts concurrently with partial success.
+
+        Provider payloads and cache metadata remain grouped by forecast period.
+        A failed feed is reported under ``errors`` without suppressing successes.
+
+        Returns:
+            Available forecasts, per-period errors, and the bundle generation time.
+
+        Examples:
+            >>> bundle = await service.forecasts()  # doctest: +SKIP
+        """
+        calls: dict[str, Callable[[], Awaitable[ApiResponse]]] = {
+            period: self._forecast_call(period) for period in _FORECAST_PERIODS
+        }
+        responses, errors = await gather_named(calls)
+        return WeatherForecastBundleResponse(
+            data={
+                period: ApiResponse.model_validate(responses[period])
+                for period in _FORECAST_PERIODS
+                if period in responses
+            },
+            errors={
+                period: errors[period]
+                for period in _FORECAST_PERIODS
+                if period in errors
+            },
+            generated_at=datetime.now(UTC),
+        )
+
+    def _forecast_call(
+        self, period: WeatherForecastPeriod
+    ) -> Callable[[], Awaitable[ApiResponse]]:
+        """Bind one forecast period to a zero-argument aggregation callback.
+
+        Args:
+            period: Forecast horizon fetched by the callback.
+
+        Returns:
+            An async callback that requests the given forecast.
+        """
+
+        async def fetch() -> ApiResponse:
+            return await self.forecast(period)
+
+        return fetch
 
     async def alert(self, resource: WeatherAlertResource) -> ApiResponse:
         """Fetch a cached lightning-observation or flood-alert feed.
@@ -96,8 +153,8 @@ class WeatherService(ProviderService):
             >>> alerts = await service.alert("flood")
         """
         url = {
-            "lightning": CONFIG['LIGHTNING_URL'],
-            "flood": CONFIG['FLOOD_ALERTS_URL'],
+            "lightning": CONFIG["LIGHTNING_URL"],
+            "flood": CONFIG["FLOOD_ALERTS_URL"],
         }[resource]
         return await self.cached_get(
             f"weather:alert:{resource}",
@@ -143,9 +200,7 @@ class WeatherService(ProviderService):
                 "wbgt": lambda: environment.index("wbgt"),
             }
         )
-        data = weather_view(
-            {metric: payloads.get(metric, {}) for metric in metrics}
-        )
+        data = weather_view({metric: payloads.get(metric, {}) for metric in metrics})
         alerts = weather_alerts_view(
             {
                 alert_type: payloads.get(alert_type, {})

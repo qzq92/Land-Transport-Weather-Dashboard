@@ -4,7 +4,13 @@ from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request, status
 
-from backend.contracts import ApiResponse, WeatherRadarData, WeatherRadarResponse
+from backend.contracts import (
+    ApiResponse,
+    WeatherForecastBundleResponse,
+    WeatherForecastPeriod,
+    WeatherRadarData,
+    WeatherRadarResponse,
+)
 from backend.features.environment.service import EnvironmentService
 from backend.features.shared.dependencies import _service
 from backend.features.weather.presenters import weather_radar_view
@@ -86,11 +92,11 @@ async def weather_radar_70km(request: Request) -> WeatherRadarResponse:
 )
 async def weather_forecast(
     request: Request,
-    period: Literal["2-hour", "24-hour"],
+    period: WeatherForecastPeriod,
 ) -> ApiResponse:
     """Return a weather forecast for the requested period.
 
-    Supported periods are 2-hour and 24-hour forecasts.
+    Supported periods are 2-hour, 24-hour, and 4-day forecasts.
 
     Args:
         request: FastAPI request used to access the weather service.
@@ -104,6 +110,27 @@ async def weather_forecast(
     """
     service: WeatherService = _service(request, "weather")
     return await service.forecast(period)
+
+
+@router.get(
+    "/weather/forecasts",
+    tags=["weather"],
+)
+async def weather_forecasts(request: Request) -> WeatherForecastBundleResponse:
+    """Return all supported weather forecasts in one partial-success response.
+
+    Args:
+        request: FastAPI request used to access the weather service.
+
+    Returns:
+        Forecast payloads and cache metadata keyed by period, provider errors,
+        and the bundle generation time.
+
+    Examples:
+        GET /weather/forecasts
+    """
+    service: WeatherService = _service(request, "weather")
+    return await service.forecasts()
 
 
 @router.get(
