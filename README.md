@@ -150,6 +150,17 @@ markers stay hidden until that toggle is selected. On desktop, the metric
 cards stretch to the height of the map panel. A view toggle switches the sensor
 map to the latest georeferenced 70 km weather-radar image.
 
+### Weather Forecast (`/weather/forecast`)
+
+Shows the Data.gov.sg/NEA forecasts for the next 2 hours, 24 hours, and 4 days
+together. The 4-day outlook comes from NEA's
+[Data.gov.sg forecast dataset](https://data.gov.sg/datasets/d_f131f6e343bf8168e4057a04c4326a0a/view).
+`GET /api/v1/weather/forecasts` returns all available horizons,
+their individual cache metadata, and per-period errors; the existing
+`GET /api/v1/weather/forecasts/{period}` endpoint remains available for one
+period at a time. The home dashboard continues to show its compact 24-hour
+summary.
+
 ### Daily Health & Environment (`/environment`)
 
 ![Daily Health and Environment with the UV chart, dengue and Zika cluster lists, and the regional PSI map](assets/img/daily_health_env_watch.jpg)
@@ -318,7 +329,7 @@ Provider URLs and dataset IDs remain centralized in
 `backend/conf/data_source_config.yml` and are loaded with `yaml.safe_load`.
 
 - **Data.gov.sg**: realtime temperature, rainfall, humidity, wind, lightning,
-  flood alerts, 70 km weather-radar images, PSI, UV, WBGT, 2-hour/24-hour
+  flood alerts, 70 km weather-radar images, PSI, UV, WBGT, 2-hour/24-hour/4-day
   forecasts, taxi availability, traffic cameras, dengue/Zika clusters, and
   public amenities (parks, sports fields, recycling bins, and hawker centres),
   speed-camera location data, plus the LTA vehicular bridge, underpass, and
@@ -540,6 +551,7 @@ route or client.
 | `TRAFFIC_IMAGES_API_URL` | Traffic-camera image metadata |
 | `WEATHER_2H_FORECAST_URL` | Two-hour area weather forecast |
 | `WEATHER_24H_FORECAST_URL` | Next 24-hour forecast |
+| `WEATHER_4D_FORECAST_URL` | Four-day weather outlook |
 | `WEATHER_RADAR_70KM_URL` | Latest georeferenced 70 km weather-radar image |
 | `FLOOD_ALERTS_URL` | Flood alerts |
 | `LIGHTNING_URL` | Lightning observations |
