@@ -1138,5 +1138,23 @@
     "STN_NO": "CC32",
     "Latitude": 1.273333,
     "Longitude": 103.847222
+  },
+  {
+    "STN_NAME": "BEDOK SOUTH MRT STATION",
+    "STN_NO": "TE30",
+    "Latitude": 1.3164109,
+    "Longitude": 103.9491056
+  },
+  {
+    "STN_NAME": "SUNGEI BEDOK MRT STATION",
+    "STN_NO": "TE31/DT37",
+    "Latitude": 1.3205169,
+    "Longitude": 103.9572823
+  },
+  {
+    "STN_NAME": "XILIN MRT STATION",
+    "STN_NO": "DT36",
+    "Latitude": 1.3288293,
+    "Longitude": 103.9642673
   }
 ]
