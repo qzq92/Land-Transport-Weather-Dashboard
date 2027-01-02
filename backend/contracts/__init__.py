@@ -15,7 +15,7 @@ from backend.contracts.responses import (
     WeatherRadarData,
     WeatherRadarResponse,
 )
-from backend.contracts.transport import SpeedCameraLocation
+from backend.contracts.transport import SpeedCameraLocation, TrafficSpeedBand
 
 __all__ = [
     "ApiResponse",
@@ -29,6 +29,7 @@ __all__ = [
     "RadarBoundary",
     "RadarCoordinate",
     "SpeedCameraLocation",
+    "TrafficSpeedBand",
     "WeatherForecastBundleResponse",
     "WeatherForecastPeriod",
     "WeatherRadarData",

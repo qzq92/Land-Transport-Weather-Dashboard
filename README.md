@@ -192,8 +192,11 @@ time. Data limitations appear in a status banner.
 ![Road and Transport network map with live counts and current road advisories](assets/img/road_transport.jpg)
 
 An operations map with taxi, live traffic-camera, speed-camera, road-incident,
-variable-message-sign, and faulty-traffic-light layers. Cameras, road alerts,
-and faulty traffic lights are enabled by default; speed cameras are optional.
+variable-message-sign, faulty-traffic-light, and live traffic-speed layers.
+Cameras, road alerts, and faulty traffic lights are enabled by default; speed
+cameras and traffic speed bands are optional. Speed-band lines are fetched from
+LTA DataMall only when enabled at zoom level 15 or closer. The backend caches
+the five-minute feed and filters it to the visible map bounds.
 Fault-light coordinates are converted from SVY21, with blackout alarms shown
 in red and flashing-yellow alarms in yellow. Speed-camera markers refresh from
 Data.gov.sg at API startup, with `data/speed_camera.json` as a fallback. The optional
@@ -565,6 +568,7 @@ route or client.
 | `UV_URL` | Ultraviolet index |
 | `WBGT_URL` | Wet-bulb globe temperature (heat stress) |
 | `TRAFFIC_INCIDENTS_URL` | Road incidents |
+| `TRAFFIC_SPEED_BANDS_URL` | LTA live road speed segments |
 | `FAULTY_TRAFFIC_LIGHTS_URL` | Faulty traffic lights |
 | `VMS_URL` | Variable message signs |
 | `EV_CHARGING_URL` | EV charging points |

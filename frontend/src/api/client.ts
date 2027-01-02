@@ -112,6 +112,7 @@ async function apiRequest<P extends ApiPath>(
   } catch (error) {
     if (error instanceof ApiError) throw error;
     if (error instanceof DOMException && error.name === "AbortError") {
+      if (options.signal?.aborted) throw error;
       throw new ApiError("The request timed out. Please try again.", 408);
     }
     throw new ApiError("Unable to reach the dashboard API.", 0, error);
@@ -155,6 +156,32 @@ export const api = {
   /** Fetches traffic camera metadata and image URLs. */
   cameras: (signal?: AbortSignal) =>
     apiGet("/api/v1/land-transport/road/cameras", { signal }),
+  /**
+   * Fetches traffic-speed segments intersecting one settled map viewport.
+   * @param bounds - Visible Singapore map edges and zoom level.
+   * @param signal - Optional cancellation signal for superseded viewports.
+   * @returns Traffic-speed segments and cache metadata.
+   * @example
+   * ```ts
+   * const result = await api.trafficSpeedBands(
+   *   { south: 1.3, west: 103.8, north: 1.34, east: 103.85, zoom: 15 },
+   * );
+   * ```
+   */
+  trafficSpeedBands: (
+    bounds: {
+      south: number;
+      west: number;
+      north: number;
+      east: number;
+      zoom: number;
+    },
+    signal?: AbortSignal,
+  ) =>
+    apiGet("/api/v1/land-transport/road/speed-bands", {
+      params: bounds,
+      signal,
+    }),
   /** Fetches realtime MRT/LRT crowding for one train-line code. */
   crowding: (trainLine?: string, signal?: AbortSignal) =>
     apiGet("/api/v1/land-transport/transit/crowding", {

@@ -19,11 +19,42 @@ import type { GeoPoint } from "../api/schema";
 import { resolveMapCentre, SINGAPORE_MAP_BOUNDS } from "../utils/map";
 import type { BusLocationMapPoint } from "../utils/busLocations";
 
-/** A polyline path rendered on the Leaflet map. */
+/**
+ * A polyline path rendered on the Leaflet map.
+ *
+ * @example
+ * ```ts
+ * const path: MapPath = {
+ *   id: "road-link-1",
+ *   color: "#f97316",
+ *   positions: [[1.3, 103.8], [1.31, 103.81]],
+ *   name: "Example Road",
+ * };
+ * ```
+ */
 export interface MapPath {
   id: string;
   color: string;
   positions: [number, number][];
+  name?: string;
+  detail?: string;
+}
+
+/**
+ * Geographic edges reported after the Leaflet viewport settles.
+ *
+ * @example
+ * ```ts
+ * const bounds: MapViewportBounds = {
+ *   south: 1.3, west: 103.8, north: 1.34, east: 103.85,
+ * };
+ * ```
+ */
+export interface MapViewportBounds {
+  south: number;
+  west: number;
+  north: number;
+  east: number;
 }
 
 /** A polygonal map feature rendered as one or more rings. */
@@ -55,7 +86,11 @@ interface MapViewProps {
   ariaLabel?: string;
   onSelect?: (point: GeoPoint) => void;
   renderPopup?: (point: GeoPoint) => ReactNode | undefined;
-  onViewportChange?: (centre: [number, number], zoom: number) => void;
+  onViewportChange?: (
+    centre: [number, number],
+    zoom: number,
+    bounds: MapViewportBounds,
+  ) => void;
   permanentLabelCategories?: string[];
 }
 
@@ -176,11 +211,19 @@ function MapViewport({
 }: {
   centre: LatLngExpression;
   zoom: number;
-  onViewportChange?: (centre: [number, number], zoom: number) => void;
+  onViewportChange?: (
+    centre: [number, number],
+    zoom: number,
+    bounds: MapViewportBounds,
+  ) => void;
 }) {
   const map = useMap();
   const [latitude, longitude] = latLngTuple(centre);
   const programmedCentre = useRef<[number, number] | null>(null);
+  const viewportCallback = useRef(onViewportChange);
+  useEffect(() => {
+    viewportCallback.current = onViewportChange;
+  }, [onViewportChange]);
   useEffect(() => {
     map.invalidateSize();
     const previous = programmedCentre.current;
@@ -195,19 +238,28 @@ function MapViewport({
     map.setView([latitude, longitude], zoom);
   }, [latitude, longitude, map, zoom]);
   useEffect(() => {
-    if (!onViewportChange) return;
     const updateViewport = () => {
+      const callback = viewportCallback.current;
+      if (!callback) return;
       const currentCentre = map.getCenter();
-      onViewportChange(
+      const currentBounds = map.getBounds();
+      callback(
         [currentCentre.lat, currentCentre.lng],
         map.getZoom(),
+        {
+          south: currentBounds.getSouth(),
+          west: currentBounds.getWest(),
+          north: currentBounds.getNorth(),
+          east: currentBounds.getEast(),
+        },
       );
     };
     map.on("moveend", updateViewport);
+    updateViewport();
     return () => {
       map.off("moveend", updateViewport);
     };
-  }, [map, onViewportChange]);
+  }, [map]);
   return null;
 }
 
@@ -290,7 +342,15 @@ export function MapView({
             key={path.id}
             positions={path.positions}
             pathOptions={{ color: path.color, weight: 4, opacity: 0.9 }}
-          />
+          >
+            {path.name && <Tooltip>{path.name}</Tooltip>}
+            {path.name || path.detail ? (
+              <Popup>
+                {path.name && <strong>{path.name}</strong>}
+                {path.detail && <p>{path.detail}</p>}
+              </Popup>
+            ) : null}
+          </Polyline>
         ))}
         {polygons.map((polygon) =>
           polygon.polygons.map((ring, index) => (

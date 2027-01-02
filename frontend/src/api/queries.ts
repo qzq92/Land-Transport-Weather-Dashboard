@@ -78,6 +78,40 @@ export const useTransport = () =>
     ...LIVE_QUERY_OPTIONS,
   });
 
+/**
+ * Loads LTA traffic-speed segments for one visible map viewport.
+ * @param enabled - Whether the user-selected layer is active at sufficient zoom.
+ * @param bounds - Debounced viewport edges and Leaflet zoom level.
+ * @returns The query state for visible traffic-speed segments.
+ * @example
+ * ```ts
+ * const query = useTrafficSpeedBands(true, {
+ *   south: 1.3, west: 103.8, north: 1.34, east: 103.85, zoom: 15,
+ * });
+ * ```
+ */
+export const useTrafficSpeedBands = (
+  enabled: boolean,
+  bounds?: {
+    south: number;
+    west: number;
+    north: number;
+    east: number;
+    zoom: number;
+  },
+) =>
+  useQuery({
+    queryKey: ["transport", "traffic-speed-bands", bounds],
+    queryFn: ({ signal }) => {
+      if (!bounds) throw new Error("Traffic speed-band viewport is required");
+      return api.trafficSpeedBands(bounds, signal);
+    },
+    enabled: enabled && Boolean(bounds),
+    staleTime: 4 * 60_000,
+    refetchInterval: enabled && bounds ? 5 * 60_000 : false,
+    retry: 1,
+  });
+
 /** Loads expressway travel-time estimates. */
 export const useTravelTimes = () =>
   useQuery({

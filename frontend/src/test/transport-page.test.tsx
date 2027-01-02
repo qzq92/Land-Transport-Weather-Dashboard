@@ -1,7 +1,10 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { MapPath, MapViewportBounds } from "../components/MapView";
 import TransportPage from "../pages/land-transport/TransportPage";
+
+const useTrafficSpeedBandsMock = vi.hoisted(() => vi.fn());
 
 vi.mock("../api/queries", () => ({
   useTransport: () => ({
@@ -56,17 +59,92 @@ vi.mock("../api/queries", () => ({
     },
     refetch: () => undefined,
   }),
+  useTrafficSpeedBands: useTrafficSpeedBandsMock,
 }));
 
 vi.mock("../components/MapView", () => ({
-  MapView: ({ points }: { points: { id: string; name: string }[] }) => (
-    <div data-testid="transport-map">
-      {points.map((point) => (
-        <span key={point.id}>{point.name}</span>
-      ))}
-    </div>
+  MapView: ({
+    points,
+    paths = [],
+    onViewportChange,
+  }: {
+    points: { id: string; name: string }[];
+    paths?: MapPath[];
+    onViewportChange?: (
+      centre: [number, number],
+      zoom: number,
+      bounds: MapViewportBounds,
+    ) => void;
+  }) => (
+    <>
+      <div data-testid="transport-map">
+        {points.map((point) => (
+          <span key={point.id}>{point.name}</span>
+        ))}
+        {paths.map((path) => (
+          <span key={path.id}>{path.name}</span>
+        ))}
+      </div>
+      <button
+        onClick={() =>
+          onViewportChange?.(
+            [1.32, 103.82],
+            14,
+            { south: 1.30, west: 103.80, north: 1.34, east: 103.85 },
+          )
+        }
+        type="button"
+      >
+        Set map zoom 14
+      </button>
+      <button
+        onClick={() =>
+          onViewportChange?.(
+            [1.32, 103.82],
+            15,
+            { south: 1.30, west: 103.80, north: 1.34, east: 103.85 },
+          )
+        }
+        type="button"
+      >
+        Set map zoom 15
+      </button>
+    </>
   ),
 }));
+
+beforeEach(() => {
+  useTrafficSpeedBandsMock.mockReset();
+  useTrafficSpeedBandsMock.mockImplementation((enabled: boolean) => ({
+    data: enabled
+      ? {
+          data: {
+            segments: [
+              {
+                link_id: 101,
+                road_name: "PIE",
+                road_category: 1,
+                speed_band: 4,
+                minimum_speed: 30,
+                maximum_speed: 39,
+                start_lon: 103.80,
+                start_lat: 1.31,
+                end_lon: 103.82,
+                end_lat: 1.32,
+              },
+            ],
+          },
+        }
+      : undefined,
+    isFetching: false,
+    error: null,
+    refetch: vi.fn(),
+  }));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("transport page layout", () => {
   it("places rail advisories to the right of the map", () => {
@@ -118,6 +196,50 @@ describe("transport page layout", () => {
     expect(speedCameraLayer).toHaveAttribute("aria-pressed", "true");
     expect(
       screen.getByText("Ayer Rajah Expressway towards City"),
+    ).toBeInTheDocument();
+  });
+
+  it("loads speed bands only after enabling the layer and reaching zoom 15", () => {
+    vi.useFakeTimers();
+    render(
+      <MemoryRouter>
+        <TransportPage />
+      </MemoryRouter>,
+    );
+
+    const speedBandsLayer = screen.getByRole("button", {
+      name: "Traffic speed bands",
+    });
+    expect(speedBandsLayer).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(speedBandsLayer);
+    expect(
+      screen.getByText(/Zoom to level 15 or closer/),
+    ).toBeInTheDocument();
+    expect(
+      useTrafficSpeedBandsMock.mock.calls.some(([enabled]) => enabled),
+    ).toBe(false);
+
+    fireEvent.click(screen.getByRole("button", { name: "Set map zoom 14" }));
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(
+      screen.getByText(/Zoom to level 15 or closer/),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Set map zoom 15" }));
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+
+    expect(
+      useTrafficSpeedBandsMock.mock.calls.some(
+        ([enabled, bounds]) => enabled && bounds?.zoom === 15,
+      ),
+    ).toBe(true);
+    expect(screen.getByText("PIE")).toBeInTheDocument();
+    expect(
+      screen.getByRole("list", { name: "Traffic speed band legend" }),
     ).toBeInTheDocument();
   });
 });

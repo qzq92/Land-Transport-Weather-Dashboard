@@ -39,6 +39,54 @@ describe("typed API client", () => {
     );
   });
 
+  it("requests traffic speed bands for the supplied viewport", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ segments: [] }), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await api.trafficSpeedBands({
+      south: 1.3,
+      west: 103.8,
+      north: 1.34,
+      east: 103.85,
+      zoom: 15,
+    });
+
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      "/api/v1/land-transport/road/speed-bands?south=1.3&west=103.8&north=1.34&east=103.85&zoom=15",
+    );
+  });
+
+  it("preserves intentional request cancellation instead of reporting a timeout", async () => {
+    const controller = new AbortController();
+    const fetchMock = vi.fn(
+      (_url: RequestInfo | URL, options?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          options?.signal?.addEventListener(
+            "abort",
+            () => reject(new DOMException("Aborted", "AbortError")),
+            { once: true },
+          );
+        }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const request = api.trafficSpeedBands(
+      {
+        south: 1.3,
+        west: 103.8,
+        north: 1.34,
+        east: 103.85,
+        zoom: 15,
+      },
+      controller.signal,
+    );
+    controller.abort();
+
+    await expect(request).rejects.toMatchObject({ name: "AbortError" });
+  });
+
   it("uses the Land Transport rail status endpoint for the global banner", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ state: "normal" }), { status: 200 }),

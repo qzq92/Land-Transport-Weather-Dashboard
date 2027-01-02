@@ -25,6 +25,7 @@ def test_openapi_exposes_required_versioned_operations() -> None:
         "/api/v1/land-transport/road",
         "/api/v1/land-transport/road/{resource}",
         "/api/v1/land-transport/road/ev/chargers",
+        "/api/v1/land-transport/road/speed-bands",
         "/api/v1/land-transport/transit/bus/arrivals",
         "/api/v1/land-transport/transit/bus/locations",
         "/api/v1/land-transport/transit/bus/routes",

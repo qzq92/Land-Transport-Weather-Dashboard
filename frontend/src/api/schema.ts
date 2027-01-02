@@ -167,6 +167,43 @@ export interface TransportData {
   train_status: Alert[];
 }
 
+/**
+ * A validated LTA road segment and its current traffic speed band.
+ *
+ * @example
+ * ```ts
+ * const segment: TrafficSpeedBandSegment = {
+ *   link_id: 42, road_name: "Example Road", road_category: 2,
+ *   speed_band: 4, minimum_speed: 30, maximum_speed: 39,
+ *   start_lon: 103.8, start_lat: 1.3, end_lon: 103.81, end_lat: 1.31,
+ * };
+ * ```
+ */
+export interface TrafficSpeedBandSegment {
+  link_id: number | string;
+  road_name: string;
+  road_category: number;
+  speed_band: number;
+  minimum_speed: number;
+  maximum_speed: number;
+  start_lon: number;
+  start_lat: number;
+  end_lon: number;
+  end_lat: number;
+}
+
+/**
+ * Speed-band segments intersecting one map viewport.
+ *
+ * @example
+ * ```ts
+ * const response: TrafficSpeedBandsData = { segments: [] };
+ * ```
+ */
+export interface TrafficSpeedBandsData {
+  segments: TrafficSpeedBandSegment[];
+}
+
 /** A polygonal LTA bridge, underpass, or flyover. */
 export interface VehicularStructure {
   id: string;
@@ -409,6 +446,7 @@ export interface paths {
   "/api/v1/weather/forecasts": WeatherForecasts;
   "/api/v1/environment": EnvironmentData;
   "/api/v1/land-transport/road": TransportData;
+  "/api/v1/land-transport/road/speed-bands": TrafficSpeedBandsData;
   "/api/v1/land-transport/road/travel-times": TravelTimesData;
   "/api/v1/land-transport/road/cameras": CamerasData;
   "/api/v1/land-transport/transit/crowding": CrowdingData;
